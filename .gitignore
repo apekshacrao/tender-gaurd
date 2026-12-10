@@ -24,6 +24,14 @@ frontend/node_modules/
 
 # Local storage & databases
 storage/uploads/*
+backend/data/raw/*
+!backend/data/raw/.gitkeep
+backend/data/processed/*
+!backend/data/processed/.gitkeep
+backend/data/features/*
+!backend/data/features/.gitkeep
+*.parquet
+*.arrow
 *.db
 *.sqlite
 *.sqlite3

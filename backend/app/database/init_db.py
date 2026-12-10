@@ -1,6 +1,6 @@
 # Owner: Shared | Module: Database
 from app.database.base import Base
-from app.database.session import engine
+from app.database.session import check_database_connection, engine, is_sqlite
 
 
 def register_models() -> None:
@@ -13,6 +13,10 @@ def register_models() -> None:
 
 
 def init_db() -> None:
-    """Create database tables for all registered ORM models."""
+    """Register models and initialize schema (via Alembic on PostgreSQL, create_all on SQLite)."""
     register_models()
-    Base.metadata.create_all(bind=engine)
+    if is_sqlite:
+        Base.metadata.create_all(bind=engine)
+        return
+    # On PostgreSQL, schema DDL is managed by Alembic migrations (`alembic upgrade head`).
+    check_database_connection()
