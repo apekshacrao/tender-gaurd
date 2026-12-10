@@ -1,40 +1,65 @@
 # Owner: Sushanth | Module: Investigation
-from datetime import datetime
-from typing import Optional
+import uuid
+from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, String, Text, Uuid
+from sqlalchemy import CheckConstraint, DateTime, Enum as SQLEnum, ForeignKey, String, Text
+from sqlalchemy.dialects.postgresql import UUID as PostgreSQLUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.database.base import Base, UUIDPrimaryKeyMixin, utc_now
-from app.shared.enums import InvestigationStatus
+from app.database.base import Base
+from app.shared.enums import InvestigationStatus, VerificationStatus
 
 
-class InvestigationCase(Base, UUIDPrimaryKeyMixin):
-    """Formal procurement fraud/collusion investigation case."""
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
+
+class InvestigationCase(Base):
     __tablename__ = "investigation_cases"
+    __table_args__ = (
+        CheckConstraint(
+            "source_module IN ('bidder', 'contracts')",
+            name="ck_investigation_cases_source_module",
+        ),
+        CheckConstraint(
+            "priority IN ('low', 'medium', 'high', 'critical')",
+            name="ck_investigation_cases_priority",
+        ),
+    )
 
-    case_number: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
-    alert_id: Mapped[Optional[UUID]] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("bidder_alerts.id", ondelete="SET NULL"), nullable=True, index=True
+    id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
-    tender_id: Mapped[Optional[UUID]] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("tenders.id", ondelete="SET NULL"), nullable=True, index=True
+    source_module: Mapped[str] = mapped_column(String(50), nullable=False)
+    source_alert_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, index=True
     )
-    title: Mapped[str] = mapped_column(String(255), nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    priority: Mapped[str] = mapped_column(String(32), default="medium", nullable=False)
-    status: Mapped[InvestigationStatus] = mapped_column(
-        SAEnum(InvestigationStatus, name="investigation_status"),
-        default=InvestigationStatus.OPEN,
+    tender_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("tenders.id"),
         nullable=False,
+        index=True,
     )
-    ai_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
-    closed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    case_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    priority: Mapped[str] = mapped_column(String(20), nullable=False, default="high")
+    assigned_to: Mapped[UUID | None] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    case_status: Mapped[InvestigationStatus] = mapped_column(
+        SQLEnum(
+            InvestigationStatus,
+            name="investigation_status_enum",
+            values_callable=lambda enum_cls: [member.value for member in enum_cls],
+        ),
+        nullable=False,
+        default=InvestigationStatus.OPEN,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utc_now, nullable=False
+    )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False
+        DateTime(timezone=True), default=_utc_now, onupdate=_utc_now, nullable=False
     )
 
     evidence_items: Mapped[list["Evidence"]] = relationship(
@@ -48,60 +73,78 @@ class InvestigationCase(Base, UUIDPrimaryKeyMixin):
     )
 
 
-class Evidence(Base, UUIDPrimaryKeyMixin):
-    """Evidence artifact stored in the investigation vault."""
-
+class Evidence(Base):
     __tablename__ = "evidence"
 
+    id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
     case_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("investigation_cases.id", ondelete="CASCADE"), nullable=False, index=True
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("investigation_cases.id"),
+        nullable=False,
+        index=True,
     )
-    title: Mapped[str] = mapped_column(String(255), nullable=False)
-    evidence_type: Mapped[str] = mapped_column(String(64), default="document", nullable=False)
-    file_path: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
-    checksum_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    uploaded_by: Mapped[Optional[UUID]] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    evidence_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    source_reference: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    verification_status: Mapped[VerificationStatus] = mapped_column(
+        SQLEnum(
+            VerificationStatus,
+            name="verification_status_enum",
+            values_callable=lambda enum_cls: [member.value for member in enum_cls],
+        ),
+        nullable=False,
+        default=VerificationStatus.UNVERIFIED,
     )
-    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    added_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utc_now, nullable=False
+    )
 
     case: Mapped["InvestigationCase"] = relationship(back_populates="evidence_items")
 
 
-class CaseAssignment(Base, UUIDPrimaryKeyMixin):
-    """Investigator assignment record for an investigation case."""
-
+class CaseAssignment(Base):
     __tablename__ = "case_assignments"
 
+    id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
     case_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("investigation_cases.id", ondelete="CASCADE"), nullable=False, index=True
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("investigation_cases.id"),
+        nullable=False,
+        index=True,
     )
-    investigator_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    officer_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
     )
-    assigned_by: Mapped[Optional[UUID]] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    assigned_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utc_now, nullable=False
     )
-    role: Mapped[str] = mapped_column(String(64), default="lead_investigator", nullable=False)
-    assigned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     case: Mapped["InvestigationCase"] = relationship(back_populates="assignments")
 
 
-class InvestigationLog(Base, UUIDPrimaryKeyMixin):
-    """Immutable audit log entry inside an investigation case."""
-
+class InvestigationLog(Base):
     __tablename__ = "investigation_logs"
 
+    id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
     case_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("investigation_cases.id", ondelete="CASCADE"), nullable=False, index=True
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("investigation_cases.id"),
+        nullable=False,
+        index=True,
     )
-    actor_id: Mapped[Optional[UUID]] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    officer_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
     )
-    action: Mapped[str] = mapped_column(String(120), nullable=False)
-    notes: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    action: Mapped[str] = mapped_column(String(100), nullable=False)
+    remarks: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utc_now, nullable=False
+    )
 
     case: Mapped["InvestigationCase"] = relationship(back_populates="logs")
