@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 from alembic import context
-from sqlalchemy import create_engine, pool
+from sqlalchemy import JSON, create_engine, pool
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
@@ -30,6 +30,24 @@ def get_database_url() -> str:
     return settings.DATABASE_URL
 
 
+def compare_server_default(
+    migration_context,
+    inspected_column,
+    metadata_column,
+    inspected_default,
+    metadata_default,
+    rendered_metadata_default,
+) -> bool | None:
+    """Handle PostgreSQL JSON server_default comparison without triggering `json = unknown`."""
+    if isinstance(metadata_column.type, JSON):
+        if inspected_default is None and rendered_metadata_default is None:
+            return False
+        norm_inspected = (inspected_default or "").replace("::jsonb", "").replace("::json", "").strip()
+        norm_rendered = (rendered_metadata_default or "").replace("::jsonb", "").replace("::json", "").strip()
+        return norm_inspected != norm_rendered
+    return None
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode without opening a live DBAPI connection."""
     context.configure(
@@ -38,7 +56,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
-        compare_server_default=True,
+        compare_server_default=compare_server_default,
     )
 
     with context.begin_transaction():
@@ -57,7 +75,7 @@ def run_migrations_online() -> None:
             connection=connection,
             target_metadata=target_metadata,
             compare_type=True,
-            compare_server_default=True,
+            compare_server_default=compare_server_default,
         )
 
         with context.begin_transaction():
