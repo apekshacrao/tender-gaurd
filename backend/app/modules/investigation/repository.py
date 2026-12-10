@@ -1,5 +1,5 @@
 # Owner: Sushanth | Module: Investigation
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 
 from sqlalchemy.orm import Session, joinedload
@@ -10,63 +10,106 @@ from app.modules.investigation.models import (
     InvestigationCase,
     InvestigationLog,
 )
+from app.shared.enums import InvestigationStatus
 
 
 class InvestigationRepository:
-    """Data-access operations for investigation cases, evidence, assignments, and logs."""
+    """Data-access operations for investigation cases and related records."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
-
-    def get_by_case_number(self, case_number: str) -> Optional[InvestigationCase]:
-        return (
-            self.db.query(InvestigationCase)
-            .filter(InvestigationCase.case_number == case_number)
-            .first()
-        )
 
     def get_by_id(self, case_id: UUID) -> Optional[InvestigationCase]:
         return (
             self.db.query(InvestigationCase)
             .options(
                 joinedload(InvestigationCase.evidence_items),
-                joinedload(InvestigationCase.assignments),
                 joinedload(InvestigationCase.logs),
             )
             .filter(InvestigationCase.id == case_id)
             .first()
         )
 
-    def list_cases(self, offset: int = 0, limit: int = 20) -> tuple[list[InvestigationCase], int]:
-        query = self.db.query(InvestigationCase).order_by(InvestigationCase.opened_at.desc())
-        return query.offset(offset).limit(limit).all(), query.count()
+    def get_by_source_alert(
+        self, source_module: str, source_alert_id: UUID
+    ) -> Optional[InvestigationCase]:
+        return (
+            self.db.query(InvestigationCase)
+            .filter(
+                InvestigationCase.source_module == source_module,
+                InvestigationCase.source_alert_id == source_alert_id,
+                InvestigationCase.case_status.notin_(
+                    [InvestigationStatus.CLOSED, InvestigationStatus.DISMISSED]
+                ),
+            )
+            .first()
+        )
 
-    def create_case(self, case: InvestigationCase) -> InvestigationCase:
+    def list_cases(
+        self,
+        status: Optional[InvestigationStatus] = None,
+        priority: Optional[str] = None,
+        page: int = 1,
+        page_size: int = 10,
+    ) -> tuple[list[InvestigationCase], int]:
+        query = self.db.query(InvestigationCase)
+        if status is not None:
+            query = query.filter(InvestigationCase.case_status == status)
+        if priority is not None:
+            query = query.filter(InvestigationCase.priority == priority)
+
+        total_count = query.count()
+        items = (
+            query.order_by(InvestigationCase.created_at.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+            .all()
+        )
+        return items, total_count
+
+    def create_case(
+        self, case: InvestigationCase, evidence_list: list[Evidence]
+    ) -> InvestigationCase:
+        case.evidence_items.extend(evidence_list)
         self.db.add(case)
         self.db.commit()
         self.db.refresh(case)
         return case
 
-    def save_case(self, case: InvestigationCase) -> InvestigationCase:
-        self.db.add(case)
-        self.db.commit()
-        self.db.refresh(case)
-        return case
-
-    def create_assignment(self, assignment: CaseAssignment) -> CaseAssignment:
-        self.db.add(assignment)
-        self.db.commit()
-        self.db.refresh(assignment)
-        return assignment
-
-    def create_evidence(self, evidence: Evidence) -> Evidence:
+    def add_evidence(self, evidence: Evidence) -> Evidence:
         self.db.add(evidence)
         self.db.commit()
         self.db.refresh(evidence)
         return evidence
 
-    def create_log(self, log_entry: InvestigationLog) -> InvestigationLog:
-        self.db.add(log_entry)
+    def get_evidence_by_id(self, evidence_id: UUID) -> Optional[Evidence]:
+        return (
+            self.db.query(Evidence)
+            .filter(Evidence.id == evidence_id)
+            .first()
+        )
+
+    def add_assignment_and_log(
+        self,
+        case: InvestigationCase,
+        assignment: CaseAssignment,
+        log: InvestigationLog,
+    ) -> InvestigationCase:
+        assignment.case = case
+        log.case = case
+        self.db.add_all([case, assignment, log])
         self.db.commit()
-        self.db.refresh(log_entry)
-        return log_entry
+        self.db.refresh(case)
+        return case
+
+    def add_log(self, log: InvestigationLog) -> InvestigationLog:
+        self.db.add(log)
+        self.db.commit()
+        self.db.refresh(log)
+        return log
+
+    def save(self, obj: Any) -> Any:
+        self.db.add(obj)
+        self.db.commit()
+        self.db.refresh(obj)
+        return obj
