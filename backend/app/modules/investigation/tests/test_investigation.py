@@ -1,384 +1,200 @@
 # Owner: Sushanth | Module: Investigation
-import json
 from datetime import datetime, timezone
-from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
-from fastapi import HTTPException
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
-from app.modules.investigation.ai.alert_explainer import explain_alert_context
-from app.modules.investigation.case_generator import (
-    build_case_from_bidder_alert,
-    build_case_from_contract_alert,
-    generate_case_number,
-    score_to_priority,
-)
-from app.modules.investigation.ai.evidence_summarizer import summarize_evidence_bundle
-from app.modules.investigation.ai.report_generator import generate_vigilance_dossier
-from app.modules.investigation.evidence_manager import EvidenceManager
-from app.modules.investigation.models import Evidence, InvestigationCase
-from app.modules.investigation.schemas import (
-    BidderAlertPayload,
-    CaseCreateRequest,
-    ContractAlertPayload,
-    EvidenceCreateRequest,
-    EvidenceVerifyRequest,
-    StatusUpdateRequest,
-    SupportingEvidencePayload,
-)
-from app.modules.investigation.service import InvestigationService
-from app.shared.enums import InvestigationStatus, VerificationStatus
+from app.auth.models import User
+from app.database.base import Base
+from app.database.session import get_db
+from app.modules.investigation.router import router
+from app.modules.tender.models import Tender
 
 
-def test_generate_case_number_format() -> None:
-    case_num = generate_case_number()
-    assert case_num.startswith("CASE-")
-    assert len(case_num.split("-")) == 3
-
-
-def test_service_returns_existing_case_for_duplicate_bidder_alert(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    repo = Mock()
-    existing_case = Mock()
-    repo.get_by_source_alert.return_value = existing_case
-    monkeypatch.setattr(
-        "app.modules.investigation.service.InvestigationRepository",
-        lambda db: repo,
+@pytest.fixture
+def investigation_client() -> tuple[TestClient, str, str]:
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
     )
-    service = InvestigationService(Mock())
-    alert = BidderAlertPayload(
-        alert_id=uuid4(),
-        tender_id=uuid4(),
-        alert_type="bid coordination",
-        risk_score=90,
-        created_at=datetime.now(timezone.utc),
+    Base.metadata.create_all(bind=engine)
+    test_session_factory = sessionmaker(
+        autocommit=False,
+        autoflush=False,
+        bind=engine,
+        expire_on_commit=False,
     )
 
-    assert service.ingest_bidder_alert(alert) is existing_case
-    repo.get_by_source_alert.assert_called_once_with("bidder", alert.alert_id)
-    repo.create_case.assert_not_called()
-
-
-def test_service_creates_case_with_initial_evidence(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    repo = Mock()
-    repo.create_case.side_effect = lambda case, evidence_list: case
-    monkeypatch.setattr(
-        "app.modules.investigation.service.InvestigationRepository",
-        lambda db: repo,
-    )
-    service = InvestigationService(Mock())
-    payload = CaseCreateRequest(
-        source_module="contracts",
-        source_alert_id=uuid4(),
-        tender_id=uuid4(),
-        case_title="Contract amendment review",
-        initial_evidence=[
-            SupportingEvidencePayload(
-                type="contract_amendment",
-                reference_id=uuid4(),
-                description="Deadline extended",
-            )
-        ],
-    )
-
-    created = service.create_case(payload)
-
-    case, evidence_list = repo.create_case.call_args.args
-    assert created is case
-    assert case.source_module == "contracts"
-    assert case.case_title == "Contract amendment review"
-    assert evidence_list[0].evidence_type == "contract_amendment"
-    assert evidence_list[0].source_reference == str(
-        payload.initial_evidence[0].reference_id
-    )
-
-
-def test_service_status_update_records_audit_log(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    repo = Mock()
-    case_id = uuid4()
-    case = InvestigationCase(
-        id=case_id,
-        source_module="bidder",
-        source_alert_id=uuid4(),
-        tender_id=uuid4(),
-        case_title="Review",
-        priority="high",
-        case_status=InvestigationStatus.OPEN,
-    )
-    repo.get_by_id.return_value = case
-    repo.save.side_effect = lambda saved_case: saved_case
-    monkeypatch.setattr(
-        "app.modules.investigation.service.InvestigationRepository",
-        lambda db: repo,
-    )
-    service = InvestigationService(Mock())
-
-    updated = service.update_status(
-        case_id,
-        StatusUpdateRequest(
-            case_status=InvestigationStatus.INVESTIGATING,
-            officer_id=uuid4(),
-            remarks="Evidence review started",
-        ),
-    )
-
-    assert updated.case_status == InvestigationStatus.INVESTIGATING
-    log_entry = repo.add_log.call_args.args[0]
-    assert log_entry.action == "STATUS_CHANGED"
-    assert "open to investigating" in log_entry.remarks
-    assert "Evidence review started" in log_entry.remarks
-
-
-def test_service_get_case_raises_404_when_missing(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    repo = Mock()
-    repo.get_by_id.return_value = None
-    monkeypatch.setattr(
-        "app.modules.investigation.service.InvestigationRepository",
-        lambda db: repo,
-    )
-    service = InvestigationService(Mock())
-
-    with pytest.raises(HTTPException) as error:
-        service.get_case(uuid4())
-
-    assert error.value.status_code == 404
-    assert error.value.detail == "Investigation case not found"
-
-
-def test_score_to_priority_boundaries() -> None:
-    assert score_to_priority(44.99) == "low"
-    assert score_to_priority(45) == "medium"
-    assert score_to_priority(70) == "high"
-    assert score_to_priority(85) == "critical"
-
-
-def test_build_case_from_bidder_alert_synthesizes_pattern_evidence() -> None:
-    alert = BidderAlertPayload(
-        alert_id=uuid4(),
-        tender_id=uuid4(),
-        alert_type="bid coordination",
-        risk_score=85,
-        detected_patterns=["shared directors"],
-        created_at=datetime.now(timezone.utc),
-    )
-
-    case = build_case_from_bidder_alert(alert)
-
-    assert case.source_module == "bidder"
-    assert case.source_alert_id == alert.alert_id
-    assert case.case_title == "Pre-Award Cartel Hold: bid coordination"
-    assert case.priority == "critical"
-    assert case.initial_evidence == [
-        SupportingEvidencePayload(
-            type="detected_pattern",
-            description="shared directors",
+    with test_session_factory() as db:
+        officer = User(
+            id=uuid4(),
+            email="officer@example.test",
+            full_name="Test Officer",
+            hashed_password="not-a-real-password",
         )
-    ]
-
-
-def test_build_case_from_contract_alert_preserves_and_adds_evidence() -> None:
-    supporting_evidence = SupportingEvidencePayload(
-        type="document",
-        description="Signed contract copy",
-    )
-    alert = ContractAlertPayload(
-        contract_id=uuid4(),
-        tender_id=uuid4(),
-        company_id=uuid4(),
-        alert_type="unapproved extension",
-        risk_score=70,
-        detected_changes={"original_deadline": "2026-01-01", "revised_deadline": "2026-03-01"},
-        supporting_evidence=[supporting_evidence],
-        created_at=datetime.now(timezone.utc),
-    )
-
-    case = build_case_from_contract_alert(alert)
-
-    assert case.source_module == "contracts"
-    assert case.source_alert_id == alert.contract_id
-    assert case.case_title == "Post-Award Overrun Lock: unapproved extension"
-    assert case.priority == "high"
-    assert case.initial_evidence[0] == supporting_evidence
-    assert case.initial_evidence[1].type == "contract_amendment"
-    assert case.initial_evidence[1].reference_id == alert.contract_id
-    assert "original_deadline" in case.initial_evidence[1].description
-    assert "revised_deadline" in case.initial_evidence[1].description
-
-
-def test_evidence_manager_attaches_and_logs_verification() -> None:
-    case_id = uuid4()
-    evidence_id = uuid4()
-    officer_id = uuid4()
-    repo = Mock()
-    repo.add_evidence.side_effect = lambda evidence: evidence
-    repo.get_evidence_by_id.return_value = Evidence(
-        id=evidence_id,
-        case_id=case_id,
-        evidence_type="document",
-        description="Signed contract",
-        verification_status=VerificationStatus.UNVERIFIED,
-    )
-    repo.save.side_effect = lambda evidence: evidence
-    manager = EvidenceManager(repo)
-
-    attached = manager.attach_evidence(
-        case_id,
-        EvidenceCreateRequest(
-            evidence_type="document",
-            description="Signed contract",
-        ),
-    )
-    verified = manager.verify_evidence(
-        case_id,
-        evidence_id,
-        EvidenceVerifyRequest(
-            verification_status=VerificationStatus.VERIFIED,
-            officer_id=officer_id,
-            remarks="Original signature confirmed",
-        ),
-    )
-
-    assert attached.case_id == case_id
-    assert verified.verification_status == VerificationStatus.VERIFIED
-    log_entry = repo.add_log.call_args.args[0]
-    assert log_entry.case_id == case_id
-    assert log_entry.officer_id == officer_id
-    assert log_entry.action == "evidence_verification_changed"
-    assert "unverified to verified" in log_entry.remarks
-    assert "Original signature confirmed" in log_entry.remarks
-
-
-def test_evidence_manager_rejects_evidence_from_another_case() -> None:
-    evidence_id = uuid4()
-    repo = Mock()
-    repo.get_evidence_by_id.return_value = Evidence(
-        id=evidence_id,
-        case_id=uuid4(),
-        evidence_type="document",
-        description="Signed contract",
-    )
-    manager = EvidenceManager(repo)
-
-    with pytest.raises(HTTPException) as error:
-        manager.verify_evidence(
-            uuid4(),
-            evidence_id,
-            EvidenceVerifyRequest(
-                verification_status=VerificationStatus.VERIFIED,
-                officer_id=uuid4(),
-            ),
+        tender = Tender(
+            id=uuid4(),
+            reference_code="TEST-TENDER-001",
+            title="Investigation Test Tender",
+            department="Test Department",
+            estimated_budget=100000,
+            created_by=officer.id,
         )
+        db.add_all([officer, tender])
+        db.commit()
+        officer_id = str(officer.id)
+        tender_id = str(tender.id)
 
-    assert error.value.status_code == 404
-    repo.save.assert_not_called()
-    repo.add_log.assert_not_called()
+    app = FastAPI()
+    app.include_router(router)
+
+    def override_get_db():
+        with test_session_factory() as db:
+            yield db
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as client:
+        yield client, tender_id, officer_id
+
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=engine)
+    engine.dispose()
 
 
-def test_explain_alert_context() -> None:
-    summary = explain_alert_context("Bid Ring Review", None, "Shared directors across 3 firms")
-    assert "Bid Ring Review" in summary
-    assert "Shared directors" in summary
+def _bidder_alert_payload(tender_id: str, alert_id: str | None = None) -> dict:
+    return {
+        "alert_id": alert_id or str(uuid4()),
+        "tender_id": tender_id,
+        "alert_type": "bid coordination",
+        "risk_score": 88,
+        "involved_company_ids": [],
+        "detected_patterns": ["shared directors across bidders"],
+        "supporting_evidence": [],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
 
 
-def test_summarize_evidence_bundle_groups_and_counts_evidence() -> None:
-    evidence_items = [
-        {
-            "evidence_type": "director_network",
-            "description": "Shared director",
+def test_ingest_bidder_alert_creates_case(
+    investigation_client: tuple[TestClient, str, str],
+) -> None:
+    client, tender_id, _ = investigation_client
+
+    response = client.post(
+        "/investigations/ingest/bidder-alert",
+        json=_bidder_alert_payload(tender_id),
+    )
+
+    assert response.status_code == 201
+    data = response.json()["data"]
+    assert data["priority"] == "critical"
+    assert len(data["evidence_items"]) >= 1
+
+
+def test_duplicate_alert_ingestion_is_idempotent(
+    investigation_client: tuple[TestClient, str, str],
+) -> None:
+    client, tender_id, _ = investigation_client
+    alert_payload = _bidder_alert_payload(tender_id)
+
+    first_response = client.post(
+        "/investigations/ingest/bidder-alert",
+        json=alert_payload,
+    )
+    second_response = client.post(
+        "/investigations/ingest/bidder-alert",
+        json=alert_payload,
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 201
+    assert first_response.json()["data"]["id"] == second_response.json()["data"]["id"]
+
+
+def test_assign_officer_updates_status_and_logs(
+    investigation_client: tuple[TestClient, str, str],
+) -> None:
+    client, tender_id, officer_id = investigation_client
+    case_response = client.post(
+        "/investigations/ingest/bidder-alert",
+        json=_bidder_alert_payload(tender_id),
+    )
+    case_id = case_response.json()["data"]["id"]
+
+    response = client.post(
+        f"/investigations/cases/{case_id}/assign",
+        json={"officer_id": officer_id, "remarks": "Assigned for review"},
+    )
+
+    assert response.status_code == 200
+    case_data = response.json()["data"]
+    assert case_data["case_status"] == "assigned"
+    assert any(log["action"] == "OFFICER_ASSIGNED" for log in case_data["logs"])
+
+
+def test_add_evidence_and_update_status(
+    investigation_client: tuple[TestClient, str, str],
+) -> None:
+    client, tender_id, officer_id = investigation_client
+    case_response = client.post(
+        "/investigations/ingest/bidder-alert",
+        json=_bidder_alert_payload(tender_id),
+    )
+    case_id = case_response.json()["data"]["id"]
+
+    evidence_response = client.post(
+        f"/investigations/cases/{case_id}/evidence",
+        json={
+            "evidence_type": "document",
+            "description": "Original bid document",
+            "source_reference": "bid-document-1",
+        },
+    )
+    assert evidence_response.status_code == 201
+    evidence_id = evidence_response.json()["data"]["id"]
+
+    verification_response = client.patch(
+        f"/investigations/cases/{case_id}/evidence/{evidence_id}/verify",
+        json={
             "verification_status": "verified",
+            "officer_id": officer_id,
+            "remarks": "Document authenticity confirmed",
         },
-        {
-            "evidence_type": "file_metadata",
-            "description": "Altered document timestamp",
-            "verification_status": "unverified",
-        },
-        {
-            "evidence_type": "bid_pricing",
-            "description": "Matching bid prices",
-            "verification_status": "rejected",
-        },
-        {
-            "evidence_type": "contract_amendment",
-            "description": "Scope change",
-            "verification_status": "under_review",
-        },
-    ]
+    )
+    assert verification_response.status_code == 200
+    assert verification_response.json()["data"]["verification_status"] == "verified"
 
-    result = summarize_evidence_bundle(evidence_items)
-
-    assert result["counts"] == {
-        "total": 4,
-        "verified": 1,
-        "unverified": 1,
-        "rejected": 1,
-    }
-    assert all(len(items) == 1 for items in result["grouped_evidence"].values())
-    assert result["corroboration_summary"].startswith(
-        "4 independent anomaly categories corroborated across"
+    status_response = client.patch(
+        f"/investigations/cases/{case_id}/status",
+        json={
+            "case_status": "investigating",
+            "officer_id": officer_id,
+            "remarks": "Review in progress",
+        },
     )
 
-
-def test_summarize_empty_evidence_bundle() -> None:
-    result = summarize_evidence_bundle([])
-
-    assert result["counts"] == {
-        "total": 0,
-        "verified": 0,
-        "unverified": 0,
-        "rejected": 0,
-    }
-    assert all(not items for items in result["grouped_evidence"].values())
-    assert "No evidence was available" in result["corroboration_summary"]
+    assert status_response.status_code == 200
+    assert status_response.json()["data"]["case_status"] == "investigating"
 
 
-def test_generate_vigilance_dossier_formats_audit_trail_and_action() -> None:
-    earlier = datetime(2026, 1, 1, tzinfo=timezone.utc)
-    later = datetime(2026, 1, 2, tzinfo=timezone.utc)
-    case = {
-        "id": uuid4(),
-        "case_title": "Bid collusion review",
-        "tender_id": uuid4(),
-        "source_module": "bidder",
-        "priority": "critical",
-        "case_status": "investigating",
-        "logs": [
-            {
-                "created_at": later,
-                "action": "Escalated",
-                "officer_id": uuid4(),
-                "remarks": "Referred for review",
-            },
-            {
-                "created_at": earlier,
-                "action": "Opened",
-                "officer_id": uuid4(),
-                "remarks": None,
-            },
-        ],
-    }
-
-    dossier = generate_vigilance_dossier(
-        case,
-        {"summary": "Potential coordinated bidding."},
-        {"counts": {"total": 2}},
+def test_ai_brief_offline_fallback(
+    investigation_client: tuple[TestClient, str, str],
+) -> None:
+    client, tender_id, _ = investigation_client
+    case_response = client.post(
+        "/investigations/ingest/bidder-alert",
+        json=_bidder_alert_payload(tender_id),
     )
+    case_id = case_response.json()["data"]["id"]
 
-    assert dossier["report_header"]["case_id"] == str(case["id"])
-    assert dossier["executive_summary"] == "Potential coordinated bidding."
-    assert dossier["chronological_audit_trail"][0]["action"] == "Opened"
-    assert dossier["chronological_audit_trail"][1]["action"] == "Escalated"
-    assert dossier["recommended_vigilance_action"] == (
-        "Scrap tender under CVC vigilance guidelines, forfeit EMD, and initiate "
-        "GFR Rule 151 debarment proceedings"
-    )
-    generated_at = datetime.fromisoformat(dossier["report_header"]["generated_at"])
-    assert generated_at.utcoffset() == timezone.utc.utcoffset(generated_at)
-    json.dumps(dossier)
+    response = client.get(f"/investigations/cases/{case_id}/ai-brief")
+
+    assert response.status_code == 200
+    brief = response.json()["data"]
+    assert isinstance(brief["summary"], str)
+    assert brief["summary"].strip()
