@@ -4,7 +4,7 @@ from decimal import Decimal
 from typing import Any, Optional
 from uuid import UUID
 
-from sqlalchemy import DateTime, Enum as SAEnum, Float, ForeignKey, Integer, JSON, Numeric, String, Text, Uuid
+from sqlalchemy import DateTime, Enum as SAEnum, Float, ForeignKey, Integer, JSON, Numeric, String, Text, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, utc_now
@@ -70,7 +70,9 @@ class TenderAnalysis(Base, UUIDPrimaryKeyMixin):
     similarity_flags: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
     price_deviation_pct: Mapped[Optional[float]] = mapped_column(Float, nullable=True, default=None)
     summary: Mapped[str] = mapped_column(Text, default="", nullable=False)
-    report_snapshot: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    report_snapshot: Mapped[dict[str, Any]] = mapped_column(
+        JSON, default=dict, server_default=text("'{}'"), nullable=False
+    )
     analyzed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     tender: Mapped["Tender"] = relationship(back_populates="analyses")

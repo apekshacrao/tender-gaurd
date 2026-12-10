@@ -3,7 +3,6 @@ from uuid import UUID
 
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
-
 from app.core.security import decode_access_token
 from app.database.session import get_db
 from app.shared.exceptions import UnauthorizedException

@@ -7,13 +7,13 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-tenderguard}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tenderguard_dev}
-      POSTGRES_DB: ${POSTGRES_DB:-tenderguard}
+      POSTGRES_DB: ${POSTGRES_DB:-tenderguard_db}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tenderguard} -d ${POSTGRES_DB:-tenderguard}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tenderguard} -d ${POSTGRES_DB:-tenderguard_db}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,9 +27,9 @@ services:
     container_name: tenderguard-backend
     restart: unless-stopped
     env_file:
-      - ./backend/.env.example
+      - ./backend/.env
     environment:
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-tenderguard}:${POSTGRES_PASSWORD:-tenderguard_dev}@postgres:5432/${POSTGRES_DB:-tenderguard}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-tenderguard}:${POSTGRES_PASSWORD:-tenderguard_dev}@postgres:5432/${POSTGRES_DB:-tenderguard_db}
       STORAGE_PATH: /app/storage
     ports:
       - "8000:8000"
