@@ -1,8 +1,10 @@
 # Owner: Chinmay | Module: Tender
-from typing import Optional
+from decimal import Decimal
+from typing import Any, Optional
 from uuid import UUID
 
-from sqlalchemy.orm import Session
+from sqlalchemy import func
+from sqlalchemy.orm import Session, joinedload
 
 from app.modules.tender.models import Tender, TenderAnalysis, TenderDocument
 
@@ -61,3 +63,47 @@ class TenderRepository:
             .order_by(TenderAnalysis.analyzed_at.desc())
             .first()
         )
+
+    def list_historical_tender_texts(self, exclude_tender_id: UUID) -> list[dict[str, Any]]:
+        """Return combined extracted text for other persisted tenders in the database."""
+        tenders = (
+            self.db.query(Tender)
+            .options(joinedload(Tender.documents))
+            .filter(Tender.id != exclude_tender_id)
+            .order_by(Tender.created_at.desc())
+            .all()
+        )
+        records: list[dict[str, Any]] = []
+        for tender in tenders:
+            doc_text = "\n".join(doc.extracted_text or "" for doc in tender.documents).strip()
+            combined = doc_text or (tender.description or "").strip()
+            if not combined:
+                continue
+            records.append(
+                {
+                    "tender_id": str(tender.id),
+                    "reference_code": tender.reference_code,
+                    "title": tender.title,
+                    "text": combined,
+                    "is_synthetic": False,
+                }
+            )
+        return records
+
+    def list_department_budgets(
+        self,
+        department: str,
+        currency: str,
+        exclude_tender_id: UUID,
+    ) -> list[Decimal]:
+        """Fetch historical estimated budgets matching department and currency."""
+        rows = (
+            self.db.query(Tender.estimated_budget)
+            .filter(
+                Tender.id != exclude_tender_id,
+                func.lower(Tender.department) == department.strip().lower(),
+                func.upper(Tender.currency) == currency.strip().upper(),
+            )
+            .all()
+        )
+        return [row[0] for row in rows if row[0] is not None]
