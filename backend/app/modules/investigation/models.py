@@ -47,7 +47,11 @@ class InvestigationCase(Base):
         PostgreSQLUUID(as_uuid=True), ForeignKey("users.id"), nullable=True
     )
     case_status: Mapped[InvestigationStatus] = mapped_column(
-        SQLEnum(InvestigationStatus, name="investigation_status_enum"),
+        SQLEnum(
+            InvestigationStatus,
+            name="investigation_status_enum",
+            values_callable=lambda enum_cls: [member.value for member in enum_cls],
+        ),
         nullable=False,
         default=InvestigationStatus.OPEN,
     )
@@ -85,7 +89,11 @@ class Evidence(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False)
     source_reference: Mapped[str | None] = mapped_column(String(255), nullable=True)
     verification_status: Mapped[VerificationStatus] = mapped_column(
-        SQLEnum(VerificationStatus, name="verification_status_enum"),
+        SQLEnum(
+            VerificationStatus,
+            name="verification_status_enum",
+            values_callable=lambda enum_cls: [member.value for member in enum_cls],
+        ),
         nullable=False,
         default=VerificationStatus.UNVERIFIED,
     )
