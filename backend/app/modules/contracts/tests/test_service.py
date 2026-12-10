@@ -36,7 +36,7 @@ def make_contract_record(
         title="Road resurfacing",
         original_value=original_value,
         current_value=current_value,
-        currency="USD",
+        currency="INR",
         start_date=now,
         expected_end_date=expected_end_date,
         actual_end_date=None,
@@ -52,6 +52,7 @@ class FakeContractsRepository:
         self.contracts_by_number: dict[str, object] = {}
         self.contracts_by_id: dict[UUID, object] = {}
         self.contracts: list[object] = []
+        self.saved_contracts: list[object] = []
         self.changes_by_contract: dict[UUID, list[object]] = {}
         self.total_changes = 0
         self.list_result: tuple[list[object], int] = ([], 0)
@@ -86,6 +87,10 @@ class FakeContractsRepository:
 
     def list_all_contracts(self):
         return self.contracts
+
+    def save_contract(self, contract: object):
+        self.saved_contracts.append(contract)
+        return contract
 
     def count_all_changes(self) -> int:
         return self.total_changes
@@ -352,6 +357,23 @@ def test_get_history_raises_not_found_for_unknown_contract(monkeypatch) -> None:
 
     with pytest.raises(NotFoundException):
         service.get_history(uuid4())
+
+
+def test_analyze_contract_persists_the_explained_health_score(monkeypatch) -> None:
+    repository = FakeContractsRepository()
+    contract = make_contract_record(
+        original_value=Decimal("100.00"),
+        current_value=Decimal("125.00"),
+    )
+    repository.contracts_by_id[contract.id] = contract
+    service = make_service(monkeypatch, repository)
+
+    analysis = service.analyze_contract(contract.id)
+
+    assert analysis.contract_id == contract.id
+    assert analysis.health_score == 75.0
+    assert contract.health_score == 75.0
+    assert repository.saved_contracts == [contract]
 
 
 def make_change_record(contract_id: UUID, *, created_at: datetime) -> SimpleNamespace:

@@ -32,7 +32,7 @@ def test_contract_create_accepts_documented_fields_and_defaults() -> None:
     payload = ContractCreateRequest.model_validate(valid_contract_payload())
 
     assert payload.original_value == Decimal("125000.50")
-    assert payload.currency == "USD"
+    assert payload.currency == "INR"
     assert payload.start_date is None
     assert payload.expected_end_date is None
 
@@ -74,6 +74,24 @@ def test_contract_create_accepts_maximum_documented_money_precision() -> None:
     contract = ContractCreateRequest.model_validate(payload)
 
     assert contract.original_value == Decimal("999999999999.99")
+
+
+@pytest.mark.parametrize("currency", ["USD", "CAD", ""])
+def test_contract_create_rejects_non_inr_currency(currency: str) -> None:
+    payload = valid_contract_payload()
+    payload["currency"] = currency
+
+    with pytest.raises(ValidationError, match="Only INR is supported for contracts"):
+        ContractCreateRequest.model_validate(payload)
+
+
+def test_contract_create_normalizes_inr_currency() -> None:
+    payload = valid_contract_payload()
+    payload["currency"] = " inr "
+
+    contract = ContractCreateRequest.model_validate(payload)
+
+    assert contract.currency == "INR"
 
 
 def test_contract_create_parses_iso_datetime_and_rejects_invalid_datetime() -> None:
@@ -144,7 +162,7 @@ def test_contract_response_serializes_orm_attributes_and_shared_status() -> None
         title="Road resurfacing",
         original_value=Decimal("125000.50"),
         current_value=Decimal("125000.50"),
-        currency="USD",
+        currency="INR",
         start_date=now,
         expected_end_date=None,
         actual_end_date=None,
@@ -172,7 +190,7 @@ def test_contract_response_rejects_invalid_money_precision(money_field: str) -> 
         "title": "Road resurfacing",
         "original_value": "100.00",
         "current_value": "100.00",
-        "currency": "USD",
+        "currency": "INR",
         "start_date": datetime(2026, 3, 10, tzinfo=timezone.utc),
         "status": "active",
         "health_score": 100.0,
@@ -194,7 +212,7 @@ def test_contract_response_rejects_unknown_status() -> None:
         "title": "Road resurfacing",
         "original_value": "100.00",
         "current_value": "100.00",
-        "currency": "USD",
+        "currency": "INR",
         "start_date": datetime(2026, 3, 10, tzinfo=timezone.utc),
         "status": "unknown",
         "health_score": 100.0,

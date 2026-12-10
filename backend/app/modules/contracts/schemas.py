@@ -4,8 +4,9 @@ from decimal import Decimal
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.modules.contracts.currency import SUPPORTED_CONTRACT_CURRENCY, normalize_contract_currency
 from app.shared.enums import ContractStatus
 
 
@@ -17,9 +18,14 @@ class ContractCreateRequest(BaseModel):
     company_id: UUID
     title: str = Field(..., min_length=3, max_length=255)
     original_value: Decimal = Field(..., gt=0, max_digits=14, decimal_places=2)
-    currency: str = Field(default="USD", max_length=10)
+    currency: str = Field(default=SUPPORTED_CONTRACT_CURRENCY, max_length=10)
     start_date: Optional[datetime] = None
     expected_end_date: Optional[datetime] = None
+
+    @field_validator("currency")
+    @classmethod
+    def validate_currency(cls, value: str) -> str:
+        return normalize_contract_currency(value)
 
 
 class ContractResponse(BaseModel):
@@ -42,6 +48,11 @@ class ContractResponse(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+    @field_validator("currency")
+    @classmethod
+    def validate_currency(cls, value: str) -> str:
+        return normalize_contract_currency(value)
 
 
 class ContractChangeCreateRequest(BaseModel):

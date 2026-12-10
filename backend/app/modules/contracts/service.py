@@ -1,10 +1,10 @@
 # Owner: Apeksha | Module: Contracts
-from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.modules.contracts.ai.cost_anomaly import INDIVIDUAL_COST_CHANGE_RATE
 from app.modules.contracts.analytics import compute_procurement_health
 from app.modules.contracts.contract_monitor import evaluate_contract_health
 from app.modules.contracts.models import Contract, ContractChange
@@ -80,7 +80,7 @@ class ContractsService:
         if new_value < 0:
             raise BadRequestException("Contract current value cannot be negative")
 
-        risk_flagged = payload.cost_delta > (contract.original_value * Decimal("0.10"))
+        risk_flagged = payload.cost_delta > (contract.original_value * INDIVIDUAL_COST_CHANGE_RATE)
 
         change = ContractChange(
             contract_id=contract_id,
