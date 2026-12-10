@@ -1,12 +1,14 @@
 # Owner: Chinmay | Module: Tender
+from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import PaginationParams, get_db, get_pagination
 from app.modules.tender.schemas import (
     TenderAnalysisResponse,
+    TenderAnalyzeRequest,
     TenderCreateRequest,
     TenderDocumentResponse,
     TenderResponse,
@@ -69,10 +71,16 @@ async def upload_tender_document(
 @router.post("/{tender_id}/analyze", response_model=APIResponse[TenderAnalysisResponse])
 def analyze_tender(
     tender_id: UUID,
+    payload: Optional[TenderAnalyzeRequest] = Body(default=None),
     db: Session = Depends(get_db),
 ) -> APIResponse[TenderAnalysisResponse]:
     """Run AI risk analysis on a tender."""
-    analysis = TenderService(db).analyze_tender(tender_id)
+    analysis = TenderService(db).analyze_tender(
+        tender_id,
+        category=payload.category if payload else None,
+        allow_synthetic=payload.allow_synthetic if payload else None,
+        min_benchmark_sample_size=payload.min_benchmark_sample_size if payload else None,
+    )
     return APIResponse.ok(data=analysis, message="Tender analysis completed")
 
 

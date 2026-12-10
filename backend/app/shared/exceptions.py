@@ -2,6 +2,7 @@
 from typing import Any, Optional
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -97,7 +98,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             code=exc.code,
             details=exc.details,
         )
-        return JSONResponse(status_code=exc.status_code, content=payload.model_dump())
+        return JSONResponse(status_code=exc.status_code, content=jsonable_encoder(payload.model_dump()))
 
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(
@@ -106,11 +107,11 @@ def register_exception_handlers(app: FastAPI) -> None:
         payload = APIResponse.fail(
             message="Validation error",
             code="VALIDATION_ERROR",
-            details=exc.errors(),
+            details=jsonable_encoder(exc.errors()),
         )
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            content=payload.model_dump(),
+            status_code=getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422),
+            content=jsonable_encoder(payload.model_dump()),
         )
 
     @app.exception_handler(Exception)
@@ -124,5 +125,5 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content=payload.model_dump(),
+            content=jsonable_encoder(payload.model_dump()),
         )
