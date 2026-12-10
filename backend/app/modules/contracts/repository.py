@@ -2,6 +2,7 @@
 from typing import Optional
 from uuid import UUID
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.modules.contracts.models import Contract, ContractChange, ProcurementMetric
@@ -31,7 +32,11 @@ class ContractsRepository:
 
     def create_contract(self, contract: Contract) -> Contract:
         self.db.add(contract)
-        self.db.commit()
+        try:
+            self.db.commit()
+        except SQLAlchemyError:
+            self.db.rollback()
+            raise
         self.db.refresh(contract)
         return contract
 
@@ -44,6 +49,18 @@ class ContractsRepository:
     def create_change(self, change: ContractChange) -> ContractChange:
         self.db.add(change)
         self.db.commit()
+        self.db.refresh(change)
+        return change
+
+    def apply_change(self, contract: Contract, change: ContractChange) -> ContractChange:
+        """Persist a contract update and its history record in one transaction."""
+        self.db.add(contract)
+        self.db.add(change)
+        try:
+            self.db.commit()
+        except SQLAlchemyError:
+            self.db.rollback()
+            raise
         self.db.refresh(change)
         return change
 

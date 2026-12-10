@@ -2,6 +2,7 @@
 from decimal import Decimal
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.modules.contracts.analytics import compute_procurement_health
@@ -16,7 +17,7 @@ from app.modules.contracts.schemas import (
     ContractResponse,
     ProcurementHealthResponse,
 )
-from app.shared.exceptions import ConflictException, NotFoundException
+from app.shared.exceptions import BadRequestException, ConflictException, NotFoundException
 from app.shared.schemas import PaginatedResponse
 from app.shared.utils import utc_now
 
@@ -43,7 +44,12 @@ class ContractsService:
             start_date=payload.start_date or utc_now(),
             expected_end_date=payload.expected_end_date,
         )
-        created = self.repo.create_contract(contract)
+        try:
+            created = self.repo.create_contract(contract)
+        except IntegrityError as exc:
+            if self.repo.get_by_number(payload.contract_number):
+                raise ConflictException(f"Contract '{payload.contract_number}' already exists") from exc
+            raise
         return ContractResponse.model_validate(created)
 
     def list_contracts(self, page: int, page_size: int) -> PaginatedResponse[ContractResponse]:
@@ -71,6 +77,9 @@ class ContractsService:
             raise NotFoundException(f"Contract {contract_id} not found")
 
         new_value = contract.current_value + payload.cost_delta
+        if new_value < 0:
+            raise BadRequestException("Contract current value cannot be negative")
+
         risk_flagged = payload.cost_delta > (contract.original_value * Decimal("0.10"))
 
         change = ContractChange(
@@ -82,13 +91,11 @@ class ContractsService:
             approved_by=payload.approved_by,
             risk_flagged=risk_flagged,
         )
-        saved_change = self.repo.create_change(change)
-
         contract.current_value = new_value
-        if payload.new_end_date:
+        if payload.new_end_date is not None:
             contract.expected_end_date = payload.new_end_date
-        self.repo.save_contract(contract)
 
+        saved_change = self.repo.apply_change(contract, change)
         return ContractChangeResponse.model_validate(saved_change)
 
     def get_history(self, contract_id: UUID) -> list[ContractChangeResponse]:
