@@ -58,17 +58,17 @@ class TenderDocument(Base, UUIDPrimaryKeyMixin):
 
 
 class TenderAnalysis(Base, UUIDPrimaryKeyMixin):
-    """AI risk assessment result for a tender."""
+    """Point-in-time AI risk assessment snapshot for a tender."""
 
     __tablename__ = "tender_analyses"
 
     tender_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("tenders.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    risk_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    risk_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True, default=None)
     restrictive_clauses: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
     similarity_flags: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
-    price_deviation_pct: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    price_deviation_pct: Mapped[Optional[float]] = mapped_column(Float, nullable=True, default=None)
     summary: Mapped[str] = mapped_column(Text, default="", nullable=False)
     report_snapshot: Mapped[dict[str, Any]] = mapped_column(
         JSON, default=dict, server_default=text("'{}'"), nullable=False

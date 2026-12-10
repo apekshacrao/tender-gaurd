@@ -1,0 +1,11 @@
+tender_id,winning_company_id,winning_company_name,awarded_value,bids_received,award_date,data_source
+TG-001,CMP-001,Apex Infra Works,4650000,3,2024-04-02,synthetic_demo
+TG-002,CMP-002,BuildRight Contractors,4980000,4,2024-08-05,synthetic_demo
+TG-003,CMP-001,Apex Infra Works,7050000,2,2024-11-18,synthetic_demo
+TG-004,CMP-003,TechBridge Systems,1760000,5,2024-05-19,synthetic_demo
+TG-005,CMP-004,NextWave IT,2320000,3,2024-10-02,synthetic_demo
+TG-006,CMP-003,TechBridge Systems,635000,2,2025-03-01,synthetic_demo
+TG-007,CMP-005,BrightGrid Electricals,3100000,4,2024-06-25,synthetic_demo
+TG-008,CMP-005,BrightGrid Electricals,925000,2,2025-04-10,synthetic_demo
+TG-009,CMP-002,BuildRight Contractors,1210000,3,2025-05-22,synthetic_demo
+TG-010,CMP-001,Apex Infra Works,8750000,4,2025-07-30,synthetic_demo

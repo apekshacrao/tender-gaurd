@@ -1,111 +1,125 @@
 # Owner: Sushanth | Module: Investigation
 from datetime import datetime
-from typing import Optional
+from typing import Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.shared.enums import InvestigationStatus
+from app.shared.enums import InvestigationStatus, VerificationStatus
+
+
+class SupportingEvidencePayload(BaseModel):
+    type: str
+    reference_id: Optional[UUID] = None
+    description: str
+
+
+class BidderAlertPayload(BaseModel):
+    alert_id: UUID
+    tender_id: UUID
+    alert_type: str
+    risk_score: float = Field(ge=0, le=100)
+    involved_company_ids: list[UUID] = Field(default_factory=list)
+    detected_patterns: list[str] = Field(default_factory=list)
+    supporting_evidence: list[SupportingEvidencePayload] = Field(default_factory=list)
+    created_at: datetime
+
+
+class ContractAlertPayload(BaseModel):
+    contract_id: UUID
+    tender_id: UUID
+    company_id: UUID
+    alert_type: str
+    risk_score: float = Field(ge=0, le=100)
+    detected_changes: dict[str, Any] = Field(default_factory=dict)
+    supporting_evidence: list[SupportingEvidencePayload] = Field(default_factory=list)
+    created_at: datetime
 
 
 class CaseCreateRequest(BaseModel):
-    """Payload to open a new investigation case."""
-
-    case_number: Optional[str] = Field(default=None, max_length=64)
-    alert_id: Optional[UUID] = None
-    tender_id: Optional[UUID] = None
-    title: str = Field(..., min_length=3, max_length=255)
-    description: Optional[str] = None
-    priority: str = Field(default="medium", max_length=32)
+    source_module: Literal["bidder", "contracts"]
+    source_alert_id: UUID
+    tender_id: UUID
+    case_title: str
+    priority: Literal["low", "medium", "high", "critical"] = "high"
+    initial_evidence: list[SupportingEvidencePayload] = Field(default_factory=list)
 
 
 class CaseAssignRequest(BaseModel):
-    """Payload to assign an investigator to a case."""
-
-    investigator_id: UUID
-    assigned_by: Optional[UUID] = None
-    role: str = Field(default="lead_investigator", max_length=64)
+    officer_id: UUID
+    remarks: Optional[str] = "Assigned for vigilance review"
 
 
-class CaseLogCreateRequest(BaseModel):
-    """Payload to append an investigation audit log entry."""
-
-    actor_id: Optional[UUID] = None
-    action: str = Field(..., min_length=2, max_length=120)
-    notes: str = Field(..., min_length=1)
-
-
-class CaseStatusUpdateRequest(BaseModel):
-    """Payload to transition an investigation case status."""
-
-    status: InvestigationStatus
-    notes: Optional[str] = None
+class EvidenceCreateRequest(BaseModel):
+    evidence_type: str
+    description: str
+    source_reference: Optional[str] = None
+    verification_status: VerificationStatus = VerificationStatus.UNVERIFIED
 
 
-class EvidenceResponse(BaseModel):
-    """Public evidence item metadata."""
+class EvidenceVerifyRequest(BaseModel):
+    verification_status: VerificationStatus
+    officer_id: UUID
+    remarks: Optional[str] = None
 
+
+class LogCreateRequest(BaseModel):
+    officer_id: UUID
+    action: str
+    remarks: Optional[str] = None
+
+
+class StatusUpdateRequest(BaseModel):
+    case_status: InvestigationStatus
+    officer_id: UUID
+    remarks: Optional[str] = None
+
+
+class EvidenceOut(BaseModel):
     id: UUID
     case_id: UUID
-    title: str
     evidence_type: str
-    file_path: Optional[str] = None
-    checksum_sha256: Optional[str] = None
-    uploaded_by: Optional[UUID] = None
-    notes: Optional[str] = None
-    collected_at: datetime
+    description: str
+    source_reference: Optional[str] = None
+    verification_status: VerificationStatus
+    added_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
 
-class CaseAssignmentResponse(BaseModel):
-    """Public case assignment record."""
-
+class AssignmentOut(BaseModel):
     id: UUID
     case_id: UUID
-    investigator_id: UUID
-    assigned_by: Optional[UUID] = None
-    role: str
+    officer_id: UUID
     assigned_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
 
-class InvestigationLogResponse(BaseModel):
-    """Public investigation log entry."""
-
+class LogOut(BaseModel):
     id: UUID
     case_id: UUID
-    actor_id: Optional[UUID] = None
+    officer_id: UUID
     action: str
-    notes: str
+    remarks: Optional[str] = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
 
-class InvestigationCaseResponse(BaseModel):
-    """Summary representation of an investigation case."""
-
+class CaseOut(BaseModel):
     id: UUID
-    case_number: str
-    alert_id: Optional[UUID] = None
-    tender_id: Optional[UUID] = None
-    title: str
-    description: Optional[str] = None
+    source_module: str
+    source_alert_id: UUID
+    tender_id: UUID
+    case_title: str
     priority: str
-    status: InvestigationStatus
-    ai_summary: Optional[str] = None
-    opened_at: datetime
-    closed_at: Optional[datetime] = None
+    assigned_to: Optional[UUID] = None
+    case_status: InvestigationStatus
+    created_at: datetime
     updated_at: datetime
+    evidence_items: list[EvidenceOut] = Field(default_factory=list)
+    assignments: list[AssignmentOut] = Field(default_factory=list)
+    logs: list[LogOut] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
-
-
-class InvestigationCaseDetailResponse(InvestigationCaseResponse):
-    """Full investigation case including evidence, assignments, and logs."""
-
-    evidence_items: list[EvidenceResponse] = Field(default_factory=list)
-    assignments: list[CaseAssignmentResponse] = Field(default_factory=list)
-    logs: list[InvestigationLogResponse] = Field(default_factory=list)

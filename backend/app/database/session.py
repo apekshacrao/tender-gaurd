@@ -1,11 +1,11 @@
 # Owner: Shared | Module: Database
 import logging
-from typing import Any
+from typing import Any, Generator
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 
@@ -31,6 +31,18 @@ if not is_sqlite:
 engine = create_engine(settings.DATABASE_URL, **engine_kwargs)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+def get_db() -> Generator[Session, None, None]:
+    """Provide a transactional SQLAlchemy database session."""
+    db = SessionLocal()
+    try:
+        yield db
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 
 def get_safe_database_target() -> str:

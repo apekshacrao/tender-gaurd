@@ -41,3 +41,7 @@ backend/data/features/*
 Thumbs.db
 .vscode/
 .idea/
+
+.antigravity/*
+.kilo/*
+.kilocode/*
