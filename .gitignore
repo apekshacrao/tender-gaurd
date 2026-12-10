@@ -33,3 +33,7 @@ storage/uploads/*
 Thumbs.db
 .vscode/
 .idea/
+
+.antigravity/*
+.kilo/*
+.kilocode/*
