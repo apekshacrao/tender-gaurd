@@ -19,6 +19,8 @@ class PriceBenchmarkRecord:
     source_label: str
     category: Optional[str] = None
     is_synthetic: bool = False
+    data_source: Optional[str] = None
+    source_record_ids: tuple[str, ...] = ()
 
 
 class PriceBenchmarkProvider(Protocol):
@@ -148,6 +150,8 @@ def evaluate_price_baseline(
         "benchmark_amount": str(benchmark.benchmark_amount),
         "estimated_budget": str(estimated_budget),
         "source_type": source_type,
+        "data_source": benchmark.data_source or ("synthetic_demo" if benchmark.is_synthetic else source_type),
+        "source_record_ids": list(benchmark.source_record_ids),
         "is_synthetic": benchmark.is_synthetic,
     }
 

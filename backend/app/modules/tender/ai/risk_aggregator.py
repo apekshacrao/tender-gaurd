@@ -104,7 +104,8 @@ def aggregate_tender_risk(
 
     clause_evaluated = has_document_text
     similarity_evaluated = has_document_text and int(similarity_result.get("corpus_size", 0)) > 0
-    price_evaluated = price_result.get("status") != "benchmark_unavailable"
+    price_status = str(price_result.get("status") or "benchmark_unavailable")
+    price_evaluated = price_status not in {"benchmark_unavailable", "insufficient_data"}
 
     evaluated_components: list[str] = []
     unavailable_components: list[str] = []
@@ -121,14 +122,24 @@ def aggregate_tender_risk(
     else:
         unavailable_components.append("similarity_analyzer")
         unavailable_reasons["similarity_analyzer"] = (
-            "no_document_text" if not has_document_text else "empty_corpus"
+            "no_document_text"
+            if not has_document_text
+            else (
+                "synthetic_disabled_no_real_corpus"
+                if int(similarity_result.get("synthetic_excluded_count", 0)) > 0
+                else "empty_corpus"
+            )
         )
 
     if price_evaluated:
         evaluated_components.append("price_analyzer")
     else:
         unavailable_components.append("price_analyzer")
-        unavailable_reasons["price_analyzer"] = "benchmark_unavailable"
+        unavailable_reasons["price_analyzer"] = (
+            "synthetic_disabled_no_real_benchmark"
+            if int(price_result.get("synthetic_excluded_count", 0)) > 0 and price_status == "benchmark_unavailable"
+            else price_status
+        )
 
     clause_subscore: Optional[float] = _compute_clause_subscore(clauses) if clause_evaluated else None
     similarity_subscore: Optional[float] = (
@@ -204,9 +215,18 @@ def aggregate_tender_risk(
     if not has_document_text:
         recommendations.append("Upload a readable PDF or DOCX tender document to enable clause and similarity checks.")
     if int(similarity_result.get("corpus_size", 0)) == 0:
-        recommendations.append("Populate historical tender documents in the corpus to enable cross-tender similarity screening.")
+        recommendations.append("Populate real historical tender documents in the corpus to enable cross-tender similarity screening.")
     if not price_evaluated:
         recommendations.append("Add department/category price benchmarks to enable estimated budget deviation scoring.")
+
+    sim_synthetic_used = similarity_evaluated and int(similarity_result.get("synthetic_records_count", 0)) > 0
+    price_synthetic_used = price_evaluated and bool(price_result.get("data_used", {}).get("is_synthetic", False))
+    synthetic_data_used = sim_synthetic_used or price_synthetic_used
+
+    if synthetic_data_used:
+        recommendations.append(
+            "Synthetic demonstration records contributed to historical comparisons; validate against real agency procurement data before operational decisions."
+        )
     if not findings and analysis_status == "complete":
         recommendations.append("Proceed with standard pre-publication procurement sign-off.")
     elif not findings and analysis_status == "partial":
@@ -219,10 +239,11 @@ def aggregate_tender_risk(
     info_count = sum(1 for f in findings if f.get("finding_status") == "informational")
 
     coverage_pct = round(analysis_coverage * 100.0, 1)
+    synthetic_tag = " [SYNTHETIC DEMO EVIDENCE USED — NOT REAL PROCUREMENT DATA]" if synthetic_data_used else ""
     if analysis_status == "insufficient_data":
         summary = (
             "Insufficient data to compute a procurement risk score (0% coverage): "
-            "no tender document text, historical similarity corpus, or price benchmark was available. "
+            "no tender document text, real historical similarity corpus, or price benchmark was available. "
             "Unavailable components must not be interpreted as zero risk."
         )
     else:
@@ -237,12 +258,12 @@ def aggregate_tender_risk(
                 f"Partial pre-publication review ({coverage_pct:g}% coverage; evaluated: "
                 f"{', '.join(evaluated_components)}; unavailable: {', '.join(unavailable_components)}). "
                 f"Weighted score: {overall_score}/100 (max possible from evaluated scope: {max_possible_score}/100). "
-                f"{finding_summary} Unavailable components were excluded and do not imply zero risk."
+                f"{finding_summary} Unavailable components were excluded and do not imply zero risk.{synthetic_tag}"
             )
         else:
             summary = (
                 f"Complete pre-publication review (100% coverage; tier: {risk_classification.upper()}, "
-                f"score: {overall_score}/100). {finding_summary}"
+                f"score: {overall_score}/100). {finding_summary}{synthetic_tag}"
             )
 
     return {
@@ -253,6 +274,7 @@ def aggregate_tender_risk(
         "unavailable_components": unavailable_components,
         "unavailable_reasons": unavailable_reasons,
         "analysis_coverage": analysis_coverage,
+        "synthetic_data_used": synthetic_data_used,
         "findings": findings,
         "recommendations": recommendations,
         "summary": summary,

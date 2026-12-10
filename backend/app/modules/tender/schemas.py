@@ -110,6 +110,23 @@ class TenderDocumentResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class TenderAnalyzeRequest(BaseModel):
+    """Optional parameters when running Tender Intelligence pre-publication analysis."""
+
+    category: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    allow_synthetic: Optional[bool] = None
+    min_benchmark_sample_size: Optional[int] = Field(default=None, ge=1, le=50)
+
+    @field_validator("category")
+    @classmethod
+    def normalize_category(cls, value: Optional[str]) -> Optional[str]:
+        """Trim category and collapse blank values to None."""
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+
 class TenderAnalysisResponse(BaseModel):
     """Response schema for explainable, point-in-time tender pre-publication risk analysis."""
 
@@ -122,6 +139,10 @@ class TenderAnalysisResponse(BaseModel):
     unavailable_components: list[str] = Field(default_factory=list)
     unavailable_reasons: dict[str, str] = Field(default_factory=dict)
     analysis_coverage: float = 0.0
+    allow_synthetic: bool = False
+    synthetic_data_used: bool = False
+    tender_context: dict[str, Any] = Field(default_factory=dict)
+    provenance: dict[str, Any] = Field(default_factory=dict)
     restrictive_clauses: list[dict[str, Any]]
     similarity_flags: list[dict[str, Any]]
     price_deviation_pct: Optional[float] = None

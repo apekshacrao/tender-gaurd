@@ -1,0 +1,11 @@
+tender_id,category,document_text,data_source
+TG-001,Civil Works,The contractor shall resurface the existing asphalt road. Minimum similar-work experience: 3 years. Bid security: 2 percent. Equivalent materials may be proposed subject to approval.,synthetic_demo
+TG-002,Civil Works,The contractor shall resurface municipal roads using approved asphalt mix. Minimum similar-work experience: 3 years. Bid security: 2 percent.,synthetic_demo
+TG-003,Civil Works,The contractor shall construct storm-water drainage using reinforced concrete pipes. Minimum similar-work experience: 5 years. Bid security: 3 percent.,synthetic_demo
+TG-004,IT Procurement,"Supply desktop computers with minimum 16 GB RAM, SSD storage and three-year onsite warranty. Equivalent models meeting specifications are acceptable.",synthetic_demo
+TG-005,IT Procurement,"Supply laptop computers with minimum 16 GB RAM, SSD storage and three-year onsite warranty. Equivalent models meeting specifications are acceptable.",synthetic_demo
+TG-006,Maintenance,"Provide annual maintenance and support for department computers, including preventive visits and repair response within two business days.",synthetic_demo
+TG-007,Electrical,Supply and install LED streetlights with energy-efficiency certification and a five-year warranty. Equivalent products are acceptable.,synthetic_demo
+TG-008,Electrical,Maintain electrical distribution panels and replace defective components according to applicable safety standards.,synthetic_demo
+TG-009,Maintenance,"Complete painting and minor building repairs, including surface preparation, materials and site cleanup.",synthetic_demo
+TG-010,Civil Works,"Construct a community hall including foundation, masonry, roofing, electrical and finishing works. Similar-work experience: 4 years.",synthetic_demo

@@ -20,6 +20,7 @@ class HistoricalTenderRecord:
     title: str
     text: str
     is_synthetic: bool = False
+    data_source: Optional[str] = None
 
 
 def _split_sections(text: str) -> list[str]:
@@ -104,12 +105,17 @@ def _find_matched_sections(
 def _normalize_corpus(
     corpus: Sequence[HistoricalTenderRecord | dict[str, Any] | str] | None,
     exclude_tender_id: Optional[UUID | str] = None,
+    exclude_tender_ids: Optional[Sequence[UUID | str]] = None,
 ) -> list[HistoricalTenderRecord]:
     """Normalize heterogeneous corpus inputs and exclude self-comparisons."""
     if not corpus:
         return []
 
-    excluded = str(exclude_tender_id) if exclude_tender_id is not None else None
+    excluded: set[str] = set()
+    if exclude_tender_id is not None:
+        excluded.add(str(exclude_tender_id))
+    if exclude_tender_ids:
+        excluded.update(str(item) for item in exclude_tender_ids if item is not None)
     normalized: list[HistoricalTenderRecord] = []
 
     for idx, item in enumerate(corpus):
@@ -122,6 +128,7 @@ def _normalize_corpus(
                 title=str(item.get("title") or f"Historical Tender {idx}"),
                 text=str(item.get("text") or ""),
                 is_synthetic=bool(item.get("is_synthetic", False)),
+                data_source=item.get("data_source"),
             )
         else:
             record = HistoricalTenderRecord(
@@ -132,7 +139,7 @@ def _normalize_corpus(
                 is_synthetic=False,
             )
 
-        if excluded and record.tender_id == excluded:
+        if excluded and (record.tender_id in excluded or record.reference_code in excluded):
             continue
         if not record.text or not record.text.strip():
             continue
@@ -146,11 +153,16 @@ def evaluate_document_similarity(
     corpus: Sequence[HistoricalTenderRecord | dict[str, Any] | str] | None = None,
     *,
     exclude_tender_id: Optional[UUID | str] = None,
+    exclude_tender_ids: Optional[Sequence[UUID | str]] = None,
     threshold: float = DEFAULT_DOCUMENT_SIMILARITY_THRESHOLD,
     section_threshold: float = DEFAULT_SECTION_SIMILARITY_THRESHOLD,
 ) -> dict[str, Any]:
     """Compare tender text against historical records using TF-IDF cosine similarity."""
-    records = _normalize_corpus(corpus, exclude_tender_id=exclude_tender_id)
+    records = _normalize_corpus(
+        corpus,
+        exclude_tender_id=exclude_tender_id,
+        exclude_tender_ids=exclude_tender_ids,
+    )
     real_count = sum(1 for r in records if not r.is_synthetic)
     synthetic_count = sum(1 for r in records if r.is_synthetic)
 
@@ -199,6 +211,7 @@ def evaluate_document_similarity(
                     "reference_code": record.reference_code,
                     "reference_title": record.title,
                     "source_type": source_type,
+                    "data_source": record.data_source or ("synthetic_demo" if record.is_synthetic else "historical_record"),
                     "is_synthetic": record.is_synthetic,
                     "similarity_score": rounded_score,
                     "matched_sections": matched_sections,

@@ -1,0 +1,11 @@
+tender_id,title,category,department,currency,estimated_value,published_date,data_source
+TG-001,Road resurfacing of Ward 12,Civil Works,Public Works Department,INR,4800000,2024-02-10,synthetic_demo
+TG-002,Road resurfacing of Ward 18,Civil Works,Public Works Department,INR,5100000,2024-06-14,synthetic_demo
+TG-003,Construction of drainage network,Civil Works,Municipal Engineering,INR,7200000,2024-09-02,synthetic_demo
+TG-004,Supply of desktop computers,IT Procurement,Department of Education,INR,1800000,2024-03-21,synthetic_demo
+TG-005,Supply of laptop computers,IT Procurement,Department of Education,INR,2400000,2024-08-11,synthetic_demo
+TG-006,Annual maintenance of computers,Maintenance,Department of Education,INR,650000,2025-01-05,synthetic_demo
+TG-007,Supply and installation of LED streetlights,Electrical,Municipal Engineering,INR,3200000,2024-04-18,synthetic_demo
+TG-008,Electrical panel maintenance,Electrical,Public Works Department,INR,950000,2025-02-12,synthetic_demo
+TG-009,Building painting and repairs,Maintenance,Public Works Department,INR,1250000,2025-03-09,synthetic_demo
+TG-010,Construction of community hall,Civil Works,Municipal Engineering,INR,8900000,2025-04-17,synthetic_demo
