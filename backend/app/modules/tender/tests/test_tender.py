@@ -17,7 +17,11 @@ import app.auth.models  # noqa: F401 - registers users table for Tender.created_
 from app.api.deps import get_db
 from app.core.config import settings
 from app.database.base import Base
-from app.modules.tender.ai.clause_analyzer import analyze_restrictive_clauses
+from app.modules.tender.ai.clause_analyzer import (
+    CLAUSE_RULES,
+    ClausePolicyThresholds,
+    analyze_restrictive_clauses,
+)
 from app.modules.tender.ai.price_analyzer import (
     InMemoryBenchmarkProvider,
     PriceBenchmarkRecord,
@@ -330,15 +334,24 @@ def test_clause_analyzer_categories_and_false_positive_guards() -> None:
     assert "narrow_geographic_lockout" in codes
     assert "proprietary_technical_spec" in codes
 
-    # Verify status distinction & evidence attribution
+    # Verify neutral classifications (no automatic confirmed_violation) & evidence attribution
     statuses = {f["code"]: f["finding_status"] for f in findings}
-    assert statuses["tailored_experience"] == "confirmed_violation"
+    assert statuses["tailored_experience"] == "requires_review"
     assert statuses["named_brand_without_equivalent"] == "potential_concern"
+    assert statuses["zero_tolerance_technical_spec"] == "informational"
+    assert all(rule.finding_status != "confirmed_violation" for rule in CLAUSE_RULES)
     for finding in findings:
+        assert finding["finding_status"] in {"potential_concern", "requires_review", "informational"}
         assert finding["evidence_text"]
         assert finding["explanation"]
         assert finding["recommendation"]
         assert finding["component"] == "clause_analyzer"
+
+    # Verify configurable policy thresholds
+    strict_policy = ClausePolicyThresholds(max_bid_security_pct=2.0)
+    relaxed_policy = ClausePolicyThresholds(max_bid_security_pct=10.0)
+    assert len(analyze_restrictive_clauses("Bid security of 4% required.", thresholds=strict_policy)) == 1
+    assert analyze_restrictive_clauses("Bid security of 8% required.", thresholds=relaxed_policy) == []
 
 
 def test_similarity_empty_self_exclusion_and_boundaries() -> None:
@@ -408,7 +421,7 @@ def test_similarity_empty_self_exclusion_and_boundaries() -> None:
 
 
 def test_price_analysis_high_low_and_missing_benchmark() -> None:
-    # Missing benchmark never invents a risk score
+    # Missing benchmark never invents a risk score or zero deviation
     missing = evaluate_price_baseline(
         Decimal("250000.00"),
         department="Health",
@@ -416,8 +429,8 @@ def test_price_analysis_high_low_and_missing_benchmark() -> None:
         benchmark=None,
     )
     assert missing["status"] == "benchmark_unavailable"
-    assert missing["deviation_pct"] == 0.0
-    assert missing["risk_points"] == 0.0
+    assert missing["deviation_pct"] is None
+    assert missing["risk_points"] is None
     assert missing["finding"] is None
     assert "No validated price benchmark" in missing["explanation"]
 
@@ -517,11 +530,86 @@ def test_risk_aggregation_weights_and_non_accusatory_framing() -> None:
     )
     assert report["risk_score"] >= 75.0
     assert report["risk_classification"] == "high"
+    assert report["analysis_status"] == "complete"
+    assert report["analysis_coverage"] == 1.0
+    assert report["evaluated_components"] == ["clause_analyzer", "similarity_analyzer", "price_analyzer"]
+    assert report["unavailable_components"] == []
     assert len(report["findings"]) == 4
     assert len(report["recommendations"]) >= 3
     assert report["disclaimer"] == RISK_DISCLAIMER
     assert "do not constitute proof of corruption" in report["disclaimer"].lower()
     assert report["scoring_weights"]["configured"]["clause_analyzer"] == 0.5
+
+
+def test_risk_aggregation_coverage_variants() -> None:
+    empty_sim = {"status": "unavailable", "corpus_status": "empty", "corpus_size": 0, "flags": []}
+    missing_price = {"status": "benchmark_unavailable", "deviation_pct": None, "risk_points": None, "finding": None}
+
+    # 1. Only clause analyzer available -> capped by clause_weight (50.0), never 100.0
+    many_clauses = analyze_restrictive_clauses(
+        "Sole brand hardware only. Exact prior contract required. Submit within 48 hours. "
+        "Minimum 15 years experience. Bid security of 12%."
+    )
+    clause_only = aggregate_tender_risk(
+        clauses=many_clauses,
+        similarity_result=empty_sim,
+        price_result=missing_price,
+        has_document_text=True,
+    )
+    assert clause_only["analysis_status"] == "partial"
+    assert clause_only["analysis_coverage"] == 0.5
+    assert clause_only["evaluated_components"] == ["clause_analyzer"]
+    assert clause_only["unavailable_components"] == ["similarity_analyzer", "price_analyzer"]
+    assert clause_only["risk_score"] == 50.0
+    assert clause_only["scoring_weights"]["max_possible_score"] == 50.0
+    assert clause_only["scoring_weights"]["component_subscores"]["similarity_analyzer"] is None
+    assert clause_only["scoring_weights"]["component_subscores"]["price_analyzer"] is None
+
+    # 2. Only price analyzer available (no document text)
+    price_only = aggregate_tender_risk(
+        clauses=[],
+        similarity_result=empty_sim,
+        price_result={
+            "status": "anomalous_high",
+            "deviation_pct": 50.0,
+            "risk_points": 80.0,
+            "finding": {"code": "estimated_budget_above_benchmark", "finding_status": "potential_concern"},
+        },
+        has_document_text=False,
+    )
+    assert price_only["analysis_status"] == "partial"
+    assert price_only["analysis_coverage"] == 0.2
+    assert price_only["evaluated_components"] == ["price_analyzer"]
+    assert price_only["unavailable_components"] == ["clause_analyzer", "similarity_analyzer"]
+    assert price_only["risk_score"] == 16.0
+    assert price_only["scoring_weights"]["component_subscores"]["clause_analyzer"] is None
+
+    # 3. No components available -> risk_score is None (never treated as zero risk)
+    none_available = aggregate_tender_risk(
+        clauses=[],
+        similarity_result=empty_sim,
+        price_result=missing_price,
+        has_document_text=False,
+    )
+    assert none_available["analysis_status"] == "insufficient_data"
+    assert none_available["risk_classification"] == "insufficient_data"
+    assert none_available["analysis_coverage"] == 0.0
+    assert none_available["risk_score"] is None
+    assert none_available["evaluated_components"] == []
+    assert len(none_available["unavailable_components"]) == 3
+
+    # 4. All components available with zero findings
+    all_clean = aggregate_tender_risk(
+        clauses=[],
+        similarity_result={"status": "evaluated", "corpus_status": "historical_available", "corpus_size": 3, "flags": []},
+        price_result={"status": "within_expected_range", "deviation_pct": 2.5, "risk_points": 0.0, "finding": None},
+        has_document_text=True,
+    )
+    assert all_clean["analysis_status"] == "complete"
+    assert all_clean["analysis_coverage"] == 1.0
+    assert all_clean["risk_score"] == 0.0
+    assert all_clean["risk_classification"] == "low"
+    assert all_clean["findings"] == []
 
 
 def test_tender_analyze_api_and_persistence_with_historical_data(
@@ -605,6 +693,8 @@ def test_tender_analyze_api_and_persistence_with_historical_data(
     retrieved = get_resp.json()["data"]
     assert retrieved["id"] == report["id"]
     assert retrieved["risk_score"] == report["risk_score"]
+    assert retrieved["analysis_status"] == "complete"
+    assert retrieved["analysis_coverage"] == 1.0
     assert retrieved["price_deviation_pct"] == report["price_deviation_pct"]
     assert retrieved["risk_classification"] == report["risk_classification"]
     assert len(retrieved["findings"]) == len(report["findings"])
@@ -614,5 +704,74 @@ def test_tender_analyze_api_and_persistence_with_historical_data(
         row = db.query(TenderAnalysis).filter(TenderAnalysis.tender_id == UUID(target_id)).first()
         assert row is not None
         assert row.risk_score == report["risk_score"]
+        assert row.report_snapshot["analysis_status"] == "complete"
         assert len(row.restrictive_clauses) == len(report["restrictive_clauses"])
         assert len(row.similarity_flags) == len(report["similarity_flags"])
+
+    # Historical report remains unchanged even when benchmark/corpus data changes in DB
+    for idx, new_budget in enumerate(("900000.00", "950000.00", "990000.00"), start=1):
+        extra = client.post(
+            "/api/v1/tenders/",
+            json={
+                "reference_code": f"HIST-LED-LATE-{idx}",
+                "title": f"Later High-Value Energy Tender {idx}",
+                "department": "Energy",
+                "estimated_budget": new_budget,
+                "currency": "USD",
+            },
+        )
+        assert extra.status_code == 201
+
+    after_change = client.get(f"/api/v1/tenders/{target_id}/analysis").json()["data"]
+    assert after_change["risk_score"] == report["risk_score"]
+    assert after_change["price_deviation_pct"] == report["price_deviation_pct"]
+    assert after_change["price_analysis"]["data_used"]["sample_size"] == 2
+    assert after_change["price_analysis"]["data_used"]["benchmark_amount"] == "105000.00"
+    assert after_change["similarity_analysis"]["corpus_size"] == report["similarity_analysis"]["corpus_size"]
+
+
+def test_tender_analyze_api_unavailable_components_snapshot(
+    tender_client: tuple[TestClient, sessionmaker],
+) -> None:
+    client, session_factory = tender_client
+
+    # Tender with no document and no description -> insufficient_data, risk_score=None, price_deviation_pct=None
+    t_resp = client.post(
+        "/api/v1/tenders/",
+        json={
+            "reference_code": "TND-NODATA-01",
+            "title": "Empty Scope Tender",
+            "department": "Water",
+            "estimated_budget": "120000.00",
+            "currency": "USD",
+        },
+    )
+    assert t_resp.status_code == 201
+    tid = t_resp.json()["data"]["id"]
+
+    analyze_resp = client.post(f"/api/v1/tenders/{tid}/analyze")
+    assert analyze_resp.status_code == 200
+    data = analyze_resp.json()["data"]
+    assert data["risk_score"] is None
+    assert data["risk_classification"] == "insufficient_data"
+    assert data["analysis_status"] == "insufficient_data"
+    assert data["analysis_coverage"] == 0.0
+    assert data["evaluated_components"] == []
+    assert data["price_deviation_pct"] is None
+    assert data["price_analysis"]["status"] == "benchmark_unavailable"
+    assert data["similarity_analysis"]["corpus_status"] == "empty"
+    assert data["similarity_analysis"]["max_similarity_score"] is None
+
+    # Retrieval preserves None values and snapshot
+    get_resp = client.get(f"/api/v1/tenders/{tid}/analysis")
+    assert get_resp.status_code == 200
+    fetched = get_resp.json()["data"]
+    assert fetched["risk_score"] is None
+    assert fetched["price_deviation_pct"] is None
+    assert fetched["analysis_status"] == "insufficient_data"
+
+    with session_factory() as db:
+        row = db.query(TenderAnalysis).filter(TenderAnalysis.tender_id == UUID(tid)).first()
+        assert row is not None
+        assert row.risk_score is None
+        assert row.price_deviation_pct is None

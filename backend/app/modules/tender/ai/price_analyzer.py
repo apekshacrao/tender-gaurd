@@ -118,8 +118,8 @@ def evaluate_price_baseline(
     if not benchmark or benchmark.benchmark_amount <= 0:
         return {
             "status": "benchmark_unavailable",
-            "deviation_pct": 0.0,
-            "risk_points": 0.0,
+            "deviation_pct": None,
+            "risk_points": None,
             "finding": None,
             "data_used": {
                 "department": department,
@@ -133,7 +133,7 @@ def evaluate_price_baseline(
             "explanation": (
                 f"No validated price benchmark is available for department '{department}'"
                 f"{f' (category: {category})' if category else ''} in {currency}. "
-                "Price risk was not scored to avoid fabricating baseline figures."
+                "Price deviation and price risk were left unset to avoid fabricating baseline figures."
             ),
         }
 

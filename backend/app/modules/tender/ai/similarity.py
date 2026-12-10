@@ -156,20 +156,24 @@ def evaluate_document_similarity(
 
     if not text or not text.strip():
         return {
+            "status": "unavailable",
             "corpus_status": "no_query_text" if records else "empty",
             "corpus_size": len(records),
             "real_records_count": real_count,
             "synthetic_records_count": synthetic_count,
+            "max_similarity_score": None,
             "flags": [],
             "explanation": "No extracted tender text available for similarity comparison.",
         }
 
     if not records:
         return {
+            "status": "unavailable",
             "corpus_status": "empty",
             "corpus_size": 0,
             "real_records_count": 0,
             "synthetic_records_count": 0,
+            "max_similarity_score": None,
             "flags": [],
             "explanation": "No historical tender documents are available in the corpus for comparison.",
         }
@@ -200,7 +204,7 @@ def evaluate_document_similarity(
                     "matched_sections": matched_sections,
                     "evidence_text": top_excerpt,
                     "severity": severity,
-                    "finding_status": "potential_concern",
+                    "finding_status": "requires_review" if rounded_score >= 0.85 else "potential_concern",
                     "component": "similarity_analyzer",
                     "explanation": (
                         f"TF-IDF cosine similarity of {rounded_score:.2f} with "
@@ -216,6 +220,7 @@ def evaluate_document_similarity(
             )
 
     flags.sort(key=lambda item: item["similarity_score"], reverse=True)
+    max_score = round(max(doc_scores), 3) if doc_scores else None
     corpus_status = (
         "synthetic_only"
         if synthetic_count > 0 and real_count == 0
@@ -226,10 +231,12 @@ def evaluate_document_similarity(
         f"({real_count} historical, {synthetic_count} synthetic); found {len(flags)} similarity flag(s)."
     )
     return {
+        "status": "evaluated",
         "corpus_status": corpus_status,
         "corpus_size": len(records),
         "real_records_count": real_count,
         "synthetic_records_count": synthetic_count,
+        "max_similarity_score": max_score,
         "flags": flags,
         "explanation": explanation,
     }

@@ -165,46 +165,70 @@ class TenderService:
             return self.corpus_provider(tender_id)
         return self.repo.list_historical_tender_texts(exclude_tender_id=tender_id)
 
-    def _build_analysis_response(
+    def _build_report_snapshot(
         self,
-        saved: TenderAnalysis,
         *,
         aggregated: dict[str, Any],
         price_result: dict[str, Any],
         similarity_result: dict[str, Any],
-    ) -> TenderAnalysisResponse:
-        """Assemble the full explainable TenderAnalysisResponse from persisted and derived fields."""
-        return TenderAnalysisResponse(
-            id=saved.id,
-            tender_id=saved.tender_id,
-            risk_score=saved.risk_score,
-            risk_classification=classify_risk_score(saved.risk_score),
-            restrictive_clauses=saved.restrictive_clauses,
-            similarity_flags=saved.similarity_flags,
-            price_deviation_pct=saved.price_deviation_pct,
-            summary=saved.summary,
-            findings=aggregated["findings"],
-            recommendations=aggregated["recommendations"],
-            price_analysis={
+    ) -> dict[str, Any]:
+        """Build the immutable point-in-time snapshot stored with TenderAnalysis."""
+        return {
+            "risk_classification": aggregated["risk_classification"],
+            "analysis_status": aggregated["analysis_status"],
+            "evaluated_components": aggregated["evaluated_components"],
+            "unavailable_components": aggregated["unavailable_components"],
+            "unavailable_reasons": aggregated["unavailable_reasons"],
+            "analysis_coverage": aggregated["analysis_coverage"],
+            "findings": aggregated["findings"],
+            "recommendations": aggregated["recommendations"],
+            "price_analysis": {
                 "status": price_result["status"],
-                "deviation_pct": saved.price_deviation_pct,
+                "deviation_pct": price_result["deviation_pct"],
                 "data_used": price_result["data_used"],
                 "explanation": price_result["explanation"],
             },
-            similarity_analysis={
+            "similarity_analysis": {
+                "status": similarity_result["status"],
                 "corpus_status": similarity_result["corpus_status"],
                 "corpus_size": similarity_result["corpus_size"],
                 "real_records_count": similarity_result["real_records_count"],
                 "synthetic_records_count": similarity_result["synthetic_records_count"],
+                "max_similarity_score": similarity_result["max_similarity_score"],
                 "explanation": similarity_result["explanation"],
             },
-            scoring_weights=aggregated["scoring_weights"],
-            disclaimer=RISK_DISCLAIMER,
+            "scoring_weights": aggregated["scoring_weights"],
+            "disclaimer": aggregated["disclaimer"],
+        }
+
+    def _response_from_persisted(self, saved: TenderAnalysis) -> TenderAnalysisResponse:
+        """Construct TenderAnalysisResponse exclusively from persisted TenderAnalysis fields."""
+        snap = saved.report_snapshot or {}
+        return TenderAnalysisResponse(
+            id=saved.id,
+            tender_id=saved.tender_id,
+            risk_score=saved.risk_score,
+            risk_classification=snap.get("risk_classification", classify_risk_score(saved.risk_score)),
+            analysis_status=snap.get("analysis_status", "partial"),
+            evaluated_components=snap.get("evaluated_components", []),
+            unavailable_components=snap.get("unavailable_components", []),
+            unavailable_reasons=snap.get("unavailable_reasons", {}),
+            analysis_coverage=snap.get("analysis_coverage", 0.0),
+            restrictive_clauses=saved.restrictive_clauses,
+            similarity_flags=saved.similarity_flags,
+            price_deviation_pct=saved.price_deviation_pct,
+            summary=saved.summary,
+            findings=snap.get("findings", []),
+            recommendations=snap.get("recommendations", []),
+            price_analysis=snap.get("price_analysis", {}),
+            similarity_analysis=snap.get("similarity_analysis", {}),
+            scoring_weights=snap.get("scoring_weights", {}),
+            disclaimer=snap.get("disclaimer", RISK_DISCLAIMER),
             analyzed_at=saved.analyzed_at,
         )
 
     def analyze_tender(self, tender_id: UUID) -> TenderAnalysisResponse:
-        """Run clause, similarity, and benchmark price analysis and persist the risk report."""
+        """Run clause, similarity, and benchmark price analysis and persist an immutable snapshot."""
         tender = self.repo.get_by_id(tender_id)
         if not tender:
             raise NotFoundException(f"Tender {tender_id} not found")
@@ -243,6 +267,11 @@ class TenderService:
             has_document_text=has_document_text,
             weights=self.scoring_weights,
         )
+        snapshot = self._build_report_snapshot(
+            aggregated=aggregated,
+            price_result=price_result,
+            similarity_result=similarity_result,
+        )
 
         analysis = TenderAnalysis(
             tender_id=tender_id,
@@ -251,94 +280,16 @@ class TenderService:
             similarity_flags=similarity_result["flags"],
             price_deviation_pct=price_result["deviation_pct"],
             summary=aggregated["summary"],
+            report_snapshot=snapshot,
         )
         saved = self.repo.create_analysis(analysis)
-        return self._build_analysis_response(
-            saved,
-            aggregated=aggregated,
-            price_result=price_result,
-            similarity_result=similarity_result,
-        )
+        return self._response_from_persisted(saved)
 
     def get_analysis(self, tender_id: UUID) -> TenderAnalysisResponse:
-        """Return latest persisted AI analysis enriched with structured explainability metadata."""
-        tender = self.repo.get_by_id(tender_id)
-        if not tender:
+        """Return latest persisted AI analysis snapshot without re-querying changed DB records."""
+        if not self.repo.get_by_id(tender_id):
             raise NotFoundException(f"Tender {tender_id} not found")
         analysis = self.repo.get_latest_analysis(tender_id)
         if not analysis:
             raise NotFoundException(f"No analysis found for tender {tender_id}")
-
-        docs = self.repo.list_documents(tender_id)
-        has_document_text = bool(
-            "\n".join(doc.extracted_text or "" for doc in docs).strip() or (tender.description or "").strip()
-        )
-        corpus = self._load_corpus(tender_id)
-        real_count = sum(
-            1
-            for item in corpus
-            if not (item.is_synthetic if isinstance(item, HistoricalTenderRecord) else bool(item.get("is_synthetic", False)))
-        )
-        synthetic_count = len(corpus) - real_count
-        similarity_result = {
-            "corpus_status": (
-                "empty"
-                if not corpus
-                else ("synthetic_only" if synthetic_count > 0 and real_count == 0 else "historical_available")
-            ),
-            "corpus_size": len(corpus),
-            "real_records_count": real_count,
-            "synthetic_records_count": synthetic_count,
-            "flags": analysis.similarity_flags,
-            "explanation": (
-                f"Persisted similarity assessment against {len(corpus)} corpus record(s); "
-                f"{len(analysis.similarity_flags)} flag(s) recorded."
-                if corpus
-                else "No historical tender documents are available in the corpus for comparison."
-            ),
-        }
-
-        benchmark = self.benchmark_provider.get_benchmark(
-            department=tender.department,
-            currency=tender.currency,
-            exclude_tender_id=tender_id,
-        )
-        price_result = evaluate_price_baseline(
-            tender.estimated_budget,
-            department=tender.department,
-            currency=tender.currency,
-            benchmark=benchmark,
-        )
-        if price_result["status"] == "benchmark_unavailable" and analysis.price_deviation_pct != 0.0:
-            price_result["deviation_pct"] = analysis.price_deviation_pct
-            price_result["explanation"] = (
-                f"Persisted budget deviation of {analysis.price_deviation_pct:+.2f}% recorded at analysis time."
-            )
-            if abs(analysis.price_deviation_pct) > 20.0:
-                direction = "above" if analysis.price_deviation_pct > 0 else "below"
-                price_result["status"] = "anomalous_high" if analysis.price_deviation_pct > 0 else "anomalous_low"
-                price_result["finding"] = {
-                    "code": "estimated_budget_above_benchmark" if analysis.price_deviation_pct > 0 else "estimated_budget_below_benchmark",
-                    "category": "price_baseline_deviation",
-                    "component": "price_analyzer",
-                    "severity": "high" if abs(analysis.price_deviation_pct) > 40.0 else "medium",
-                    "finding_status": "potential_concern",
-                    "evidence_text": f"Recorded deviation: {analysis.price_deviation_pct:+.2f}%",
-                    "reason": f"Estimated budget was {abs(analysis.price_deviation_pct):.1f}% {direction} benchmark",
-                    "explanation": price_result["explanation"],
-                    "recommendation": "Verify cost estimates against department price benchmarks.",
-                }
-
-        aggregated = aggregate_tender_risk(
-            clauses=analysis.restrictive_clauses,
-            similarity_result=similarity_result,
-            price_result=price_result,
-            has_document_text=has_document_text,
-            weights=self.scoring_weights,
-        )
-        return self._build_analysis_response(
-            analysis,
-            aggregated=aggregated,
-            price_result=price_result,
-            similarity_result=similarity_result,
-        )
+        return self._response_from_persisted(analysis)

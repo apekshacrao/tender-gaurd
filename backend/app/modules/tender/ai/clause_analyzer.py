@@ -48,8 +48,24 @@ _BOND_PERCENT_REGEX = re.compile(
 
 
 @dataclass(frozen=True)
+class ClausePolicyThresholds:
+    """Configurable numeric thresholds for heuristic procurement clause review."""
+
+    max_standard_experience_years: int = 5
+    high_experience_years: int = 10
+    max_turnover_budget_multiplier: float = 2.5
+    high_turnover_budget_multiplier: float = 4.0
+    max_bid_security_pct: float = 5.0
+    high_bid_security_pct: float = 10.0
+    max_performance_bond_pct: float = 15.0
+    high_performance_bond_pct: float = 20.0
+    min_submission_window_hours: int = 72
+    critical_submission_window_hours: int = 48
+
+
+@dataclass(frozen=True)
 class ClauseRule:
-    """Declarative pattern rule for detecting potentially restrictive procurement clauses."""
+    """Declarative pattern rule for flagging tender clauses that merit human review."""
 
     code: str
     category: str
@@ -68,13 +84,13 @@ CLAUSE_RULES: tuple[ClauseRule, ...] = (
         category="brand_or_manufacturer_reference",
         phrases=("sole brand", "no equivalents accepted", "no substitutes", "only from oem", "exclusively manufactured by"),
         severity="high",
-        finding_status="confirmed_violation",
-        reason="Explicit single-brand or OEM lock-in without allowing functional equivalents",
+        finding_status="requires_review",
+        reason="Single-brand or OEM restriction detected without an equivalent-product qualifier",
         explanation=(
-            "Public procurement standards generally require generic functional specifications or an "
-            "'or equivalent' clause; mandating a single brand excludes competing suppliers."
+            "Specifying a single brand without allowing functional equivalents can restrict competition "
+            "and may require documented technical justification under applicable agency rules."
         ),
-        recommendation="Replace brand mandate with functional specifications or append 'or equivalent'.",
+        recommendation="Consider replacing the brand mandate with functional specifications or adding 'or equivalent'.",
         skip_if_equivalent=True,
     ),
     ClauseRule(
@@ -87,13 +103,13 @@ CLAUSE_RULES: tuple[ClauseRule, ...] = (
             "must have previously supplied to this exact agency",
         ),
         severity="high",
-        finding_status="confirmed_violation",
-        reason="Tailored eligibility requirement referencing an exact prior contract or agency",
+        finding_status="requires_review",
+        reason="Narrow eligibility phrasing referencing an exact prior contract or contracting agency",
         explanation=(
-            "Requiring identical prior work or experience with a specific contracting authority "
-            "unduly restricts qualified entrants from comparable sectors."
+            "Requiring identical prior work or prior experience exclusively with one authority can "
+            "narrow the qualified bidder pool and warrants eligibility review."
         ),
-        recommendation="Broaden eligibility to comparable scope, scale, and complexity across public or private projects.",
+        recommendation="Assess whether comparable scope, scale, and technical complexity can be accepted.",
     ),
     ClauseRule(
         code="narrow_geographic_lockout",
@@ -108,12 +124,12 @@ CLAUSE_RULES: tuple[ClauseRule, ...] = (
         ),
         severity="medium",
         finding_status="potential_concern",
-        reason="Potentially narrow geographic, incumbent, or consortium qualification restriction",
+        reason="Geographic, incumbent, or consortium condition that may narrow participation",
         explanation=(
-            "Restricting participation by pre-bid local office presence, incumbent contract status, or banning "
-            "joint ventures can unnecessarily narrow competition unless legally justified."
+            "Pre-bid local registration mandates, incumbent prerequisites, or joint-venture exclusions "
+            "can limit competition unless supported by documented operational needs."
         ),
-        recommendation="Verify whether statutory or operational justification exists; otherwise allow post-award mobilization or joint bids.",
+        recommendation="Verify operational or statutory justification; otherwise consider post-award mobilization or joint bids.",
     ),
     ClauseRule(
         code="proprietary_technical_spec",
@@ -121,12 +137,12 @@ CLAUSE_RULES: tuple[ClauseRule, ...] = (
         phrases=("proprietary interface", "closed-source protocol", "must match exact dimensions"),
         severity="medium",
         finding_status="potential_concern",
-        reason="Unusually specific or proprietary technical specification",
+        reason="Highly specific or proprietary technical specification",
         explanation=(
-            "Prescriptive proprietary interfaces or zero-tolerance dimensions may correspond to a single "
-            "vendor's catalog and warrant technical peer review."
+            "Prescriptive proprietary interfaces or exact dimensional mandates may align with a single "
+            "vendor catalog and warrant independent technical review."
         ),
-        recommendation="Confirm operational necessity and specify industry-standard open interfaces or tolerance ranges.",
+        recommendation="Confirm operational necessity and evaluate whether open standards or tolerance bands apply.",
         skip_if_equivalent=True,
     ),
     ClauseRule(
@@ -135,12 +151,12 @@ CLAUSE_RULES: tuple[ClauseRule, ...] = (
         phrases=("non-refundable tender fee", "cash deposit only", "guarantee solely from"),
         severity="medium",
         finding_status="potential_concern",
-        reason="Potentially restrictive financial submission condition",
+        reason="Financial submission condition that may warrant proportionality review",
         explanation=(
-            "Restricting bid guarantees to a single bank, cash-only payments, or high non-refundable fees "
-            "can create artificial barriers for SMEs and new entrants."
+            "Limiting guarantee issuers, requiring cash-only deposits, or charging non-refundable fees "
+            "may deter smaller qualified suppliers."
         ),
-        recommendation="Accept standard bank guarantees/electronic instruments from any licensed financial institution.",
+        recommendation="Review whether standard electronic or licensed-bank instruments can be accepted.",
     ),
 )
 
@@ -193,12 +209,12 @@ def _check_numeric_rules(
     clause: str,
     clause_lower: str,
     estimated_budget: Optional[Decimal],
+    thresholds: ClausePolicyThresholds,
 ) -> list[dict[str, Any]]:
-    """Evaluate quantitative eligibility, brand/SKU, timeline, and financial threshold rules."""
+    """Evaluate configurable quantitative eligibility, brand/SKU, timeline, and financial checks."""
     findings: list[dict[str, Any]] = []
     has_equiv = _has_equivalency_escape(clause_lower)
 
-    # 1. Named brand/model or SKU without equivalency clause
     if not has_equiv:
         brand_match = _NAMED_BRAND_REGEX.search(clause)
         if brand_match:
@@ -213,9 +229,9 @@ def _check_numeric_rules(
                     reason="Brand or manufacturer reference without an 'or equivalent' qualifier",
                     explanation=(
                         "Naming a specific brand or OEM without permitting equivalents may inadvertently "
-                        "exclude compliant alternatives."
+                        "exclude compatible alternatives."
                     ),
-                    recommendation="Verify whether an 'or equivalent' clause should be added.",
+                    recommendation="Verify whether an 'or equivalent' qualifier should be included.",
                 )
             )
         sku_match = _SKU_PART_REGEX.search(clause)
@@ -229,12 +245,11 @@ def _check_numeric_rules(
                     matched_phrase=sku_match.group(0),
                     evidence_text=clause,
                     reason="Specific SKU or model number referenced without equivalent allowance",
-                    explanation="Exact part numbers can lock specifications to one manufacturer catalog.",
-                    recommendation="Replace SKU with functional performance specs or add 'or equivalent'.",
+                    explanation="Exact part numbers can narrow specifications to a single manufacturer catalog.",
+                    recommendation="Review whether functional performance specs or 'or equivalent' wording can be used.",
                 )
             )
 
-    # 2. Exact zero-tolerance technical measurements
     tol_match = _EXACT_TOLERANCE_REGEX.search(clause)
     if tol_match and not has_equiv:
         findings.append(
@@ -242,58 +257,64 @@ def _check_numeric_rules(
                 code="zero_tolerance_technical_spec",
                 category="specific_technical_spec",
                 severity="low",
-                finding_status="potential_concern",
+                finding_status="informational",
                 matched_phrase=tol_match.group(0),
                 evidence_text=clause,
-                reason="Exact physical or performance measurement specified without tolerance range",
-                explanation="Unusually exact measurements without +/- tolerance bands can single out one product.",
-                recommendation="Express technical parameter as an acceptable minimum/range unless physically constrained.",
+                reason="Exact physical or performance value specified without a visible tolerance range",
+                explanation="Exact target numbers without tolerance bounds may reflect technical necessity or single-product specs.",
+                recommendation="Confirm with technical reviewers whether a tolerance band is appropriate.",
             )
         )
 
-    # 3. Short submission/delivery window (flag <= 72 hours or <= 5 days; ignore normal >= 14 day windows)
     win_match = _SHORT_WINDOW_REGEX.search(clause)
     if win_match:
         qty = int(win_match.group(1))
         unit = win_match.group(2).lower()
         hours = qty if unit.startswith("hour") else qty * 24
-        if hours <= 72:
+        if hours <= thresholds.min_submission_window_hours:
             is_submission = any(w in clause_lower for w in ("submit", "submission", "bid", "proposal", "tender"))
+            is_critical = is_submission and hours <= thresholds.critical_submission_window_hours
             findings.append(
                 _build_finding(
                     code="short_window",
                     category="restrictive_eligibility",
-                    severity="high" if is_submission or hours <= 48 else "medium",
-                    finding_status="confirmed_violation" if is_submission and hours <= 48 else "potential_concern",
+                    severity="high" if is_critical or hours <= thresholds.critical_submission_window_hours else "medium",
+                    finding_status="requires_review" if is_critical else "potential_concern",
                     matched_phrase=win_match.group(0),
                     evidence_text=clause,
-                    reason=f"Short {qty}-{unit} timeframe may limit bidder preparation or mobilization",
-                    explanation=(
-                        "Compressed windows under 72 hours favor pre-informed incumbents and reduce competitive participation."
+                    reason=(
+                        f"Timeframe of {qty} {unit} is within the configured "
+                        f"{thresholds.min_submission_window_hours}-hour review threshold"
                     ),
-                    recommendation="Confirm urgency justification or extend window to standard procurement timelines.",
+                    explanation=(
+                        "Short preparation or delivery windows can limit bidder participation unless "
+                        "supported by a documented emergency or operational rationale."
+                    ),
+                    recommendation="Verify urgency justification or evaluate extending the response window.",
                 )
             )
 
-    # 4. Experience years threshold (> 5 years triggers review; <= 5 years is normal)
     exp_match = _EXPERIENCE_YEARS_REGEX.search(clause)
     if exp_match:
         years = int(exp_match.group(1))
-        if years >= 10:
+        if years >= thresholds.high_experience_years:
             findings.append(
                 _build_finding(
                     code="excessive_experience_years",
                     category="unusual_experience_turnover",
                     severity="high",
-                    finding_status="confirmed_violation" if years >= 15 else "potential_concern",
+                    finding_status="requires_review",
                     matched_phrase=exp_match.group(0),
                     evidence_text=clause,
-                    reason=f"High minimum experience requirement ({years} years)",
-                    explanation="Requiring 10+ years of specialized experience can exclude capable newer vendors.",
-                    recommendation="Assess whether 3–5 years of relevant experience plus technical capacity suffices.",
+                    reason=(
+                        f"Minimum experience requirement ({years} years) meets or exceeds configured "
+                        f"high-review threshold ({thresholds.high_experience_years} years)"
+                    ),
+                    explanation="High minimum experience thresholds can exclude capable newer vendors and merit proportionality review.",
+                    recommendation="Confirm project complexity justifies this experience threshold against agency guidelines.",
                 )
             )
-        elif years >= 6:
+        elif years > thresholds.max_standard_experience_years:
             findings.append(
                 _build_finding(
                     code="elevated_experience_years",
@@ -302,28 +323,34 @@ def _check_numeric_rules(
                     finding_status="potential_concern",
                     matched_phrase=exp_match.group(0),
                     evidence_text=clause,
-                    reason=f"Moderately strict experience requirement ({years} years)",
-                    explanation="Experience thresholds above 5 years merit proportionality review against project complexity.",
-                    recommendation="Document technical rationale for requiring more than 5 years of experience.",
+                    reason=(
+                        f"Experience requirement ({years} years) exceeds configured baseline "
+                        f"({thresholds.max_standard_experience_years} years)"
+                    ),
+                    explanation="Experience thresholds above the configured baseline warrant proportionality review.",
+                    recommendation="Document technical rationale for the required experience duration.",
                 )
             )
 
-    # 5. Turnover multiplier (> 2.5x estimated budget) or absolute turnover vs budget
     mult_match = _TURNOVER_MULTIPLIER_REGEX.search(clause)
     if mult_match:
         multiplier = float(mult_match.group(1))
-        if multiplier > 2.5:
+        if multiplier > thresholds.max_turnover_budget_multiplier:
+            is_high = multiplier >= thresholds.high_turnover_budget_multiplier
             findings.append(
                 _build_finding(
                     code="disproportionate_turnover_multiplier",
                     category="unusual_experience_turnover",
-                    severity="high" if multiplier >= 4.0 else "medium",
-                    finding_status="confirmed_violation" if multiplier >= 5.0 else "potential_concern",
+                    severity="high" if is_high else "medium",
+                    finding_status="requires_review" if is_high else "potential_concern",
                     matched_phrase=mult_match.group(0),
                     evidence_text=clause,
-                    reason=f"Annual turnover requirement ({multiplier:g}x contract value) exceeds typical 1.5x–2x norm",
-                    explanation="Excessive turnover multipliers restrict mid-sized qualified bidders without improving delivery assurance.",
-                    recommendation="Align minimum annual turnover to 1.5x–2.0x annualized contract value.",
+                    reason=(
+                        f"Annual turnover requirement ({multiplier:g}x contract value) exceeds configured "
+                        f"review threshold ({thresholds.max_turnover_budget_multiplier:g}x)"
+                    ),
+                    explanation="High turnover multipliers may restrict mid-sized qualified suppliers relative to contract scale.",
+                    recommendation="Review turnover multiplier against applicable agency financial capacity policy.",
                 )
             )
     elif estimated_budget and estimated_budget > 0:
@@ -335,42 +362,49 @@ def _check_numeric_rules(
                 raw_num *= Decimal("1000000")
             elif scale in ("billion", "b"):
                 raw_num *= Decimal("1000000000")
-            ratio = raw_num / estimated_budget
-            if ratio > Decimal("2.5"):
+            ratio = float(raw_num / estimated_budget)
+            if ratio > thresholds.max_turnover_budget_multiplier:
+                is_high = ratio >= thresholds.high_turnover_budget_multiplier
                 findings.append(
                     _build_finding(
                         code="disproportionate_turnover_amount",
                         category="disproportionate_financial_criteria",
-                        severity="high" if ratio >= Decimal("4.0") else "medium",
-                        finding_status="confirmed_violation" if ratio >= Decimal("5.0") else "potential_concern",
+                        severity="high" if is_high else "medium",
+                        finding_status="requires_review" if is_high else "potential_concern",
                         matched_phrase=amt_match.group(0),
                         evidence_text=clause,
-                        reason=f"Minimum turnover requirement is {float(ratio):.1f}x the estimated tender budget",
-                        explanation="Financial qualification threshold appears disproportionate to the tender's estimated budget.",
-                        recommendation="Review turnover threshold against standard proportionality guidelines.",
+                        reason=(
+                            f"Minimum turnover requirement ({ratio:.1f}x estimated tender budget) exceeds configured "
+                            f"review threshold ({thresholds.max_turnover_budget_multiplier:g}x)"
+                        ),
+                        explanation="Required turnover appears high relative to the estimated tender budget and merits financial review.",
+                        recommendation="Verify turnover requirement against applicable procurement policy and contract duration.",
                     )
                 )
 
-    # 6. Bid security / EMD / performance bond percentages
     bond_match = _BOND_PERCENT_REGEX.search(clause)
     if bond_match:
         kind = bond_match.group(1).lower()
         pct = float(bond_match.group(2))
         is_bid_security = any(k in kind for k in ("bid security", "earnest money", "emd"))
-        threshold = 5.0 if is_bid_security else 15.0
-        severe_threshold = 10.0 if is_bid_security else 20.0
+        threshold = thresholds.max_bid_security_pct if is_bid_security else thresholds.max_performance_bond_pct
+        severe_threshold = thresholds.high_bid_security_pct if is_bid_security else thresholds.high_performance_bond_pct
         if pct > threshold:
+            is_high = pct > severe_threshold
             findings.append(
                 _build_finding(
                     code="disproportionate_financial_guarantee",
                     category="disproportionate_financial_criteria",
-                    severity="high" if pct > severe_threshold else "medium",
-                    finding_status="confirmed_violation" if pct > severe_threshold else "potential_concern",
+                    severity="high" if is_high else "medium",
+                    finding_status="requires_review" if is_high else "potential_concern",
                     matched_phrase=bond_match.group(0),
                     evidence_text=clause,
-                    reason=f"{bond_match.group(1).title()} of {pct:g}% exceeds typical {threshold:g}% ceiling",
-                    explanation="Excessive bid security or performance guarantee ties up working capital and deters competitive bids.",
-                    recommendation=f"Consider reducing {bond_match.group(1).lower()} within standard limits (<= {threshold:g}%).",
+                    reason=(
+                        f"{bond_match.group(1).title()} of {pct:g}% exceeds the configured "
+                        f"review threshold of {threshold:g}%"
+                    ),
+                    explanation="Elevated bid security or performance guarantee levels can tie up bidder liquidity and reduce participation.",
+                    recommendation=f"Confirm whether {bond_match.group(1).lower()} aligns with applicable agency limits (configured threshold: {threshold:g}%).",
                 )
             )
 
@@ -380,11 +414,13 @@ def _check_numeric_rules(
 def analyze_restrictive_clauses(
     text: str,
     estimated_budget: Optional[Decimal] = None,
+    thresholds: Optional[ClausePolicyThresholds] = None,
 ) -> list[dict[str, Any]]:
-    """Detect potentially restrictive, disproportionate, or tailored tender clauses with evidence."""
+    """Detect tender clauses that merit pre-publication review without making legal determinations."""
     if not text or not text.strip():
         return []
 
+    policy = thresholds or ClausePolicyThresholds()
     findings: list[dict[str, Any]] = []
     seen_keys: set[tuple[str, str]] = set()
 
@@ -415,7 +451,7 @@ def analyze_restrictive_clauses(
                         )
                     break
 
-        for numeric_finding in _check_numeric_rules(clause, clause_lower, estimated_budget):
+        for numeric_finding in _check_numeric_rules(clause, clause_lower, estimated_budget, policy):
             dedup_key = (numeric_finding["code"], clause_lower[:80])
             if dedup_key not in seen_keys:
                 seen_keys.add(dedup_key)

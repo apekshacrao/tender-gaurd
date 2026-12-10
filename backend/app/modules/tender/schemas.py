@@ -111,15 +111,20 @@ class TenderDocumentResponse(BaseModel):
 
 
 class TenderAnalysisResponse(BaseModel):
-    """Response schema for explainable tender pre-publication risk analysis."""
+    """Response schema for explainable, point-in-time tender pre-publication risk analysis."""
 
     id: UUID
     tender_id: UUID
-    risk_score: float
-    risk_classification: str = "low"
+    risk_score: Optional[float] = None
+    risk_classification: str = "insufficient_data"
+    analysis_status: str = "insufficient_data"
+    evaluated_components: list[str] = Field(default_factory=list)
+    unavailable_components: list[str] = Field(default_factory=list)
+    unavailable_reasons: dict[str, str] = Field(default_factory=dict)
+    analysis_coverage: float = 0.0
     restrictive_clauses: list[dict[str, Any]]
     similarity_flags: list[dict[str, Any]]
-    price_deviation_pct: float
+    price_deviation_pct: Optional[float] = None
     summary: str
     findings: list[dict[str, Any]] = Field(default_factory=list)
     recommendations: list[str] = Field(default_factory=list)

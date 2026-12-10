@@ -31,8 +31,10 @@ class ScoringWeights:
         }
 
 
-def classify_risk_score(score: float) -> str:
-    """Map numeric risk score (0-100) into an explainable review tier."""
+def classify_risk_score(score: Optional[float]) -> str:
+    """Map numeric risk score (0-100) into an explainable review tier, or insufficient_data if None."""
+    if score is None:
+        return "insufficient_data"
     if score >= 75.0:
         return "high"
     if score >= 50.0:
@@ -43,12 +45,12 @@ def classify_risk_score(score: float) -> str:
 
 
 def _compute_clause_subscore(clauses: list[dict[str, Any]]) -> float:
-    """Compute 0-100 subscore from clause findings, weighing confirmed violations higher."""
+    """Compute 0-100 subscore from clause findings, prioritizing requires_review over informational."""
     total = 0.0
     for item in clauses:
         severity = str(item.get("severity", "medium")).lower()
         base = _SEVERITY_POINTS.get(severity, 25.0)
-        if item.get("finding_status") == "confirmed_violation":
+        if item.get("finding_status") == "requires_review":
             base += 10.0
         total += base
     return min(100.0, round(total, 2))
@@ -94,38 +96,78 @@ def aggregate_tender_risk(
     has_document_text: bool,
     weights: Optional[ScoringWeights] = None,
 ) -> dict[str, Any]:
-    """Combine clause, similarity, and price analyses into an explainable pre-publication report."""
+    """Combine evaluated component scores with explicit coverage and non-zero unavailable semantics."""
     cfg = weights or ScoringWeights()
+    configured = cfg.to_dict()
+    total_configured_weight = sum(configured.values()) or 1.0
     similarity_flags: list[dict[str, Any]] = list(similarity_result.get("flags", []))
 
-    clause_subscore = _compute_clause_subscore(clauses)
-    similarity_subscore = _compute_similarity_subscore(similarity_flags)
-    price_subscore = float(price_result.get("risk_points", 0.0))
+    clause_evaluated = has_document_text
+    similarity_evaluated = has_document_text and int(similarity_result.get("corpus_size", 0)) > 0
+    price_evaluated = price_result.get("status") != "benchmark_unavailable"
 
-    active_weights: dict[str, float] = {}
-    if has_document_text:
-        active_weights["clause_analyzer"] = cfg.clause_weight
-    if has_document_text and similarity_result.get("corpus_size", 0) > 0:
-        active_weights["similarity_analyzer"] = cfg.similarity_weight
-    if price_result.get("status") != "benchmark_unavailable":
-        active_weights["price_analyzer"] = cfg.price_weight
+    evaluated_components: list[str] = []
+    unavailable_components: list[str] = []
+    unavailable_reasons: dict[str, str] = {}
 
-    weight_sum = sum(active_weights.values())
-    if weight_sum <= 0:
-        overall_score = 0.0
+    if clause_evaluated:
+        evaluated_components.append("clause_analyzer")
     else:
+        unavailable_components.append("clause_analyzer")
+        unavailable_reasons["clause_analyzer"] = "no_document_text"
+
+    if similarity_evaluated:
+        evaluated_components.append("similarity_analyzer")
+    else:
+        unavailable_components.append("similarity_analyzer")
+        unavailable_reasons["similarity_analyzer"] = (
+            "no_document_text" if not has_document_text else "empty_corpus"
+        )
+
+    if price_evaluated:
+        evaluated_components.append("price_analyzer")
+    else:
+        unavailable_components.append("price_analyzer")
+        unavailable_reasons["price_analyzer"] = "benchmark_unavailable"
+
+    clause_subscore: Optional[float] = _compute_clause_subscore(clauses) if clause_evaluated else None
+    similarity_subscore: Optional[float] = (
+        _compute_similarity_subscore(similarity_flags) if similarity_evaluated else None
+    )
+    price_subscore: Optional[float] = (
+        float(price_result["risk_points"])
+        if price_evaluated and price_result.get("risk_points") is not None
+        else None
+    )
+
+    subscores: dict[str, Optional[float]] = {
+        "clause_analyzer": clause_subscore,
+        "similarity_analyzer": similarity_subscore,
+        "price_analyzer": price_subscore,
+    }
+
+    effective_weights: dict[str, float] = {
+        name: round(configured[name] / total_configured_weight, 4) if name in evaluated_components else 0.0
+        for name in ("clause_analyzer", "similarity_analyzer", "price_analyzer")
+    }
+
+    contributions: dict[str, Optional[float]] = {}
+    for name in ("clause_analyzer", "similarity_analyzer", "price_analyzer"):
+        sub = subscores[name]
+        contributions[name] = round(sub * effective_weights[name], 2) if sub is not None else None
+
+    analysis_coverage = round(sum(effective_weights.values()), 4)
+    if not evaluated_components:
+        analysis_status = "insufficient_data"
+        overall_score: Optional[float] = None
+        max_possible_score = 0.0
+    else:
+        analysis_status = "complete" if not unavailable_components else "partial"
         overall_score = round(
-            min(
-                100.0,
-                (
-                    clause_subscore * active_weights.get("clause_analyzer", 0.0)
-                    + similarity_subscore * active_weights.get("similarity_analyzer", 0.0)
-                    + price_subscore * active_weights.get("price_analyzer", 0.0)
-                )
-                / weight_sum,
-            ),
+            min(100.0, sum(val for val in contributions.values() if val is not None)),
             2,
         )
+        max_possible_score = round(analysis_coverage * 100.0, 2)
 
     risk_classification = classify_risk_score(overall_score)
 
@@ -161,45 +203,65 @@ def aggregate_tender_risk(
 
     if not has_document_text:
         recommendations.append("Upload a readable PDF or DOCX tender document to enable clause and similarity checks.")
-    if similarity_result.get("corpus_size", 0) == 0:
+    if int(similarity_result.get("corpus_size", 0)) == 0:
         recommendations.append("Populate historical tender documents in the corpus to enable cross-tender similarity screening.")
-    if price_result.get("status") == "benchmark_unavailable":
+    if not price_evaluated:
         recommendations.append("Add department/category price benchmarks to enable estimated budget deviation scoring.")
-    if not findings and has_document_text:
+    if not findings and analysis_status == "complete":
         recommendations.append("Proceed with standard pre-publication procurement sign-off.")
+    elif not findings and analysis_status == "partial":
+        recommendations.append(
+            "No issues found in evaluated components; complete missing data checks before final procurement sign-off."
+        )
 
-    confirmed_count = sum(1 for f in findings if f.get("finding_status") == "confirmed_violation")
+    review_count = sum(1 for f in findings if f.get("finding_status") == "requires_review")
     concern_count = sum(1 for f in findings if f.get("finding_status") == "potential_concern")
+    info_count = sum(1 for f in findings if f.get("finding_status") == "informational")
 
-    summary_parts = [
-        f"Pre-publication review tier: {risk_classification.upper()} (score {overall_score}/100).",
-        f"Identified {confirmed_count} confirmed policy concern(s) and {concern_count} potential review item(s)"
-        f" across {len(findings)} total finding(s)."
-        if findings
-        else "No restrictive clauses, document similarity flags, or budget anomalies detected in evaluated inputs.",
-    ]
-    if similarity_result.get("corpus_size", 0) == 0:
-        summary_parts.append("Historical similarity corpus unavailable.")
-    if price_result.get("status") == "benchmark_unavailable":
-        summary_parts.append("Price benchmark unavailable for this department/currency.")
+    coverage_pct = round(analysis_coverage * 100.0, 1)
+    if analysis_status == "insufficient_data":
+        summary = (
+            "Insufficient data to compute a procurement risk score (0% coverage): "
+            "no tender document text, historical similarity corpus, or price benchmark was available. "
+            "Unavailable components must not be interpreted as zero risk."
+        )
+    else:
+        finding_summary = (
+            f"Identified {review_count} item(s) requiring review, {concern_count} potential concern(s), "
+            f"and {info_count} informational item(s) across {len(findings)} finding(s)."
+            if findings
+            else "No anomalous findings detected within evaluated components."
+        )
+        if analysis_status == "partial":
+            summary = (
+                f"Partial pre-publication review ({coverage_pct:g}% coverage; evaluated: "
+                f"{', '.join(evaluated_components)}; unavailable: {', '.join(unavailable_components)}). "
+                f"Weighted score: {overall_score}/100 (max possible from evaluated scope: {max_possible_score}/100). "
+                f"{finding_summary} Unavailable components were excluded and do not imply zero risk."
+            )
+        else:
+            summary = (
+                f"Complete pre-publication review (100% coverage; tier: {risk_classification.upper()}, "
+                f"score: {overall_score}/100). {finding_summary}"
+            )
 
     return {
         "risk_score": overall_score,
         "risk_classification": risk_classification,
+        "analysis_status": analysis_status,
+        "evaluated_components": evaluated_components,
+        "unavailable_components": unavailable_components,
+        "unavailable_reasons": unavailable_reasons,
+        "analysis_coverage": analysis_coverage,
         "findings": findings,
         "recommendations": recommendations,
-        "summary": " ".join(summary_parts),
+        "summary": summary,
         "scoring_weights": {
             "configured": cfg.to_dict(),
-            "effective": {
-                k: round(v / weight_sum, 3) if weight_sum > 0 else 0.0
-                for k, v in active_weights.items()
-            },
-            "component_subscores": {
-                "clause_analyzer": clause_subscore,
-                "similarity_analyzer": similarity_subscore,
-                "price_analyzer": price_subscore,
-            },
+            "effective": effective_weights,
+            "component_subscores": subscores,
+            "component_contributions": contributions,
+            "max_possible_score": max_possible_score,
         },
         "disclaimer": RISK_DISCLAIMER,
     }
