@@ -1,25 +1,14 @@
 # Owner: Shared | Module: Core
-from typing import Generator
 from uuid import UUID
 
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.orm import Session
 
 from app.core.security import decode_access_token
-from app.database.session import SessionLocal
+from app.database.session import get_db
 from app.shared.exceptions import UnauthorizedException
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
-
-
-def get_db() -> Generator[Session, None, None]:
-    """Provide a transactional SQLAlchemy database session."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 def get_current_user_id(token: str | None = Depends(oauth2_scheme)) -> UUID:

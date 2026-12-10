@@ -1,13 +1,18 @@
 # Owner: Sushanth | Module: Investigation
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 
-from fastapi import UploadFile
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.modules.investigation.ai.alert_explainer import explain_alert_context
-from app.modules.investigation.case_generator import generate_case_number
-from app.modules.investigation.evidence_manager import store_evidence_file
+from app.modules.investigation.ai.alert_explainer import explain_alert
+from app.modules.investigation.ai.evidence_summarizer import summarize_evidence_bundle
+from app.modules.investigation.ai.report_generator import generate_vigilance_dossier
+from app.modules.investigation.case_generator import (
+    build_case_from_bidder_alert,
+    build_case_from_contract_alert,
+)
+from app.modules.investigation.evidence_manager import EvidenceManager
 from app.modules.investigation.models import (
     CaseAssignment,
     Evidence,
@@ -16,140 +21,215 @@ from app.modules.investigation.models import (
 )
 from app.modules.investigation.repository import InvestigationRepository
 from app.modules.investigation.schemas import (
-    CaseAssignmentResponse,
+    BidderAlertPayload,
     CaseAssignRequest,
     CaseCreateRequest,
-    CaseLogCreateRequest,
-    CaseStatusUpdateRequest,
-    EvidenceResponse,
-    InvestigationCaseDetailResponse,
-    InvestigationCaseResponse,
-    InvestigationLogResponse,
+    ContractAlertPayload,
+    EvidenceCreateRequest,
+    EvidenceVerifyRequest,
+    LogCreateRequest,
+    StatusUpdateRequest,
 )
 from app.shared.enums import InvestigationStatus
-from app.shared.exceptions import ConflictException, NotFoundException
-from app.shared.schemas import PaginatedResponse
-from app.shared.utils import utc_now
+
+
+# The case model stores priority bands, so use each band's minimum risk threshold.
+_PRIORITY_RISK_SCORE = {
+    "low": 0.0,
+    "medium": 45.0,
+    "high": 70.0,
+    "critical": 85.0,
+}
 
 
 class InvestigationService:
-    """Business logic for case lifecycle, assignments, evidence vault, and audit logs."""
+    """Orchestrate investigation cases, evidence, audit logs, and reports."""
 
     def __init__(self, db: Session) -> None:
         self.repo = InvestigationRepository(db)
+        self.evidence_manager = EvidenceManager(self.repo)
 
-    def create_case(self, payload: CaseCreateRequest) -> InvestigationCaseResponse:
-        """Open a new investigation case and generate an initial AI context summary."""
-        case_number = payload.case_number or generate_case_number()
-        if self.repo.get_by_case_number(case_number):
-            raise ConflictException(f"Case number '{case_number}' already exists")
-
-        ai_summary = explain_alert_context(payload.title, payload.alert_id, payload.description)
+    def create_case(self, payload: CaseCreateRequest) -> InvestigationCase:
         case = InvestigationCase(
-            case_number=case_number,
-            alert_id=payload.alert_id,
+            source_module=payload.source_module,
+            source_alert_id=payload.source_alert_id,
             tender_id=payload.tender_id,
-            title=payload.title,
-            description=payload.description,
+            case_title=payload.case_title,
             priority=payload.priority,
-            ai_summary=ai_summary,
         )
-        created = self.repo.create_case(case)
-        return InvestigationCaseResponse.model_validate(created)
+        evidence_list = [
+            Evidence(
+                evidence_type=evidence.type,
+                description=evidence.description,
+                source_reference=(
+                    str(evidence.reference_id)
+                    if evidence.reference_id is not None
+                    else None
+                ),
+            )
+            for evidence in payload.initial_evidence
+        ]
+        return self.repo.create_case(case, evidence_list)
 
-    def list_cases(self, page: int, page_size: int) -> PaginatedResponse[InvestigationCaseResponse]:
-        """List investigation cases with pagination."""
-        offset = (page - 1) * page_size
-        items, total = self.repo.list_cases(offset=offset, limit=page_size)
-        return PaginatedResponse(
-            items=[InvestigationCaseResponse.model_validate(c) for c in items],
-            total=total,
+    def ingest_bidder_alert(self, alert: BidderAlertPayload) -> InvestigationCase:
+        existing_case = self.repo.get_by_source_alert("bidder", alert.alert_id)
+        if existing_case is not None:
+            return existing_case
+        return self.create_case(build_case_from_bidder_alert(alert))
+
+    def ingest_contract_alert(
+        self, alert: ContractAlertPayload
+    ) -> InvestigationCase:
+        existing_case = self.repo.get_by_source_alert("contracts", alert.contract_id)
+        if existing_case is not None:
+            return existing_case
+        return self.create_case(build_case_from_contract_alert(alert))
+
+    def list_cases(
+        self,
+        status: Optional[InvestigationStatus] = None,
+        priority: Optional[str] = None,
+        page: int = 1,
+        page_size: int = 10,
+    ) -> dict[str, Any]:
+        items, total = self.repo.list_cases(
+            status=status,
+            priority=priority,
             page=page,
             page_size=page_size,
         )
+        return {
+            "items": items,
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+        }
 
-    def get_case(self, case_id: UUID) -> InvestigationCaseDetailResponse:
-        """Retrieve full case details including evidence, assignments, and logs."""
+    def get_case(self, case_id: UUID) -> InvestigationCase:
         case = self.repo.get_by_id(case_id)
-        if not case:
-            raise NotFoundException(f"Investigation case {case_id} not found")
-        return InvestigationCaseDetailResponse.model_validate(case)
+        if case is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Investigation case not found",
+            )
+        return case
 
-    def assign_investigator(self, case_id: UUID, payload: CaseAssignRequest) -> CaseAssignmentResponse:
-        """Assign an investigator to a case and move status from OPEN to ASSIGNED."""
-        case = self.repo.get_by_id(case_id)
-        if not case:
-            raise NotFoundException(f"Investigation case {case_id} not found")
+    def assign_officer(
+        self, case_id: UUID, payload: CaseAssignRequest
+    ) -> InvestigationCase:
+        case = self.get_case(case_id)
+        case.assigned_to = payload.officer_id
+        if case.case_status == InvestigationStatus.OPEN:
+            case.case_status = InvestigationStatus.ASSIGNED
 
         assignment = CaseAssignment(
             case_id=case_id,
-            investigator_id=payload.investigator_id,
-            assigned_by=payload.assigned_by,
-            role=payload.role,
+            officer_id=payload.officer_id,
         )
-        saved = self.repo.create_assignment(assignment)
-        if case.status == InvestigationStatus.OPEN:
-            case.status = InvestigationStatus.ASSIGNED
-            self.repo.save_case(case)
-        return CaseAssignmentResponse.model_validate(saved)
+        log = InvestigationLog(
+            case_id=case_id,
+            officer_id=payload.officer_id,
+            action="OFFICER_ASSIGNED",
+            remarks=payload.remarks or "Officer assigned for vigilance review.",
+        )
+        return self.repo.add_assignment_and_log(case, assignment, log)
 
-    async def add_evidence(
+    def add_evidence(
+        self, case_id: UUID, payload: EvidenceCreateRequest
+    ) -> Evidence:
+        self.get_case(case_id)
+        return self.evidence_manager.attach_evidence(case_id, payload)
+
+    def verify_evidence(
         self,
         case_id: UUID,
-        title: str,
-        evidence_type: str,
-        notes: Optional[str],
-        uploaded_by: Optional[UUID],
-        file: Optional[UploadFile],
-    ) -> EvidenceResponse:
-        """Attach an evidence item (and optional file) to an investigation case."""
-        if not self.repo.get_by_id(case_id):
-            raise NotFoundException(f"Investigation case {case_id} not found")
+        evidence_id: UUID,
+        payload: EvidenceVerifyRequest,
+    ) -> Evidence:
+        return self.evidence_manager.verify_evidence(case_id, evidence_id, payload)
 
-        file_path, checksum = await store_evidence_file(case_id, file)
-        evidence = Evidence(
+    def add_log(self, case_id: UUID, payload: LogCreateRequest) -> InvestigationLog:
+        self.get_case(case_id)
+        log = InvestigationLog(
             case_id=case_id,
-            title=title,
-            evidence_type=evidence_type,
-            file_path=file_path,
-            checksum_sha256=checksum,
-            uploaded_by=uploaded_by,
-            notes=notes,
-        )
-        saved = self.repo.create_evidence(evidence)
-        return EvidenceResponse.model_validate(saved)
-
-    def add_log(self, case_id: UUID, payload: CaseLogCreateRequest) -> InvestigationLogResponse:
-        """Append an immutable audit log entry to an investigation case."""
-        if not self.repo.get_by_id(case_id):
-            raise NotFoundException(f"Investigation case {case_id} not found")
-
-        log_entry = InvestigationLog(
-            case_id=case_id,
-            actor_id=payload.actor_id,
+            officer_id=payload.officer_id,
             action=payload.action,
-            notes=payload.notes,
+            remarks=payload.remarks,
         )
-        saved = self.repo.create_log(log_entry)
-        return InvestigationLogResponse.model_validate(saved)
+        return self.repo.add_log(log)
 
-    def update_status(self, case_id: UUID, payload: CaseStatusUpdateRequest) -> InvestigationCaseResponse:
-        """Transition case status and record a status-change audit entry."""
-        case = self.repo.get_by_id(case_id)
-        if not case:
-            raise NotFoundException(f"Investigation case {case_id} not found")
+    def update_status(
+        self, case_id: UUID, payload: StatusUpdateRequest
+    ) -> InvestigationCase:
+        case = self.get_case(case_id)
+        previous_status = getattr(case.case_status, "value", case.case_status)
+        new_status = payload.case_status.value
+        case.case_status = payload.case_status
+        remarks = (
+            f"Case status changed from {previous_status} to {new_status}."
+        )
+        if payload.remarks:
+            remarks = f"{remarks} {payload.remarks}"
 
-        previous_status = case.status
-        case.status = payload.status
-        if payload.status in (InvestigationStatus.CLOSED, InvestigationStatus.DISMISSED):
-            case.closed_at = utc_now()
-        saved = self.repo.save_case(case)
-
-        self.repo.create_log(
+        saved_case = self.repo.save(case)
+        self.repo.add_log(
             InvestigationLog(
                 case_id=case_id,
-                action="status_transition",
-                notes=payload.notes or f"Transitioned from {previous_status.value} to {payload.status.value}",
+                officer_id=payload.officer_id,
+                action="STATUS_CHANGED",
+                remarks=remarks,
             )
         )
-        return InvestigationCaseResponse.model_validate(saved)
+        return saved_case
+
+    def get_ai_brief(self, case_id: UUID) -> dict[str, str]:
+        return self._get_ai_brief_for_case(self.get_case(case_id))
+
+    def get_dossier_report(self, case_id: UUID) -> dict[str, Any]:
+        case = self.get_case(case_id)
+        ai_brief = self._get_ai_brief_for_case(case)
+        evidence_items = [
+            {
+                "evidence_type": evidence.evidence_type,
+                "description": evidence.description,
+                "verification_status": evidence.verification_status,
+            }
+            for evidence in case.evidence_items
+        ]
+        evidence_summary = summarize_evidence_bundle(evidence_items)
+        case_dict = {
+            "id": case.id,
+            "case_title": case.case_title,
+            "tender_id": case.tender_id,
+            "source_module": case.source_module,
+            "priority": case.priority,
+            "case_status": case.case_status,
+            "logs": [
+                {
+                    "created_at": log.created_at,
+                    "action": log.action,
+                    "officer_id": log.officer_id,
+                    "remarks": log.remarks,
+                }
+                for log in case.logs
+            ],
+        }
+        return generate_vigilance_dossier(case_dict, ai_brief, evidence_summary)
+
+    def _get_ai_brief_for_case(self, case: InvestigationCase) -> dict[str, str]:
+        risk_score = _PRIORITY_RISK_SCORE.get(case.priority.casefold(), 0.0)
+        patterns = [
+            evidence.description
+            for evidence in case.evidence_items
+            if evidence.evidence_type.casefold() == "detected_pattern"
+        ]
+        evidence_descriptions = [
+            evidence.description for evidence in case.evidence_items
+        ]
+        return explain_alert(
+            case.case_title,
+            case.source_module,
+            risk_score,
+            patterns,
+            evidence_descriptions,
+        )
