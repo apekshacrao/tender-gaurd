@@ -177,6 +177,7 @@ def test_section_10_shared_enum_transitions(
         "investigating",
         "pending_information",
         "closed",
+        "dismissed",
     ):
         response = client.patch(
             f"/api/v1/investigations/cases/{case_id}/status",
@@ -195,11 +196,59 @@ def test_section_10_shared_enum_transitions(
         "investigating",
         "pending_information",
         "closed",
+        "dismissed",
     ]
 
     final_response = client.get(f"/api/v1/investigations/cases/{case_id}")
     assert final_response.status_code == 200
     audit_logs = final_response.json()["data"]["logs"]
     status_logs = [log for log in audit_logs if log["action"] == "STATUS_CHANGED"]
-    assert len(status_logs) == 4
+    assert len(status_logs) == 5
     assert all(log["officer_id"] == officer_id for log in status_logs)
+
+
+def test_section_10_shared_verification_enum_states(
+    api_context: tuple[TestClient, str, str],
+) -> None:
+    client, tender_id, officer_id = api_context
+    create_response = client.post(
+        "/api/v1/investigations/ingest/bidder-alert",
+        json=_bidder_alert_payload(tender_id),
+    )
+    assert create_response.status_code == 201
+    case_id = create_response.json()["data"]["id"]
+
+    evidence_response = client.post(
+        f"/api/v1/investigations/cases/{case_id}/evidence",
+        json={
+            "evidence_type": "document",
+            "description": "Verification state test evidence",
+        },
+    )
+    assert evidence_response.status_code == 201
+    evidence_id = evidence_response.json()["data"]["id"]
+
+    observed_statuses = []
+    for verification_status in (
+        "unverified",
+        "under_review",
+        "verified",
+        "rejected",
+    ):
+        response = client.patch(
+            f"/api/v1/investigations/cases/{case_id}/evidence/{evidence_id}/verify",
+            json={
+                "verification_status": verification_status,
+                "officer_id": officer_id,
+                "remarks": f"Verification status set to {verification_status}.",
+            },
+        )
+        assert response.status_code == 200
+        observed_statuses.append(response.json()["data"]["verification_status"])
+
+    assert observed_statuses == [
+        "unverified",
+        "under_review",
+        "verified",
+        "rejected",
+    ]
