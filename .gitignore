@@ -32,6 +32,7 @@ backend/data/features/*
 !backend/data/features/.gitkeep
 *.parquet
 *.arrow
+*.part
 *.db
 *.sqlite
 *.sqlite3
