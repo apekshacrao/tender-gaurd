@@ -1,9 +1,11 @@
 # Owner: Apeksha | Module: Contracts
 from decimal import Decimal
 
+from app.modules.contracts.currency import SUPPORTED_CONTRACT_CURRENCY
 from app.modules.contracts.models import Contract
 from app.modules.contracts.schemas import ProcurementHealthResponse
 from app.shared.enums import ContractStatus
+from app.shared.exceptions import BadRequestException
 
 
 def compute_procurement_health(
@@ -11,6 +13,19 @@ def compute_procurement_health(
     total_changes: int,
 ) -> ProcurementHealthResponse:
     """Aggregate portfolio-wide contract health KPIs."""
+    unsupported_currencies = sorted(
+        {
+            contract.currency.strip().upper()
+            for contract in contracts
+            if contract.currency.strip().upper() != SUPPORTED_CONTRACT_CURRENCY
+        }
+    )
+    if unsupported_currencies:
+        raise BadRequestException(
+            "Procurement health analytics supports INR contracts only; "
+            f"unsupported currencies: {', '.join(unsupported_currencies)}"
+        )
+
     total_contracts = len(contracts)
     active_contracts = sum(1 for c in contracts if c.status == ContractStatus.ACTIVE)
     high_risk_contracts = sum(1 for c in contracts if c.health_score < 60.0)
