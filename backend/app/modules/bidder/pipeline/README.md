@@ -1,119 +1,127 @@
 <!-- Owner: Vishal | Module: Bidder Data Pipeline -->
-# TenderGuard Bidder Intelligence — Data Ingestion Pipeline
+# TenderGuard Bidder Intelligence — Stage 3 Data & ML Readiness Pipeline
 
-This package implements **Stage 3.1 (Inspection)** and **Stage 3.2 (Automated Ingestion)** for the Hugging Face `fireboy21/tenders_aoc` procurement dataset without modifying raw records or running model training.
-
----
-
-## 1. Source Files & Disk-Space Requirements
-
-| Asset | Target Key | Size | Approximate Disk Space Needed (Raw + Extracted Parquet) |
-| :--- | :--- | :--- | :--- |
-| `registered_companies.csv` | Streamed directly | ~565 MiB (592,921,427 B) | ~300–600 MiB (Parquet only) |
-| `aoc_tenders.db` | `--target aoc` | ~6.14 GiB (6,594,818,048 B) | ~12–15 GiB free recommended |
-| `tenders_vps.db` | `--target tenders` | ~6.21 GiB (6,672,879,616 B) | ~12–15 GiB free recommended |
-
-Ensure at least **25–30 GiB** free disk space before downloading and extracting both SQLite databases.
+This package implements the end-to-end **Stage 3** data pipeline for the Hugging Face `fireboy21/tenders_aoc` procurement dataset without modifying raw records, altering PostgreSQL/Alembic schemas, or training production models.
 
 ---
 
-## 2. Expected Data Directory Structure (Gitignored)
+## 1. Pipeline Architecture
 
 ```text
-backend/data/
-├── raw/
-│   └── tenders_aoc/
-│       ├── inspection_report.json
-│       ├── *_sample.jsonl
-│       ├── aoc_tenders.db              # downloaded on demand
-│       ├── aoc_tenders.db.download.json
-│       ├── tenders_vps.db              # downloaded on demand
-│       └── tenders_vps.db.download.json
-├── processed/
-│   └── tenders_aoc/
-│       ├── registered_companies/       # part_*.parquet, _checkpoint.json, _malformed_rows.jsonl
-│       ├── aoc_tenders/
-│       │   ├── aoc_tenders/            # part_*.parquet, _checkpoint.json, _manifest.json
-│       │   ├── aoc_details/
-│       │   └── aoc_list_queue/
-│       └── tenders_vps/
-│           ├── tenders/
-│           └── tender_details/
-└── features/                           # reserved for Stage 3.3+
+Hugging Face (fireboy21/tenders_aoc)
+  ├── registered_companies.csv (592.9 MB) ──► company_csv_ingestor.py ──► data/processed/tenders_aoc/registered_companies/
+  ├── aoc_tenders.db (6.14 GiB) ──► sqlite_downloader.py ──► data/raw/tenders_aoc/ ──► sqlite_extractor.py ──► data/processed/tenders_aoc/aoc_tenders/
+  └── tenders_vps.db (6.21 GiB) ──► sqlite_downloader.py ──► data/raw/tenders_aoc/ ──► sqlite_extractor.py ──► data/processed/tenders_aoc/tenders_vps/
+                                                                                              │
+                                                                                              ▼
+                                          Stage 3.3 (cleaning.py, normalizers.py, details_parser.py, validators.py)
+                                                      ──► data/processed/tenders_aoc_clean/ (+ _quarantine/)
+                                                                                              │
+                                                                                              ▼
+                                          Stage 3.4 (integration.py, entity_resolution.py)
+                                                      ──► data/processed/tenders_aoc_integrated/
+                                                                                              │
+                                                                                              ▼
+                                          Stage 3.5 (bidder_features.py, participation/award/relationship/graph_features.py)
+                                                      ──► data/features/tenders_aoc/v1/
+                                                                                              │
+                                                                                              ▼
+                                          Stage 3.6 (ml_readiness.py)
+                                                      ──► data/processed/stage_3_quality_report.{json,md}
 ```
 
 ---
 
-## 3. Commands (Run from `backend/` with `.venv` Activated)
+## 2. Source Files & Disk-Space Requirements
 
-Activate the environment first:
+| Asset | Target Key | Size | Approximate Disk Space Needed (Raw + Extracted + Clean/Features) |
+| :--- | :--- | :--- | :--- |
+| `registered_companies.csv` | Streamed directly | 592,921,427 B (~565 MiB) | ~500 MiB (Parquet only) |
+| `aoc_tenders.db` | `--target aoc` | 6,594,818,048 B (~6.14 GiB) | ~12–15 GiB free |
+| `tenders_vps.db` | `--target tenders` | 6,672,879,616 B (~6.21 GiB) | ~12–15 GiB free |
+
+Recommended free disk space before full acquisition & preprocessing: **30–35 GiB**.
+
+---
+
+## 3. Commands (Run from `backend/` with `.venv` Activated)
 
 ```powershell
 cd C:\Users\Vishal S Naik\MyProjects\tender-gaurd\backend
 .\.venv\Scripts\Activate.ps1
 ```
 
-### A. Ingest `registered_companies.csv` (Chunked Streaming → Parquet)
-
-Run a bounded sample first (recommended for smoke testing):
-
+### Stage 3.1 — Stream Dataset Inspection
 ```powershell
-python -m app.modules.bidder.pipeline.company_csv_ingestor --chunk-size 1000 --max-rows 5000
+python -m app.modules.bidder.pipeline.inspector --sample-size 200
 ```
 
-Ingest the full file in 50,000-row batches (resumes automatically if interrupted):
-
+### Stage 3.2 — Acquisition & Batch Extraction
 ```powershell
+# 1. Company CSV (chunked streaming -> Parquet, resumes automatically)
 python -m app.modules.bidder.pipeline.company_csv_ingestor --chunk-size 50000
-```
 
-To restart from scratch, pass `--no-resume`.
-
-### B. Download SQLite Databases Separately (Resumable)
-
-Download the **AOC database** first (`aoc_tenders.db`):
-
-```powershell
+# 2. Download SQLite DBs separately (resumable via HTTP Range + SHA-256 verified)
 python -m app.modules.bidder.pipeline.sqlite_downloader --target aoc
-```
-
-Download the **Tender database** (`tenders_vps.db`) when ready:
-
-```powershell
 python -m app.modules.bidder.pipeline.sqlite_downloader --target tenders
-```
 
-#### Resuming Interrupted Downloads
-If a download is interrupted by network loss or `Ctrl+C`, re-run the **exact same command** (`--target aoc` or `--target tenders`). The downloader inspects `<filename>.part`, verifies `.download.json`, sends an HTTP `Range: bytes=<offset>-` header, and verifies final byte length + SHA-256 checksum before moving `.part` into place. Use `--no-resume` only if you want to discard `.part` and restart from byte 0.
-
-### C. Extract SQLite Tables in Batches → Parquet
-
-Extract all tables from `aoc_tenders.db`:
-
-```powershell
+# 3. Extract SQLite tables in batches -> Parquet with row-count validation
 python -m app.modules.bidder.pipeline.sqlite_extractor --db-path data/raw/tenders_aoc/aoc_tenders.db --batch-size 50000
-```
-
-Extract all tables from `tenders_vps.db`:
-
-```powershell
 python -m app.modules.bidder.pipeline.sqlite_extractor --db-path data/raw/tenders_aoc/tenders_vps.db --batch-size 50000
 ```
 
-Extract specific tables or a bounded sample:
-
+### Stage 3.3 — Data Cleaning, JSON Flattening & Validation
 ```powershell
-python -m app.modules.bidder.pipeline.sqlite_extractor --db-path data/raw/tenders_aoc/aoc_tenders.db --tables aoc_tenders aoc_details --batch-size 10000 --max-rows 50000
+python -m app.modules.bidder.pipeline.cleaning
+# Or subset:
+python -m app.modules.bidder.pipeline.cleaning --datasets registered_companies aoc_tenders aoc_details
+```
+
+### Stage 3.4 — Tender/AOC Integration & Staged Entity Resolution
+```powershell
+python -m app.modules.bidder.pipeline.integration
+```
+
+### Stage 3.5 — Bidder Feature Engineering & NetworkX Graph
+```powershell
+python -m app.modules.bidder.pipeline.bidder_features --version v1
+```
+
+### Stage 3.6 — Data Quality & ML Readiness Report
+```powershell
+python -m app.modules.bidder.pipeline.ml_readiness
 ```
 
 ---
 
-## 4. Validating Output Files
+## 4. Expected Directory Structure (Data Outputs Gitignored)
 
-1. **Company CSV ingestion**: Check `backend/data/processed/tenders_aoc/registered_companies/_checkpoint.json` (`completed`, `rows_written`, `malformed_rows_count`, `duplicate_rows_skipped`).
-2. **SQLite downloads**: Re-running `sqlite_downloader --target aoc` on a finished file verifies exact byte size and SHA-256 and returns `status: "already_exists"`.
-3. **SQLite extraction**: Check `_extraction_summary.json` (`"all_row_counts_valid": true`) and each table's `_manifest.json` (`source_row_count == extracted_row_count`). Exit code is `0` only if all extracted table row counts match SQLite.
-4. **Unit tests (synthetic fixtures only)**:
-   ```powershell
-   pytest app/modules/bidder/tests -v
-   ```
+```text
+backend/data/
+├── raw/tenders_aoc/
+│   ├── acquisition_report.json
+│   ├── inspection_report.json
+│   ├── *_sample.jsonl
+│   ├── aoc_tenders.db
+│   └── tenders_vps.db
+├── processed/
+│   ├── stage_3_quality_report.json
+│   ├── stage_3_quality_report.md
+│   ├── tenders_aoc/                    # raw-equivalent extracted Parquet batches
+│   ├── tenders_aoc_clean/              # standardized Parquet + _quarantine/ + _validation_report.json
+│   └── tenders_aoc_integrated/         # integrated_tenders, award_records, bidder_participation, unmatched_*
+└── features/tenders_aoc/v1/
+    ├── bidder_features.parquet
+    ├── tender_features.parquet
+    ├── relationship_edges.parquet
+    ├── graph_features.parquet
+    └── feature_dictionary.json
+```
+
+---
+
+## 5. Running Unit Tests (Synthetic Fixtures Only)
+
+```powershell
+pytest app/modules/bidder/tests -v
+```

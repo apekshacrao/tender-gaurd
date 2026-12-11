@@ -1,7 +1,7 @@
 # Owner: Shared | Module: Core
 from functools import lru_cache
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     STORAGE_PATH: str = "../storage"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     CORS_ORIGINS: List[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+    ANALYTICAL_DATA_DIR: Optional[str] = None
+    STAGE3_FEATURE_VERSION: str = "v1"
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod

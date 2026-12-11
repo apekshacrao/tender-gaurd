@@ -30,6 +30,11 @@ backend/data/processed/*
 !backend/data/processed/.gitkeep
 backend/data/features/*
 !backend/data/features/.gitkeep
+backend/data/ml/*
+!backend/data/ml/.gitkeep
+backend/models/*
+!backend/models/.gitkeep
+*.joblib
 *.parquet
 *.arrow
 *.part

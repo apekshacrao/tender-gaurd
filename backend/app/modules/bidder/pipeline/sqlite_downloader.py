@@ -252,12 +252,35 @@ def download_sqlite_database(
                             existing_bytes = 0
                         mode = "wb"
 
+                    last_logged_bytes = existing_bytes
                     with part_path.open(mode) as fh:
                         for chunk in response.iter_bytes(chunk_size=cfg.chunk_bytes):
                             if not chunk:
                                 continue
                             fh.write(chunk)
                             existing_bytes += len(chunk)
+                            if existing_bytes - last_logged_bytes >= 128 * 1024 * 1024:
+                                last_logged_bytes = existing_bytes
+                                pct = (existing_bytes / expected_size) * 100.0 if expected_size else 0.0
+                                logger.info(
+                                    "Progress %s: %.1f%% (%.2f / %.2f GiB)",
+                                    filename,
+                                    pct,
+                                    existing_bytes / (1024**3),
+                                    expected_size / (1024**3),
+                                )
+                                _save_download_state(
+                                    state_path,
+                                    {
+                                        "target_key": cfg.target_key,
+                                        "filename": filename,
+                                        "url": url,
+                                        "expected_size_bytes": expected_size,
+                                        "expected_sha256": expected_sha,
+                                        "bytes_downloaded": existing_bytes,
+                                        "status": "downloading",
+                                    },
+                                )
                     attempt = 0
 
         except (httpx.TransportError, httpx.HTTPStatusError) as exc:
