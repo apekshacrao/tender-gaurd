@@ -1,0 +1,62 @@
+[
+  {
+    "feature_name": "awards_received_count",
+    "description": "Count of Award-of-Contract records won by the bidder entity.",
+    "dtype": "int64",
+    "source_fields": "aoc_details.selected_bidder, company_resolution",
+    "calculation": "Count of award rows grouped by bidder_entity_key",
+    "missing_handling": "0 only when bidder exists in graph without awards; never fabricated",
+    "time_window": "Full observed period",
+    "limitations": "Reflects winning outcomes only; losing bids are not present in tenders_aoc"
+  },
+  {
+    "feature_name": "historical_award_rate",
+    "description": "Share of participated tenders won.",
+    "dtype": "float64/null",
+    "source_fields": "Not available in tenders_aoc",
+    "calculation": "Intentionally None when total bids denominator is missing",
+    "missing_handling": "Preserved as None (never coerced to 0)",
+    "time_window": "N/A",
+    "limitations": "Denominator unavailable in AOC-only dataset"
+  },
+  {
+    "feature_name": "total_awarded_value",
+    "description": "Sum of parsed numeric Contract Value across won awards.",
+    "dtype": "float64",
+    "source_fields": "aoc_details.contract_value_amount",
+    "calculation": "Sum of non-null numeric contract values",
+    "missing_handling": "None if all awards lack numeric Contract Value",
+    "time_window": "Full observed period",
+    "limitations": "Currency unit heterogeneity (e.g. INR vs lakhs) retained as reported"
+  },
+  {
+    "feature_name": "top_org_award_share",
+    "description": "Fraction of a bidder's awards coming from its single most frequent awarding organisation.",
+    "dtype": "float64",
+    "source_fields": "aoc_details.organisation_name",
+    "calculation": "max(awards_per_org) / total_awards",
+    "missing_handling": "None when organisation_name is missing across all rows",
+    "time_window": "Full observed period",
+    "limitations": "High concentration is an analytical indicator, not proof of collusion"
+  },
+  {
+    "feature_name": "low_bid_count_share",
+    "description": "Fraction of awards where Number of bids received <= 2.",
+    "dtype": "float64",
+    "source_fields": "aoc_details.number_of_bids_received",
+    "calculation": "count(bids <= 2) / count(non-null bids)",
+    "missing_handling": "None when number_of_bids_received is absent",
+    "time_window": "Full observed period",
+    "limitations": "Portal scraping gaps may leave bid count null"
+  },
+  {
+    "feature_name": "graph_degree_centrality",
+    "description": "Normalized degree centrality of the bidder node in the procurement relationship graph.",
+    "dtype": "float64",
+    "source_fields": "awards + relationship_edges",
+    "calculation": "networkx.degree_centrality on bidder-tender-organisation graph",
+    "missing_handling": "0.0 for isolated nodes",
+    "time_window": "Full observed graph",
+    "limitations": "Graph communities reflect structural co-occurrence, not collusion"
+  }
+]

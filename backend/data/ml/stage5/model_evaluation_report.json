@@ -1,0 +1,382 @@
+{
+  "generated_at": "2026-12-11T00:35:05.950823+00:00",
+  "total_population_rows": 880829,
+  "experiment_sample_rows": 100000,
+  "score_distributions": {
+    "isolation_forest": {
+      "count": 880829,
+      "min": 0.328404,
+      "max": 0.812646,
+      "mean": 0.393746,
+      "median": 0.368077,
+      "std": 0.068258,
+      "p50": 0.368077,
+      "p90": 0.492013,
+      "p95": 0.528753,
+      "p99": 0.614148,
+      "flagged_count": 26425,
+      "flagged_pct": 3.0
+    },
+    "lof": {
+      "count": 880829,
+      "min": 0.941657,
+      "max": 10000000001.0,
+      "mean": 3547144.064374,
+      "median": 1.027685,
+      "std": 126806058.819044,
+      "p50": 1.027685,
+      "p90": 1.238344,
+      "p95": 1.444146,
+      "p99": 3.790195,
+      "flagged_count": 27655,
+      "flagged_pct": 3.1397
+    },
+    "statistical_baseline": {
+      "count": 880829,
+      "min": 0.0,
+      "max": 15.000168,
+      "mean": 2.085062,
+      "median": 1.356746,
+      "std": 1.764035,
+      "p50": 1.356746,
+      "p90": 4.617145,
+      "p95": 5.580882,
+      "p99": 8.428354,
+      "flagged_count": 26425,
+      "flagged_pct": 3.0
+    }
+  },
+  "contamination_sensitivity": {
+    "eval_rows": 100000,
+    "isolation_forest": {
+      "0.01": {
+        "threshold": 0.613689,
+        "distribution": {
+          "count": 100000,
+          "min": 0.329205,
+          "max": 0.795532,
+          "mean": 0.393139,
+          "median": 0.369081,
+          "std": 0.066925,
+          "p50": 0.369081,
+          "p90": 0.489198,
+          "p95": 0.527289,
+          "p99": 0.613689,
+          "flagged_count": 1000,
+          "flagged_pct": 1.0
+        }
+      },
+      "0.03": {
+        "threshold": 0.554181,
+        "distribution": {
+          "count": 100000,
+          "min": 0.329205,
+          "max": 0.795532,
+          "mean": 0.393139,
+          "median": 0.369081,
+          "std": 0.066925,
+          "p50": 0.369081,
+          "p90": 0.489198,
+          "p95": 0.527289,
+          "p99": 0.613689,
+          "flagged_count": 3000,
+          "flagged_pct": 3.0
+        }
+      },
+      "0.05": {
+        "threshold": 0.527289,
+        "distribution": {
+          "count": 100000,
+          "min": 0.329205,
+          "max": 0.795532,
+          "mean": 0.393139,
+          "median": 0.369081,
+          "std": 0.066925,
+          "p50": 0.369081,
+          "p90": 0.489198,
+          "p95": 0.527289,
+          "p99": 0.613689,
+          "flagged_count": 5000,
+          "flagged_pct": 5.0
+        }
+      }
+    },
+    "statistical_baseline": {
+      "0.01": {
+        "threshold": 8.456366,
+        "distribution": {
+          "count": 100000,
+          "min": 0.003622,
+          "max": 13.202061,
+          "mean": 2.085679,
+          "median": 1.359832,
+          "std": 1.762083,
+          "p50": 1.359832,
+          "p90": 4.619098,
+          "p95": 5.563112,
+          "p99": 8.456366,
+          "flagged_count": 1000,
+          "flagged_pct": 1.0
+        }
+      },
+      "0.03": {
+        "threshold": 6.517794,
+        "distribution": {
+          "count": 100000,
+          "min": 0.003622,
+          "max": 13.202061,
+          "mean": 2.085679,
+          "median": 1.359832,
+          "std": 1.762083,
+          "p50": 1.359832,
+          "p90": 4.619098,
+          "p95": 5.563112,
+          "p99": 8.456366,
+          "flagged_count": 3000,
+          "flagged_pct": 3.0
+        }
+      },
+      "0.05": {
+        "threshold": 5.563112,
+        "distribution": {
+          "count": 100000,
+          "min": 0.003622,
+          "max": 13.202061,
+          "mean": 2.085679,
+          "median": 1.359832,
+          "std": 1.762083,
+          "p50": 1.359832,
+          "p90": 4.619098,
+          "p95": 5.563112,
+          "p99": 8.456366,
+          "flagged_count": 5000,
+          "flagged_pct": 5.0
+        }
+      }
+    }
+  },
+  "seed_stability": {
+    "eval_rows": 100000,
+    "seeds": [
+      42,
+      101,
+      202
+    ],
+    "comparisons": [
+      {
+        "seed_a": 42,
+        "seed_b": 101,
+        "spearman_r": 0.9956,
+        "flagged_jaccard": 0.7953,
+        "top_1000_overlap": 0.881
+      },
+      {
+        "seed_a": 42,
+        "seed_b": 202,
+        "spearman_r": 0.992,
+        "flagged_jaccard": 0.8315,
+        "top_1000_overlap": 0.896
+      }
+    ]
+  },
+  "feature_ablation": {
+    "eval_rows": 100000,
+    "groups": {
+      "without_financial_scale": {
+        "dropped_features": [
+          "total_awarded_value",
+          "avg_contract_value",
+          "median_contract_value"
+        ],
+        "remaining_feature_count": 11,
+        "spearman_r_vs_full": 0.9006,
+        "flagged_jaccard_vs_full": 0.4888,
+        "top_1000_overlap": 0.701
+      },
+      "without_award_concentration": {
+        "dropped_features": [
+          "max_org_award_count",
+          "top_org_award_share",
+          "max_consecutive_org_wins"
+        ],
+        "remaining_feature_count": 11,
+        "spearman_r_vs_full": 0.9817,
+        "flagged_jaccard_vs_full": 0.7432,
+        "top_1000_overlap": 0.837
+      },
+      "without_participation_volume": {
+        "dropped_features": [
+          "awards_received_count",
+          "observed_tenders_count",
+          "unique_organisations_count",
+          "unique_categories_count"
+        ],
+        "remaining_feature_count": 10,
+        "spearman_r_vs_full": 0.9812,
+        "flagged_jaccard_vs_full": 0.638,
+        "top_1000_overlap": 0.746
+      },
+      "without_graph_structure": {
+        "dropped_features": [
+          "org_rotation_partner_count",
+          "graph_degree",
+          "graph_weighted_degree",
+          "connected_component_size"
+        ],
+        "remaining_feature_count": 10,
+        "spearman_r_vs_full": 0.8373,
+        "flagged_jaccard_vs_full": 0.6326,
+        "top_1000_overlap": 0.799
+      }
+    }
+  },
+  "synthetic_anomaly_checks": {
+    "scenarios": {
+      "typical_median_peer": {
+        "isolation_forest": {
+          "score": 0.340224,
+          "is_anomaly": false
+        },
+        "lof": {
+          "score": 1.008375,
+          "is_anomaly": false
+        },
+        "statistical_baseline": {
+          "score": 0.0,
+          "is_anomaly": false
+        }
+      },
+      "extreme_contract_value_spike": {
+        "isolation_forest": {
+          "score": 0.506555,
+          "is_anomaly": false
+        },
+        "lof": {
+          "score": 1.294399,
+          "is_anomaly": false
+        },
+        "statistical_baseline": {
+          "score": 5.396266,
+          "is_anomaly": false
+        }
+      },
+      "extreme_single_org_streak": {
+        "isolation_forest": {
+          "score": 0.673084,
+          "is_anomaly": true
+        },
+        "lof": {
+          "score": 2.761134,
+          "is_anomaly": true
+        },
+        "statistical_baseline": {
+          "score": 9.658883,
+          "is_anomaly": true
+        }
+      },
+      "high_graph_connectivity_and_rotation": {
+        "isolation_forest": {
+          "score": 0.628615,
+          "is_anomaly": true
+        },
+        "lof": {
+          "score": 5.1767,
+          "is_anomaly": true
+        },
+        "statistical_baseline": {
+          "score": 11.111117,
+          "is_anomaly": true
+        }
+      },
+      "multi_feature_combined_outlier": {
+        "isolation_forest": {
+          "score": 0.773737,
+          "is_anomaly": true
+        },
+        "lof": {
+          "score": 2.38211,
+          "is_anomaly": true
+        },
+        "statistical_baseline": {
+          "score": 11.586321,
+          "is_anomaly": true
+        }
+      }
+    },
+    "directional_checks": {
+      "iforest_multi_outlier_higher_than_median": true,
+      "lof_multi_outlier_higher_than_median": true,
+      "stat_multi_outlier_higher_than_median": true
+    },
+    "note": "Synthetic checks validate software/algorithm sensitivity ONLY, not real-world collusion accuracy."
+  },
+  "temporal_validation": {
+    "available": true,
+    "cutoff_date": "2024-06-30T23:59:59+00:00",
+    "plausible_date_rows": 880745,
+    "excluded_implausible_date_rows": 84,
+    "train_rows_sampled": 100000,
+    "val_rows_sampled": 100000,
+    "train_distribution": {
+      "count": 100000,
+      "min": 0.327987,
+      "max": 0.810213,
+      "mean": 0.38937,
+      "median": 0.365447,
+      "std": 0.066583,
+      "p50": 0.365447,
+      "p90": 0.485141,
+      "p95": 0.524916,
+      "p99": 0.615523,
+      "flagged_count": 3000,
+      "flagged_pct": 3.0
+    },
+    "validation_distribution": {
+      "count": 100000,
+      "min": 0.327987,
+      "max": 0.815167,
+      "mean": 0.434016,
+      "median": 0.405271,
+      "std": 0.098066,
+      "p50": 0.405271,
+      "p90": 0.577706,
+      "p95": 0.637653,
+      "p99": 0.731759,
+      "flagged_count": 12735,
+      "flagged_pct": 12.735
+    }
+  },
+  "cross_model_comparison": {
+    "scored_rows": 880829,
+    "pairwise": [
+      {
+        "model_a": "isolation_forest",
+        "model_b": "lof",
+        "spearman_r": 0.3432,
+        "flagged_jaccard": 0.0274,
+        "top_1000_overlap": 0.0
+      },
+      {
+        "model_a": "isolation_forest",
+        "model_b": "statistical_baseline",
+        "spearman_r": 0.8488,
+        "flagged_jaccard": 0.422,
+        "top_1000_overlap": 0.713
+      },
+      {
+        "model_a": "lof",
+        "model_b": "statistical_baseline",
+        "spearman_r": 0.2535,
+        "flagged_jaccard": 0.0461,
+        "top_1000_overlap": 0.0
+      }
+    ],
+    "consensus_flagged_all_3": 654,
+    "union_flagged_any": 61650
+  },
+  "evaluation_limitations": [
+    "No verified fraud or collusion ground-truth labels exist in fireboy21/tenders_aoc; accuracy, precision, recall, F1, and ROC-AUC for real collusion are intentionally omitted.",
+    "LOF was fitted in novelty=True mode on a stratified 50,000-bidder reference sample and scored over all records in batches to remain memory-bounded.",
+    "Temporal splits exclude implausible portal timestamps outside 2005\u20132026 (e.g., 0002 / 9999)."
+  ]
+}

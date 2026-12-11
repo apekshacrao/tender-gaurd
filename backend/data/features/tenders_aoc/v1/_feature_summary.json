@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "output_dir": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\data\\features\\tenders_aoc\\v1",
+  "feature_counts": {
+    "bidder_features": 880829,
+    "tender_features": 4540739,
+    "relationship_edges": 1716160,
+    "graph_features": 883032
+  },
+  "graph_nodes": 962196,
+  "graph_edges": 3094451,
+  "feature_dictionary_path": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\data\\features\\tenders_aoc\\v1\\feature_dictionary.json"
+}
