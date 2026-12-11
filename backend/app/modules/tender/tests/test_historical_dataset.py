@@ -12,11 +12,11 @@ from app.modules.tender.historical import (
     HistoricalTenderRepository,
     load_historical_dataset,
 )
-from app.modules.tender.historical.validators import resolve_raw_data_dir
+
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures" / "historical"
 
 
-def _copy_raw_dataset(dest: Path) -> Path:
-    src = resolve_raw_data_dir()
+def _copy_fixture_dataset(dest: Path) -> Path:
     dest.mkdir(parents=True, exist_ok=True)
     for fname in (
         "historical_tenders.csv",
@@ -24,7 +24,7 @@ def _copy_raw_dataset(dest: Path) -> Path:
         "companies.csv",
         "tender_document_texts.csv",
     ):
-        shutil.copy2(src / fname, dest / fname)
+        shutil.copy2(FIXTURES_DIR / fname, dest / fname)
     return dest
 
 
@@ -32,23 +32,38 @@ def test_load_all_four_csv_files_cwd_independent(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Run from an unrelated directory to verify project-root path resolution
+    # Run from an unrelated directory to verify project-root path resolution on production data/raw/
     monkeypatch.chdir(tmp_path)
-    bundle = load_historical_dataset(strict=True)
+    prod_bundle = load_historical_dataset(strict=True)
 
-    assert bundle.counts == {
+    assert prod_bundle.counts == {
+        "tenders": 500,
+        "awards": 0,
+        "companies": 265,
+        "documents": 500,
+        "issues": 0,
+    }
+    assert prod_bundle.issues == []
+    assert all(t.currency == "INR" for t in prod_bundle.tenders)
+    assert all(t.data_source == "real_procurement" for t in prod_bundle.tenders)
+    assert all(c.data_source == "real_procurement" for c in prod_bundle.companies)
+    assert all(d.data_source == "real_procurement" for d in prod_bundle.documents)
+
+    # Also verify isolated synthetic test fixtures load cleanly under strict mode
+    fixture_bundle = load_historical_dataset(raw_dir=FIXTURES_DIR, strict=True)
+    assert fixture_bundle.counts == {
         "tenders": 10,
         "awards": 10,
         "companies": 5,
         "documents": 10,
         "issues": 0,
     }
-    assert bundle.issues == []
-    assert all(t.currency == "INR" for t in bundle.tenders)
-    assert all(t.data_source == "synthetic_demo" for t in bundle.tenders)
-    assert all(a.data_source == "synthetic_demo" for a in bundle.awards)
-    assert all(c.data_source == "synthetic_demo" for c in bundle.companies)
-    assert all(d.data_source == "synthetic_demo" for d in bundle.documents)
+    assert fixture_bundle.issues == []
+    assert all(t.currency == "INR" for t in fixture_bundle.tenders)
+    assert all(t.data_source == "synthetic_demo" for t in fixture_bundle.tenders)
+    assert all(a.data_source == "synthetic_demo" for a in fixture_bundle.awards)
+    assert all(c.data_source == "synthetic_demo" for c in fixture_bundle.companies)
+    assert all(d.data_source == "synthetic_demo" for d in fixture_bundle.documents)
 
 
 def test_missing_and_malformed_csv_files(tmp_path: Path) -> None:
@@ -57,14 +72,14 @@ def test_missing_and_malformed_csv_files(tmp_path: Path) -> None:
         load_historical_dataset(raw_dir=tmp_path)
 
     # Missing required columns raises HistoricalDatasetError
-    copy_dir = _copy_raw_dataset(tmp_path / "bad_headers")
+    copy_dir = _copy_fixture_dataset(tmp_path / "bad_headers")
     (copy_dir / "companies.csv").write_text("company_id,name\nCMP-001,Test\n", encoding="utf-8")
     with pytest.raises(HistoricalDatasetError):
         load_historical_dataset(raw_dir=copy_dir)
 
 
 def test_invalid_numbers_dates_and_unmatched_records_reported(tmp_path: Path) -> None:
-    copy_dir = _copy_raw_dataset(tmp_path / "dirty_data")
+    copy_dir = _copy_fixture_dataset(tmp_path / "dirty_data")
 
     # Inject invalid estimated_value and invalid published_date on two rows
     tenders_path = copy_dir / "historical_tenders.csv"
@@ -94,7 +109,7 @@ def test_invalid_numbers_dates_and_unmatched_records_reported(tmp_path: Path) ->
 
 
 def test_repository_filtering_self_exclusion_and_value_separation() -> None:
-    repo = HistoricalTenderRepository()
+    repo = HistoricalTenderRepository(raw_dir=FIXTURES_DIR)
 
     civil = repo.filter_by_category("Civil Works")
     assert [t.tender_id for t in civil] == ["TG-001", "TG-002", "TG-003", "TG-010"]
@@ -125,7 +140,7 @@ def test_repository_filtering_self_exclusion_and_value_separation() -> None:
 
 
 def test_price_benchmark_provider_estimated_only_currency_and_sample_size() -> None:
-    repo = HistoricalTenderRepository()
+    repo = HistoricalTenderRepository(raw_dir=FIXTURES_DIR)
     provider = HistoricalPriceBenchmarkProvider(repo, min_sample_size=2)
 
     # IT Procurement in Department of Education has TG-004 (1,800,000) and TG-005 (2,400,000) -> median 2,100,000
@@ -191,7 +206,7 @@ def test_price_benchmark_provider_estimated_only_currency_and_sample_size() -> N
 
 
 def test_similarity_integration_with_historical_documents(tmp_path: Path) -> None:
-    repo = HistoricalTenderRepository()
+    repo = HistoricalTenderRepository(raw_dir=FIXTURES_DIR)
     tg004_doc = repo.get_tender_detail("TG-004")
     assert tg004_doc is not None and tg004_doc.document is not None
 
@@ -219,7 +234,7 @@ def test_similarity_integration_with_historical_documents(tmp_path: Path) -> Non
     assert empty_cat["flags"] == []
 
     # Missing document text in dataset is reported and omitted from similarity corpus
-    copy_dir = _copy_raw_dataset(tmp_path / "missing_doc_text")
+    copy_dir = _copy_fixture_dataset(tmp_path / "missing_doc_text")
     docs_path = copy_dir / "tender_document_texts.csv"
     lines = docs_path.read_text(encoding="utf-8").splitlines()
     # Replace TG-010's text with blank

@@ -20,9 +20,10 @@ from app.modules.tender.historical.historical_repository import (
     clear_historical_repository_cache,
     get_cached_historical_repository,
 )
-from app.modules.tender.historical.validators import resolve_raw_data_dir
 from app.modules.tender.router import router as tender_router
 from app.shared.exceptions import register_exception_handlers
+
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures" / "historical"
 
 
 def _make_pdf_bytes(text: str) -> bytes:
@@ -34,8 +35,7 @@ def _make_pdf_bytes(text: str) -> bytes:
     return pdf_bytes
 
 
-def _copy_raw_dataset(dest: Path) -> Path:
-    src = resolve_raw_data_dir()
+def _copy_fixture_dataset(dest: Path) -> Path:
     dest.mkdir(parents=True, exist_ok=True)
     for fname in (
         "historical_tenders.csv",
@@ -43,7 +43,7 @@ def _copy_raw_dataset(dest: Path) -> Path:
         "companies.csv",
         "tender_document_texts.csv",
     ):
-        shutil.copy2(src / fname, dest / fname)
+        shutil.copy2(FIXTURES_DIR / fname, dest / fname)
     return dest
 
 
@@ -55,6 +55,10 @@ def api_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Tes
     Base.metadata.create_all(bind=engine)
 
     monkeypatch.setattr(settings, "STORAGE_PATH", str(tmp_path / "storage"))
+    monkeypatch.setattr(
+        "app.modules.tender.historical.historical_repository.resolve_raw_data_dir",
+        lambda raw_dir=None: FIXTURES_DIR if raw_dir is None else Path(raw_dir),
+    )
     clear_historical_repository_cache()
     get_tender_settings.cache_clear()
 
@@ -255,7 +259,7 @@ def test_empty_corpus_and_snapshot_immutability_when_csv_changes(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    csv_dir = _copy_raw_dataset(tmp_path / "mutable_raw")
+    csv_dir = _copy_fixture_dataset(tmp_path / "mutable_raw")
     monkeypatch.setenv("TENDER_ALLOW_SYNTHETIC", "true")
     get_tender_settings.cache_clear()
 

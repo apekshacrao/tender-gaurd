@@ -1,0 +1,2 @@
+case_number,tender_id,title,priority,status,notes,data_source
+SYNTH-CASE-001,SYNTH-TND-001,Simulated Bid Clustering Review,medium,open,Fictional demo case for UI/workflow testing only.,synthetic_demo

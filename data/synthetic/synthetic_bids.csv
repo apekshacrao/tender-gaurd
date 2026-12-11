@@ -1,0 +1,6 @@
+bid_id,tender_id,company_id,company_name,bid_amount,currency,bid_status,submitted_at,data_source
+SYNTH-BID-001,SYNTH-TND-001,SYNTH-CMP-001,Apex Demo Builders,4950000.00,INR,awarded,2025-01-25,synthetic_demo
+SYNTH-BID-002,SYNTH-TND-001,SYNTH-CMP-002,Vanguard Test Infra,4965000.00,INR,qualified,2025-01-25,synthetic_demo
+SYNTH-BID-003,SYNTH-TND-001,SYNTH-CMP-003,Horizon Mock Works,4980000.00,INR,qualified,2025-01-25,synthetic_demo
+SYNTH-BID-004,SYNTH-TND-002,SYNTH-CMP-001,Apex Demo Builders,1980000.00,INR,awarded,2025-03-01,synthetic_demo
+SYNTH-BID-005,SYNTH-TND-002,SYNTH-CMP-002,Vanguard Test Infra,2050000.00,INR,qualified,2025-03-01,synthetic_demo
