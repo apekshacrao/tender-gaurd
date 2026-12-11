@@ -47,6 +47,10 @@ from app.modules.tender.models import (
 )
 from app.modules.tender.repository import TenderRepository
 from app.modules.tender.schemas import (
+    CandidateRecommendationItem,
+    ExtractedBidRoundItem,
+    ExtractedBidderItem,
+    FlaggedCompanyItem,
     TenderAnalysisResponse,
     TenderApprovalHistoryResponse,
     TenderCreateRequest,
@@ -57,7 +61,9 @@ from app.modules.tender.schemas import (
     TenderResponse,
     TenderRevisionComparisonResponse,
     TenderStatusUpdateRequest,
+    TenderWorkflowIngestResponse,
 )
+from app.modules.tender.workflow_ingestor import run_dual_file_extraction
 from app.shared.audit import record_audit_event
 from app.shared.enums import TenderPublicationStatus
 from app.shared.exceptions import (
@@ -871,3 +877,193 @@ class TenderService:
         if not analysis:
             raise NotFoundException(f"No analysis found for tender {tender_id}")
         return self._response_from_persisted(analysis)
+
+    async def ingest_workflow(
+        self,
+        tender_file: UploadFile,
+        bidding_file: Optional[UploadFile] = None,
+        *,
+        reference_code: Optional[str] = None,
+        title: Optional[str] = None,
+        department: Optional[str] = None,
+        estimated_value: Optional[Any] = None,
+        description: Optional[str] = None,
+    ) -> TenderWorkflowIngestResponse:
+        """Ingest 1st (tender+bidder) & optional 2nd (post-bidding round) PDF/DOCX/CSV files end-to-end."""
+        from decimal import Decimal
+
+        tender_filename = tender_file.filename or "tender_upload.pdf"
+        tender_bytes = await tender_file.read()
+        if not tender_bytes:
+            raise BadRequestException("Uploaded tender file is empty")
+
+        bidding_filename: Optional[str] = None
+        bidding_bytes: Optional[bytes] = None
+        if bidding_file is not None and bidding_file.filename:
+            bidding_bytes = await bidding_file.read()
+            if bidding_bytes:
+                bidding_filename = bidding_file.filename
+
+        override_budget = None
+        if estimated_value is not None and str(estimated_value).strip():
+            try:
+                override_budget = Decimal(str(estimated_value).strip())
+            except Exception:
+                override_budget = None
+
+        extracted = run_dual_file_extraction(
+            tender_filename=tender_filename,
+            tender_bytes=tender_bytes,
+            bidding_filename=bidding_filename,
+            bidding_bytes=bidding_bytes,
+            override_ref=reference_code,
+            override_title=title,
+            override_dept=department,
+            override_budget=override_budget,
+            override_desc=description,
+        )
+
+        # Ensure reference_code uniqueness if re-uploading same file
+        existing_ref = self.repo.get_by_reference(extracted.reference_code)
+        final_ref = (
+            f"{extracted.reference_code}-{str(generate_uuid())[:6].upper()}"
+            if existing_ref
+            else extracted.reference_code
+        )
+
+        tender_resp = self.create_tender(
+            TenderCreateRequest(
+                reference_code=final_ref,
+                title=extracted.title,
+                department=extracted.department,
+                estimated_budget=extracted.estimated_value,
+                description=extracted.description,
+            )
+        )
+
+        # Persist 1st document
+        storage_dir = ensure_storage_subdir("tenders", str(tender_resp.id))
+        doc_uuid = generate_uuid()
+        stored_name = f"{doc_uuid}_{safe_filename(tender_filename)}"
+        stored_path = storage_dir / stored_name
+        stored_path.write_bytes(tender_bytes)
+        self.repo.create_document(
+            TenderDocument(
+                id=doc_uuid,
+                tender_id=tender_resp.id,
+                file_name=tender_filename,
+                file_path=str(stored_path),
+                file_size_bytes=len(tender_bytes),
+                mime_type=tender_file.content_type or "application/octet-stream",
+                extracted_text=extracted.tender_text or extracted.description,
+                checksum_sha256=compute_sha256(tender_bytes),
+            )
+        )
+
+        # Persist 2nd document if uploaded
+        if bidding_filename and bidding_bytes:
+            bid_doc_uuid = generate_uuid()
+            bid_stored = storage_dir / f"{bid_doc_uuid}_{safe_filename(bidding_filename)}"
+            bid_stored.write_bytes(bidding_bytes)
+            self.repo.create_document(
+                TenderDocument(
+                    id=bid_doc_uuid,
+                    tender_id=tender_resp.id,
+                    file_name=bidding_filename,
+                    file_path=str(bid_stored),
+                    file_size_bytes=len(bidding_bytes),
+                    mime_type=(bidding_file.content_type if bidding_file else None) or "application/octet-stream",
+                    extracted_text=extracted.bidding_text,
+                    checksum_sha256=compute_sha256(bidding_bytes),
+                )
+            )
+
+        # Run standard Tender Intelligence clause/price/similarity analysis
+        analysis_resp = self.analyze_tender(tender_resp.id)
+
+        # Persist extracted companies, bids, and bidder alerts for downstream modules
+        try:
+            from app.modules.bidder.models import Bid, BidderAlert, BidderAlertCompany, Company
+
+            company_map: dict[str, Company] = {}
+            for b in extracted.bidders:
+                reg_no = b.registration_number or f"REG-{abs(hash(b.company_name.lower())) % 900000 + 100000}"
+                comp = (
+                    self.repo.db.query(Company)
+                    .filter(Company.registration_number == reg_no)
+                    .first()
+                )
+                if not comp:
+                    comp = Company(
+                        name=b.company_name[:255],
+                        registration_number=reg_no[:100],
+                        director_names=[b.owner_name] if b.owner_name else [],
+                    )
+                    self.repo.db.add(comp)
+                    self.repo.db.flush()
+                company_map[b.company_name.lower()] = comp
+
+            for r in extracted.bid_rounds:
+                comp = company_map.get(r.company_name.lower())
+                if not comp:
+                    reg_no = f"REG-{abs(hash(r.company_name.lower())) % 900000 + 100000}"
+                    comp = (
+                        self.repo.db.query(Company)
+                        .filter(Company.registration_number == reg_no)
+                        .first()
+                    )
+                    if not comp:
+                        comp = Company(
+                            name=r.company_name[:255],
+                            registration_number=reg_no[:100],
+                            director_names=[],
+                        )
+                        self.repo.db.add(comp)
+                        self.repo.db.flush()
+                    company_map[r.company_name.lower()] = comp
+                self.repo.db.add(
+                    Bid(
+                        tender_id=tender_resp.id,
+                        company_id=comp.id,
+                        bid_amount=Decimal(str(round(r.bid_amount, 2))),
+                        currency="INR",
+                    )
+                )
+
+            for flag in extracted.flagged_companies:
+                comp = company_map.get(flag.company_name.lower())
+                alert_row = BidderAlert(
+                    tender_id=tender_resp.id,
+                    alert_type=flag.pattern_type,
+                    severity=flag.severity,
+                    risk_score=85.0 if flag.severity == "high" else 65.0,
+                    summary=f"{flag.company_name}: {flag.reason}",
+                    details={"company_name": flag.company_name, "pattern_type": flag.pattern_type, "evidence": flag.evidence},
+                )
+                self.repo.db.add(alert_row)
+                self.repo.db.flush()
+                if comp:
+                    self.repo.db.add(
+                        BidderAlertCompany(
+                            alert_id=alert_row.id,
+                            company_id=comp.id,
+                            involvement_role="suspect",
+                        )
+                    )
+            self.repo.db.commit()
+        except Exception:
+            self.repo.db.rollback()
+
+        return TenderWorkflowIngestResponse(
+            tender=tender_resp,
+            analysis=analysis_resp,
+            legitimacy_engine=extracted.legitimacy_engine,
+            extracted_bidders=[ExtractedBidderItem(**b.__dict__) for b in extracted.bidders],
+            bidding_rounds=[ExtractedBidRoundItem(**r.__dict__) for r in extracted.bid_rounds],
+            flagged_companies=[FlaggedCompanyItem(**f.__dict__) for f in extracted.flagged_companies],
+            candidate_recommendation=(
+                CandidateRecommendationItem(**extracted.candidate_recommendation.__dict__)
+                if extracted.candidate_recommendation
+                else None
+            ),
+        )

@@ -454,3 +454,45 @@ export interface DataStatisticsDTO {
 }
 
 export type BidStatusType = BidStatus;
+
+export interface ExtractedBidderDTO {
+  company_name: string;
+  owner_name?: string | null;
+  experience_years?: number | null;
+  registration_number?: string | null;
+  past_bids_count?: number | null;
+  legitimacy_status: string;
+  legitimacy_note: string;
+}
+
+export interface ExtractedBidRoundDTO {
+  company_name: string;
+  round_number: number;
+  sequence_order: number;
+  bid_amount: number;
+}
+
+export interface FlaggedCompanyDTO {
+  company_name: string;
+  severity: string;
+  pattern_type: string;
+  reason: string;
+  evidence: string;
+}
+
+export interface CandidateRecommendationDTO {
+  company_name: string;
+  final_bid_amount?: number | null;
+  confidence: string;
+  rationale: string;
+}
+
+export interface TenderWorkflowIngestDTO {
+  tender: TenderDTO;
+  analysis: TenderAnalysisDTO;
+  legitimacy_engine: string;
+  extracted_bidders: ExtractedBidderDTO[];
+  bidding_rounds: ExtractedBidRoundDTO[];
+  flagged_companies: FlaggedCompanyDTO[];
+  candidate_recommendation?: CandidateRecommendationDTO | null;
+}

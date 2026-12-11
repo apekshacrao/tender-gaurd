@@ -7,6 +7,7 @@ import type {
   TenderDTO,
   TenderFindingReviewDTO,
   TenderPublicationReviewDTO,
+  TenderWorkflowIngestDTO,
 } from "../../../shared/types/contracts";
 import { TenderPublicationStatus } from "../../../shared/types/enums";
 
@@ -35,6 +36,8 @@ export const tenderService = {
     formData.append("file", file);
     return apiClient.post<TenderDocumentDTO>(`/tenders/${tenderId}/documents`, formData);
   },
+  ingestWorkflow: (formData: FormData) =>
+    apiClient.post<TenderWorkflowIngestDTO>("/tenders/ingest-workflow", formData),
   getReview: (tenderId: string) =>
     apiClient.get<TenderPublicationReviewDTO>(`/tenders/${tenderId}/review`),
   decideFinding: (

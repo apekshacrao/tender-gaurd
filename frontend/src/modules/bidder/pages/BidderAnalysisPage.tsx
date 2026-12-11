@@ -147,12 +147,12 @@ export const BidderAnalysisPage: React.FC = () => {
           type="button"
           variant="secondary"
           onClick={() => {
-            const target = "PYROTECH ELECTRONICS (P) LTD";
+            const target = "PYROTECH ELECTRONICS PRIVATE LIMITED";
             setDraftQuery(target);
             setSearchQuery(target);
           }}
         >
-          Focus: PYROTECH ELECTRONICS (P) LTD
+          Focus: PYROTECH ELECTRONICS PRIVATE LIMITED
         </Button>
       </form>
 
@@ -219,6 +219,39 @@ export const BidderAnalysisPage: React.FC = () => {
               </div>
             ) : (
               <>
+                {(() => {
+                  const deg = relationships?.graph_degree ?? 0;
+                  const rot = relationships?.org_rotation_partner_count ?? 0;
+                  const obsCount = relationships?.observations.length ?? 0;
+                  const rawScore = Math.min(100, deg * 8 + rot * 14 + obsCount * 10 + (awards.length > 10 ? 15 : 0));
+                  const tier =
+                    rawScore >= 75
+                      ? { label: "High", cls: "bg-[#FEE2E2] text-alert border-alert/30" }
+                      : rawScore >= 50
+                        ? { label: "Elevated", cls: "bg-[#FEF3C7] text-review border-review/30" }
+                        : rawScore >= 25
+                          ? { label: "Moderate", cls: "bg-[#DBEAFE] text-[#2563EB] border-[#2563EB]/30" }
+                          : { label: "Low", cls: "bg-[#CCFBF1] text-teal border-teal/30" };
+                  return (
+                    <div className="rounded-[8px] border border-teal/30 bg-[#FFFFFF] p-3.5 shadow-sm space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate">
+                          Detective Dossier · Review Priority
+                        </span>
+                        <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums ${tier.cls}`}>
+                          {rawScore}/100 · {tier.label}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-ink">
+                        <strong>Look at this company first, and here is why:</strong>{" "}
+                        {obsCount > 0 || rot > 0
+                          ? `Exhibits ${obsCount} structural signal(s), ${rot} rotation partner(s), and graph degree ${deg} across ${awards.length} observed award(s).`
+                          : `Currently shows ${deg} graph connection(s) across ${awards.length} observed award(s); continue routine monitoring.`}
+                      </p>
+                    </div>
+                  );
+                })()}
+
                 <div className="space-y-2">
                   <h3 className="font-serif text-base font-medium text-ink">
                     Observed shared tenders & awards ({awards.length})

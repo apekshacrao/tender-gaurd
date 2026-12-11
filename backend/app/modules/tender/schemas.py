@@ -245,3 +245,47 @@ class TenderPublicationReviewResponse(BaseModel):
     finding_reviews: list[TenderFindingReviewResponse] = Field(default_factory=list)
     revision_comparisons: list[TenderRevisionComparisonResponse] = Field(default_factory=list)
     approval_history: list[TenderApprovalHistoryResponse] = Field(default_factory=list)
+
+
+class ExtractedBidderItem(BaseModel):
+    company_name: str
+    owner_name: Optional[str] = None
+    experience_years: Optional[float] = None
+    registration_number: Optional[str] = None
+    past_bids_count: Optional[int] = None
+    legitimacy_status: str = "verified"
+    legitimacy_note: str = ""
+
+
+class ExtractedBidRoundItem(BaseModel):
+    company_name: str
+    round_number: int
+    sequence_order: int
+    bid_amount: float
+
+
+class FlaggedCompanyItem(BaseModel):
+    company_name: str
+    severity: str
+    pattern_type: str
+    reason: str
+    evidence: str
+
+
+class CandidateRecommendationItem(BaseModel):
+    company_name: str
+    final_bid_amount: Optional[float] = None
+    confidence: str
+    rationale: str
+
+
+class TenderWorkflowIngestResponse(BaseModel):
+    """Unified dual-file ingestion, bidder legitimacy, collusion flagging, and candidate suggestion response."""
+
+    tender: TenderResponse
+    analysis: TenderAnalysisResponse
+    legitimacy_engine: str
+    extracted_bidders: list[ExtractedBidderItem] = Field(default_factory=list)
+    bidding_rounds: list[ExtractedBidRoundItem] = Field(default_factory=list)
+    flagged_companies: list[FlaggedCompanyItem] = Field(default_factory=list)
+    candidate_recommendation: Optional[CandidateRecommendationItem] = None

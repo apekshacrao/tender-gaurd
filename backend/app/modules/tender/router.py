@@ -2,7 +2,7 @@
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, File, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File, Form, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import PaginationParams, get_db, get_pagination
@@ -24,11 +24,40 @@ from app.modules.tender.schemas import (
     TenderPublicationReviewResponse,
     TenderResponse,
     TenderStatusUpdateRequest,
+    TenderWorkflowIngestResponse,
 )
 from app.modules.tender.service import TenderService
 from app.shared.schemas import APIResponse, PaginatedResponse
 
 router = APIRouter()
+
+
+@router.post(
+    "/ingest-workflow",
+    response_model=APIResponse[TenderWorkflowIngestResponse],
+    status_code=status.HTTP_201_CREATED,
+)
+async def ingest_tender_workflow(
+    tender_file: UploadFile = File(...),
+    bidding_file: Optional[UploadFile] = File(default=None),
+    reference_code: Optional[str] = Form(default=None),
+    title: Optional[str] = Form(default=None),
+    department: Optional[str] = Form(default=None),
+    estimated_value: Optional[str] = Form(default=None),
+    description: Optional[str] = Form(default=None),
+    db: Session = Depends(get_db),
+) -> APIResponse[TenderWorkflowIngestResponse]:
+    """Ingest 1st (tender+bidder) & optional 2nd (post-bidding round) PDF/DOCX/CSV files end-to-end."""
+    result = await TenderService(db).ingest_workflow(
+        tender_file=tender_file,
+        bidding_file=bidding_file,
+        reference_code=reference_code,
+        title=title,
+        department=department,
+        estimated_value=estimated_value,
+        description=description,
+    )
+    return APIResponse.ok(data=result, message="Dual-file procurement intelligence workflow completed")
 
 
 @router.post(
