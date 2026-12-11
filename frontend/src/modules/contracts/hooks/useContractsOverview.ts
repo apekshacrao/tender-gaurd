@@ -1,5 +1,5 @@
 // Owner: Apeksha | Module: Contracts
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ContractDTO, ProcurementHealthDTO } from "../../../shared/types/contracts";
 import { contractsService } from "../services/contractsService";
 
@@ -9,7 +9,9 @@ export function useContractsOverview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const reload = useCallback(() => {
+    setLoading(true);
+    setError(null);
     Promise.all([contractsService.list(), contractsService.getHealth()])
       .then(([listRes, healthRes]) => {
         setContracts(listRes.items);
@@ -19,5 +21,9 @@ export function useContractsOverview() {
       .finally(() => setLoading(false));
   }, []);
 
-  return { contracts, health, loading, error };
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  return { contracts, health, loading, error, reload };
 }

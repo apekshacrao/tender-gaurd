@@ -4,6 +4,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { BidderAnalysisPage } from "../modules/bidder";
 import { ContractMonitorPage } from "../modules/contracts";
 import { InvestigationDashboardPage } from "../modules/investigation";
+import { OverviewPage } from "../modules/overview";
+import { ReportsPage } from "../modules/reports";
 import { TenderListPage } from "../modules/tender";
 import { DashboardLayout } from "../shared/layouts/DashboardLayout";
 
@@ -11,11 +13,14 @@ export const AppRoutes: React.FC = () => {
   return (
     <Routes>
       <Route element={<DashboardLayout />}>
-        <Route path="/" element={<Navigate to="/tenders" replace />} />
+        <Route path="/" element={<OverviewPage />} />
         <Route path="/tenders" element={<TenderListPage />} />
         <Route path="/bidders" element={<BidderAnalysisPage />} />
-        <Route path="/investigations" element={<InvestigationDashboardPage />} />
+        <Route path="/network" element={<Navigate to="/bidders" replace />} />
+        <Route path="/cases" element={<InvestigationDashboardPage />} />
         <Route path="/contracts" element={<ContractMonitorPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   );

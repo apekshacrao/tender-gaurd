@@ -12,13 +12,13 @@ export const CartelSummaryStrip: React.FC<CartelSummaryStripProps> = ({
 }) => {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-        <div className="text-xs text-slate-400">Registered Vendors</div>
-        <div className="mt-1 text-2xl font-bold text-white">{companyCount}</div>
+      <div className="border-t-2 border-ink bg-panel p-4">
+        <div className="text-xs text-slate">Registered vendors</div>
+        <div className="mt-1 font-serif text-2xl font-medium text-ink tabular-nums">{companyCount}</div>
       </div>
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-        <div className="text-xs text-slate-400">Active Collusion Alerts</div>
-        <div className="mt-1 text-2xl font-bold text-rose-400">{alertCount}</div>
+      <div className="border-t-2 border-ink bg-panel p-4">
+        <div className="text-xs text-slate">Active collusion alerts</div>
+        <div className="mt-1 font-serif text-2xl font-medium text-alert tabular-nums">{alertCount}</div>
       </div>
     </div>
   );

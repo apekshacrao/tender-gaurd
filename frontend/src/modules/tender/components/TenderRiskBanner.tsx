@@ -7,16 +7,16 @@ interface TenderRiskBannerProps {
 
 export const TenderRiskBanner: React.FC<TenderRiskBannerProps> = ({ totalTenders }) => {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 flex items-center justify-between">
+    <div className="border-t border-b border-line bg-panel p-4 flex items-center justify-between">
       <div>
-        <h2 className="text-sm font-semibold text-white">Tender Clause & Price Screening</h2>
-        <p className="text-xs text-slate-400">
-          Automated PyMuPDF extraction, brand lock-in checks, and baseline price deviations.
+        <h2 className="font-serif text-base font-medium text-ink">Tender clause and price screening</h2>
+        <p className="text-xs text-slate">
+          Document extraction, restrictive clause detection, and historical benchmark comparison.
         </p>
       </div>
       <div className="text-right">
-        <div className="text-xl font-bold text-emerald-400">{totalTenders}</div>
-        <div className="text-[11px] text-slate-400">Tracked Tenders</div>
+        <div className="font-serif text-xl font-medium text-ink tabular-nums">{totalTenders}</div>
+        <div className="text-xs text-slate">Tracked tenders</div>
       </div>
     </div>
   );

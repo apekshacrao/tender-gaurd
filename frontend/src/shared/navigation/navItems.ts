@@ -3,33 +3,38 @@
 export interface NavItem {
   label: string;
   path: string;
-  owner: string;
   description: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    label: "Tenders",
+    label: "Overview",
+    path: "/",
+    description: "Attention queue today",
+  },
+  {
+    label: "Tender review",
     path: "/tenders",
-    owner: "Chinmay",
-    description: "Tender ingestion & clause risk",
+    description: "Clauses and narrow specs",
   },
   {
-    label: "Bidders & Cartels",
+    label: "Bidder network",
     path: "/bidders",
-    owner: "Vishal",
-    description: "Company graphs & bid collusion",
+    description: "Pairings and rotation",
   },
   {
-    label: "Investigations",
-    path: "/investigations",
-    owner: "Sushanth",
-    description: "Cases, evidence vault & audit logs",
+    label: "Cases",
+    path: "/cases",
+    description: "Evidence and case log",
   },
   {
-    label: "Contracts & Health",
+    label: "Contracts",
     path: "/contracts",
-    owner: "Apeksha",
-    description: "Change orders & KPI health",
+    description: "Post-award amendments",
+  },
+  {
+    label: "Reports",
+    path: "/reports",
+    description: "Dossiers and exports",
   },
 ];

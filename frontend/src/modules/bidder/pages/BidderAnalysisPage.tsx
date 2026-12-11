@@ -1,66 +1,267 @@
 // Owner: Vishal | Module: Bidder
-import React from "react";
-import { AlertCard } from "../../../shared/components/AlertCard";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { DataState } from "../../../shared/components/DataState";
 import { DataTable, type DataTableColumn } from "../../../shared/components/DataTable";
 import { StatusBadge } from "../../../shared/components/StatusBadge";
-import type { CompanyDTO } from "../../../shared/types/contracts";
-import { CartelSummaryStrip } from "../components/CartelSummaryStrip";
+import { Button } from "../../../shared/components/ui/button";
+import { Skeleton } from "../../../shared/components/ui/skeleton";
+import type { BidderSummaryDTO } from "../../../shared/types/contracts";
+import { formatCount, formatDate, formatINR } from "../../../shared/utils/formatters";
+import { BidderNetworkGraph } from "../components/BidderNetworkGraph";
 import { useBidderOverview } from "../hooks/useBidderOverview";
 
-const companyColumns: DataTableColumn<CompanyDTO>[] = [
-  { key: "name", header: "Company", render: (row) => <span className="font-medium text-white">{row.name}</span> },
-  { key: "reg", header: "Reg. Number", render: (row) => <span className="font-mono text-xs">{row.registration_number}</span> },
-  { key: "directors", header: "Directors", render: (row) => row.director_names.join(", ") || "—" },
-  { key: "status", header: "Verification", render: (row) => <StatusBadge status={row.verification_status} /> },
-];
-
 export const BidderAnalysisPage: React.FC = () => {
-  const { companies, alerts, loading, error } = useBidderOverview();
+  const {
+    searchQuery,
+    setSearchQuery,
+    minAwards,
+    setMinAwards,
+    bidders,
+    selectedBidder,
+    setSelectedBidder,
+    selectById,
+    relationships,
+    participations,
+    awards,
+    awardsUnavailableNote,
+    loadingList,
+    loadingDetail,
+    error,
+    reload,
+  } = useBidderOverview();
+
+  const [draftQuery, setDraftQuery] = useState(searchQuery);
+  const [minSharedWeight, setMinSharedWeight] = useState(1);
+
+  const handleFilterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearchQuery(draftQuery);
+  };
+
+  const columns: DataTableColumn<BidderSummaryDTO>[] = [
+    {
+      key: "name",
+      header: "Company",
+      render: (row) => (
+        <div>
+          <div className="font-medium text-ink">{row.bidder_display_name || row.bidder_id}</div>
+          <div className="font-mono text-xs text-slate">{row.matched_cin || row.bidder_id}</div>
+        </div>
+      ),
+    },
+    {
+      key: "tenders",
+      header: "Observed tenders",
+      align: "right",
+      render: (row) => formatCount(row.observed_tenders_count),
+    },
+    {
+      key: "awards",
+      header: "Awards won",
+      align: "right",
+      render: (row) => formatCount(row.awards_received_count),
+    },
+    {
+      key: "value",
+      header: "Total awarded",
+      align: "right",
+      render: (row) => formatINR(row.total_awarded_value),
+    },
+    {
+      key: "status",
+      header: "Identity status",
+      render: (row) => <StatusBadge status={row.resolution_status} />,
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Bidders & Cartel Detection</h1>
-        <p className="text-sm text-slate-400">Module Owner: Vishal — NetworkX Relationship & Collusion Graph</p>
-      </div>
-
-      <CartelSummaryStrip companyCount={companies.length} alertCount={alerts.length} />
-
-      {error && (
-        <div className="rounded-lg border border-amber-800/60 bg-amber-950/30 px-4 py-3 text-sm text-amber-200">
-          API unavailable ({error}). Start the FastAPI backend to load bidder graphs and alerts.
+    <div className="space-y-8">
+      <header className="border-b-2 border-ink pb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-serif text-3xl font-medium text-ink">Bidder network</h1>
+          <p className="mt-2 text-base text-slate">
+            See repeat pairings, shared awarding organisations, and winner rotation across observed tenders.
+          </p>
         </div>
-      )}
+        <Button asChild variant="primary">
+          <Link to="/cases">Work alerts into cases</Link>
+        </Button>
+      </header>
 
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold text-white">Recent Cartel & Bid Alerts</h2>
-        {alerts.length === 0 ? (
-          <p className="text-sm text-slate-400">No cartel alerts detected yet.</p>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {alerts.map((alert) => (
-              <AlertCard
-                key={alert.id}
-                title={alert.alert_type.replace(/_/g, " ").toUpperCase()}
-                severity={alert.severity}
-                riskScore={alert.risk_score}
-                status={alert.status}
-                summary={alert.summary}
-                meta={`Tender ${alert.tender_id.slice(0, 8)}`}
-              />
-            ))}
+      {/* Filters */}
+      <form
+        onSubmit={handleFilterSubmit}
+        className="border-t border-b border-line bg-panel p-4 flex flex-wrap items-end gap-4"
+      >
+        <label className="flex-1 min-w-[200px] text-sm text-ink">
+          Search company or CIN
+          <input
+            value={draftQuery}
+            onChange={(e) => setDraftQuery(e.target.value)}
+            placeholder="e.g. Bharat Heavy Electricals"
+            className="mt-1 w-full border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+          />
+        </label>
+
+        <label className="w-44 text-sm text-ink">
+          Minimum awards
+          <input
+            type="number"
+            min={0}
+            max={1000}
+            value={minAwards}
+            onChange={(e) => setMinAwards(Math.max(0, Number(e.target.value) || 0))}
+            className="mt-1 w-full border border-ink bg-paper px-3 py-2 text-sm text-ink tabular-nums tg-focus-ring"
+          />
+        </label>
+
+        <label className="w-52 text-sm text-ink">
+          Minimum pairing weight ({minSharedWeight})
+          <input
+            type="range"
+            min={1}
+            max={8}
+            value={minSharedWeight}
+            onChange={(e) => setMinSharedWeight(Number(e.target.value))}
+            className="mt-3 w-full accent-teal"
+          />
+        </label>
+
+        <Button type="submit" variant="secondary" loading={loadingList}>
+          Apply filters
+        </Button>
+      </form>
+
+      {/* Graph + Side Panel */}
+      <DataState
+        loading={loadingList}
+        error={error}
+        isEmpty={!loadingList && !error && bidders.length === 0}
+        onRetry={reload}
+        emptyMessage="No bidders matched the current minimum awards or search filter."
+        emptyAction={
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setDraftQuery("");
+              setSearchQuery("");
+              setMinAwards(0);
+            }}
+          >
+            Reset filters
+          </Button>
+        }
+      >
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7 space-y-3">
+            <h2 className="font-serif text-xl font-medium text-ink">
+              Supplier relationship graph
+            </h2>
+            <BidderNetworkGraph
+              centerBidder={selectedBidder}
+              observations={relationships?.observations ?? []}
+              participations={participations}
+              minSharedWeight={minSharedWeight}
+              onSelectEntity={selectById}
+            />
           </div>
-        )}
-      </section>
 
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold text-white">Registered Bidding Companies</h2>
-        {loading ? (
-          <div className="text-sm text-slate-400">Loading companies...</div>
-        ) : (
-          <DataTable columns={companyColumns} rows={companies} emptyMessage="No companies registered yet." />
-        )}
-      </section>
+          {/* Side panel listing selected company's shared tenders & observations */}
+          <aside className="lg:col-span-5 border-t-2 border-ink bg-panel p-5 space-y-4">
+            <div className="border-b border-line pb-3">
+              <div className="text-xs text-slate">Selected company</div>
+              <h2 className="mt-0.5 font-serif text-xl font-medium text-ink">
+                {selectedBidder?.bidder_display_name || selectedBidder?.bidder_id || "None"}
+              </h2>
+              {selectedBidder && (
+                <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate tabular-nums">
+                  <span>Graph degree: {formatCount(relationships?.graph_degree ?? 0)}</span>
+                  <span>
+                    Rotation partners: {formatCount(relationships?.org_rotation_partner_count ?? 0)}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {loadingDetail ? (
+              <div className="space-y-2">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  <h3 className="font-serif text-base font-medium text-ink">
+                    Observed shared tenders & awards ({awards.length})
+                  </h3>
+                  {awards.length === 0 ? (
+                    <p className="text-sm text-slate">
+                      {awardsUnavailableNote || "No tender award records returned for this company."}
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-line border-t border-b border-line max-h-56 overflow-y-auto">
+                      {awards.slice(0, 8).map((award) => (
+                        <li key={award.internal_id} className="py-2.5 text-sm">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-medium text-ink truncate">
+                              {award.tender_id || award.internal_id}
+                            </span>
+                            <span className="tabular-nums text-xs text-ink shrink-0">
+                              {formatINR(award.contract_value_amount)}
+                            </span>
+                          </div>
+                          <div className="text-xs text-slate truncate">
+                            {award.organisation_name || "Organisation undisclosed"} ·{" "}
+                            {formatDate(award.contract_date || award.aoc_date)}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="font-serif text-base font-medium text-ink">
+                    Relationship signals ({relationships?.observations.length ?? 0})
+                  </h3>
+                  {!relationships || relationships.observations.length === 0 ? (
+                    <p className="text-sm text-slate">
+                      No structural relationship signals recorded for this bidder.
+                    </p>
+                  ) : (
+                    <ul className="space-y-2 max-h-48 overflow-y-auto">
+                      {relationships.observations.slice(0, 5).map((obs) => (
+                        <li
+                          key={obs.observation_id}
+                          className="border border-line bg-paper p-2.5 text-xs text-ink"
+                        >
+                          <div className="font-medium">
+                            {obs.relationship_type.replace(/_/g, " ")} → {obs.related_entity_key}
+                          </div>
+                          <p className="mt-1 text-slate">{obs.interpretation}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </>
+            )}
+          </aside>
+        </div>
+
+        {/* Selectable bidder table */}
+        <section className="space-y-3 pt-4">
+          <h2 className="font-serif text-xl font-medium text-ink">
+            Bidders matching filter ({bidders.length})
+          </h2>
+          <DataTable
+            columns={columns}
+            rows={bidders}
+            onRowClick={(row) => setSelectedBidder(row)}
+          />
+        </section>
+      </DataState>
     </div>
   );
 };
