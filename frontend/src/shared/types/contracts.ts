@@ -43,7 +43,7 @@ export interface TokenResponseDTO {
   user: UserDTO;
 }
 
-// --- Tender Module (Chinmay) ---
+// --- Tender Module ---
 export interface TenderDTO {
   id: string;
   reference_code: string;
@@ -69,18 +69,39 @@ export interface TenderDocumentDTO {
   uploaded_at: string;
 }
 
+export interface TenderAnalysisFindingDTO {
+  component?: string;
+  category?: string;
+  severity?: string;
+  title?: string;
+  description?: string;
+  evidence?: string;
+  matched_phrase?: string;
+  reason?: string;
+  code?: string;
+}
+
 export interface TenderAnalysisDTO {
   id: string;
   tender_id: string;
-  risk_score: number;
+  risk_score: number | null;
+  risk_classification: string;
+  analysis_status: string;
+  evaluated_components: string[];
+  unavailable_components: string[];
+  unavailable_reasons: Record<string, string>;
+  analysis_coverage: number;
   restrictive_clauses: Array<Record<string, unknown>>;
   similarity_flags: Array<Record<string, unknown>>;
-  price_deviation_pct: number;
+  price_deviation_pct: number | null;
   summary: string;
+  findings: TenderAnalysisFindingDTO[];
+  recommendations: string[];
+  disclaimer: string;
   analyzed_at: string;
 }
 
-// --- Bidder Module (Vishal) ---
+// --- Bidder & Stage 6 Intelligence Module ---
 export interface CompanyDTO {
   id: string;
   name: string;
@@ -106,6 +127,16 @@ export interface BidDTO {
   metadata_json: Record<string, unknown>;
 }
 
+export interface BidderIntelligenceDTO {
+  bidder_id: string;
+  bidder_display_name?: string | null;
+  entity_resolution_status: string;
+  intelligence_summary: string;
+  data_completeness: number;
+  limitations: string[];
+  generated_at: string;
+}
+
 export interface BidderAlertCompanyDTO {
   company_id: string;
   involvement_role: string;
@@ -125,59 +156,135 @@ export interface BidderAlertDTO {
   updated_at: string;
 }
 
-// --- Investigation Module (Sushanth) ---
+export interface BidderSummaryDTO {
+  bidder_id: string;
+  bidder_display_name?: string | null;
+  matched_cin?: string | null;
+  awards_received_count: number;
+  observed_tenders_count: number;
+  unique_organisations_count: number;
+  total_awarded_value?: number | null;
+  first_award_date?: string | null;
+  last_award_date?: string | null;
+  resolution_status: string;
+  data_source: string;
+}
+
+export interface BidderParticipationDTO {
+  internal_id: string;
+  tender_id?: string | null;
+  organisation_name?: string | null;
+  aoc_date?: string | null;
+  contract_date?: string | null;
+  contract_value_amount?: number | null;
+  number_of_bids_received?: number | null;
+  selected_bidder_name?: string | null;
+  matched_cin?: string | null;
+  resolution_status?: string | null;
+}
+
+export interface BidderAwardDTO {
+  internal_id: string;
+  tender_id?: string | null;
+  tender_ref_no?: string | null;
+  title?: string | null;
+  organisation_name?: string | null;
+  tender_type?: string | null;
+  contract_date?: string | null;
+  aoc_date?: string | null;
+  contract_value_amount?: number | null;
+  number_of_bids_received?: number | null;
+  selected_bidder_name?: string | null;
+  matched_cin?: string | null;
+  resolution_status?: string | null;
+}
+
+export interface RelationshipObservationDTO {
+  observation_id: string;
+  source_bidder_key: string;
+  related_entity_key?: string | null;
+  related_entity_resolution_status?: string | null;
+  relationship_type: string;
+  relationship_weight_or_confidence?: number | null;
+  evidence: Record<string, unknown>;
+  source_dataset: string;
+  interpretation: string;
+  limitations: string;
+}
+
+export interface RelationshipIntelligenceDTO {
+  bidder_id: string;
+  entity_resolution_status: string;
+  eligibility_status: string;
+  graph_degree?: number | null;
+  graph_weighted_degree?: number | null;
+  connected_component_size?: number | null;
+  org_rotation_partner_count?: number | null;
+  observations: RelationshipObservationDTO[];
+  total_relationship_edges: number;
+  page: number;
+  page_size: number;
+  limitations: string[];
+  generated_at: string;
+}
+
+export interface IntelligenceOverviewDTO {
+  dataset_rows: number;
+  entity_resolution_breakdown: Record<string, number>;
+  permitted_models: Record<string, Record<string, unknown>>;
+  restricted_legacy_models: string[];
+  cross_model_summary: Record<string, unknown>;
+  placeholder_profiles_identified: number;
+  stage6_restrictions: string[];
+  generated_at: string;
+}
+
+// --- Investigation Module (aligned with CaseOut) ---
 export interface EvidenceDTO {
   id: string;
   case_id: string;
-  title: string;
   evidence_type: string;
-  file_path?: string | null;
-  checksum_sha256?: string | null;
-  uploaded_by?: string | null;
-  notes?: string | null;
-  collected_at: string;
+  description: string;
+  source_reference?: string | null;
+  verification_status: VerificationStatus;
+  added_at: string;
 }
 
 export interface CaseAssignmentDTO {
   id: string;
   case_id: string;
-  investigator_id: string;
-  assigned_by?: string | null;
-  role: string;
+  officer_id: string;
   assigned_at: string;
 }
 
 export interface InvestigationLogDTO {
   id: string;
   case_id: string;
-  actor_id?: string | null;
+  officer_id: string;
   action: string;
-  notes: string;
+  remarks?: string | null;
   created_at: string;
 }
 
 export interface InvestigationCaseDTO {
   id: string;
-  case_number: string;
-  alert_id?: string | null;
-  tender_id?: string | null;
-  title: string;
-  description?: string | null;
+  source_module: string;
+  source_alert_id: string;
+  tender_id: string;
+  case_title: string;
   priority: string;
-  status: InvestigationStatus;
-  ai_summary?: string | null;
-  opened_at: string;
-  closed_at?: string | null;
+  assigned_to?: string | null;
+  case_status: InvestigationStatus;
+  created_at: string;
   updated_at: string;
-}
-
-export interface InvestigationCaseDetailDTO extends InvestigationCaseDTO {
   evidence_items: EvidenceDTO[];
   assignments: CaseAssignmentDTO[];
   logs: InvestigationLogDTO[];
 }
 
-// --- Contracts Module (Apeksha) ---
+export type InvestigationCaseDetailDTO = InvestigationCaseDTO;
+
+// --- Contracts Module ---
 export interface ContractDTO {
   id: string;
   contract_number: string;
@@ -208,6 +315,15 @@ export interface ContractChangeDTO {
   created_at: string;
 }
 
+export interface ContractAnalysisDTO {
+  contract_id: string;
+  health_score: number;
+  cost_overrun_pct: number;
+  deadline_risk: boolean;
+  suspicious_modifications: number;
+  findings: string[];
+}
+
 export interface ProcurementHealthDTO {
   total_contracts: number;
   active_contracts: number;
@@ -217,3 +333,25 @@ export interface ProcurementHealthDTO {
   total_current_value: string;
   total_change_orders: number;
 }
+
+// --- Data Statistics ---
+export interface DatasetStatDTO {
+  name: string;
+  layer: string;
+  record_count: number;
+  part_count: number;
+  available: boolean;
+  notes?: string | null;
+}
+
+export interface DataStatisticsDTO {
+  data_version: string;
+  acquisition_status: string;
+  last_processed_at?: string | null;
+  total_source_rows_acquired?: number | null;
+  datasets: DatasetStatDTO[];
+  entity_resolution_summary: Record<string, number>;
+  ml_readiness_summary: Record<string, unknown>;
+}
+
+export type BidStatusType = BidStatus;

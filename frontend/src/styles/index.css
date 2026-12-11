@@ -1,8 +1,153 @@
-/* Owner: Shared | Module: Frontend */
+/* Owner: Shared | Module: Frontend Design System */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --paper: #DCE3E4;
+  --ink: #14202B;
+  --slate: #4A5B68;
+  --line: #A9B8BE;
+  --teal: #1F7A7A;
+  --alert: #D8432F;
+  --review: #C58B12;
+  --panel: #EEF2F2;
+}
+
+html,
 body {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: "Spectral", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hairline structural rules */
+.rule-thin {
+  border-color: var(--line);
+}
+
+.rule-heavy-top {
+  border-top: 2px solid var(--ink);
+}
+
+.rule-heavy-bottom {
+  border-bottom: 2px solid var(--ink);
+}
+
+/* Page transition: 240ms fade + 8px upward slide */
+@keyframes tg-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tg-page-enter {
+  animation: tg-page-enter 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* High-severity dot: pulse once on first render only */
+@keyframes tg-severity-pulse-once {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.tg-severity-pulse-once {
+  animation: tg-severity-pulse-once 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 1 both;
+}
+
+/* Subtle React Bits hero motif drift (transform/opacity only) */
+@keyframes tg-motif-drift {
+  0% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateY(-3px);
+  }
+  100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+}
+
+.tg-motif-drift {
+  animation: tg-motif-drift 6s ease-in-out infinite;
+}
+
+/* Skeleton shimmer using theme colours only */
+@keyframes tg-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.tg-skeleton {
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  animation: tg-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* Focus visible rule */
+.tg-focus-ring:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+/* Reduced motion: disable every animation and transition */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .tg-page-enter,
+  .tg-severity-pulse-once,
+  .tg-motif-drift,
+  .tg-skeleton {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }

@@ -1,5 +1,6 @@
 // Owner: Shared | Module: Frontend Components
 import React from "react";
+import { SeverityDot, type SeverityTone } from "./SeverityDot";
 import { StatusBadge } from "./StatusBadge";
 
 interface AlertCardProps {
@@ -19,26 +20,33 @@ export const AlertCard: React.FC<AlertCardProps> = ({
   summary,
   meta,
 }) => {
-  const borderClass =
+  const tone: SeverityTone =
     severity === "critical" || severity === "high"
-      ? "border-rose-800/70 bg-rose-950/20"
-      : "border-amber-800/60 bg-amber-950/15";
+      ? "high"
+      : severity === "medium" || severity === "moderate"
+        ? "review"
+        : "info";
 
   return (
-    <div className={`rounded-xl border p-4 ${borderClass}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-100">{title}</h3>
-          {meta && <p className="mt-0.5 text-xs text-slate-400">{meta}</p>}
+    <div className="border-t border-b border-line bg-panel p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5">
+          <div className="mt-1.5">
+            <SeverityDot tone={tone} />
+          </div>
+          <div>
+            <h3 className="font-serif text-base font-medium text-ink">{title}</h3>
+            {meta && <p className="mt-0.5 text-xs text-slate">{meta}</p>}
+          </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-md bg-slate-900 px-2 py-0.5 text-xs font-semibold text-slate-200">
-            Risk {riskScore.toFixed(0)}
+          <span className="border border-line bg-paper px-2 py-0.5 text-xs font-medium text-ink tabular-nums">
+            Score {riskScore.toFixed(0)}
           </span>
           <StatusBadge status={status} />
         </div>
       </div>
-      <p className="mt-2 text-sm text-slate-300">{summary}</p>
+      <p className="mt-2 text-sm text-slate">{summary}</p>
     </div>
   );
 };

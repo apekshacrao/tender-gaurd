@@ -1,5 +1,5 @@
 // Owner: Chinmay | Module: Tender
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { TenderDTO } from "../../../shared/types/contracts";
 import { tenderService } from "../services/tenderService";
 
@@ -8,7 +8,9 @@ export function useTenders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const reload = useCallback(() => {
+    setLoading(true);
+    setError(null);
     tenderService
       .list()
       .then((res) => setTenders(res.items))
@@ -16,5 +18,9 @@ export function useTenders() {
       .finally(() => setLoading(false));
   }, []);
 
-  return { tenders, loading, error };
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  return { tenders, loading, error, reload };
 }

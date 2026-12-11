@@ -1,41 +1,48 @@
 // Owner: Shared | Module: Frontend Components
 import React from "react";
+import { Badge } from "./ui/badge";
+import { SeverityDot, type SeverityTone } from "./SeverityDot";
 
 interface StatusBadgeProps {
   status: string;
 }
 
-const STATUS_STYLES: Record<string, string> = {
-  draft: "bg-slate-800 text-slate-300 border-slate-700",
-  under_review: "bg-amber-950/60 text-amber-300 border-amber-800",
-  published: "bg-sky-950/60 text-sky-300 border-sky-800",
-  active: "bg-emerald-950/60 text-emerald-300 border-emerald-800",
-  verified: "bg-emerald-950/60 text-emerald-300 border-emerald-800",
-  qualified: "bg-emerald-950/60 text-emerald-300 border-emerald-800",
-  resolved: "bg-emerald-950/60 text-emerald-300 border-emerald-800",
-  closed: "bg-slate-800 text-slate-300 border-slate-700",
-  completed: "bg-emerald-950/60 text-emerald-300 border-emerald-800",
-  new: "bg-indigo-950/60 text-indigo-300 border-indigo-800",
-  open: "bg-indigo-950/60 text-indigo-300 border-indigo-800",
-  assigned: "bg-cyan-950/60 text-cyan-300 border-cyan-800",
-  investigating: "bg-amber-950/60 text-amber-300 border-amber-800",
-  escalated: "bg-rose-950/60 text-rose-300 border-rose-800",
-  rejected: "bg-rose-950/60 text-rose-300 border-rose-800",
-  terminated: "bg-rose-950/60 text-rose-300 border-rose-800",
-  cancelled: "bg-rose-950/60 text-rose-300 border-rose-800",
-  suspended: "bg-orange-950/60 text-orange-300 border-orange-800",
-  dismissed: "bg-slate-800 text-slate-400 border-slate-700",
+const TONE_MAP: Record<string, { badge: "neutral" | "info" | "review" | "alert" | "solid"; dot?: SeverityTone }> = {
+  draft: { badge: "neutral" },
+  under_review: { badge: "review", dot: "review" },
+  needs_review: { badge: "review", dot: "review" },
+  pending_information: { badge: "review", dot: "review" },
+  published: { badge: "info", dot: "info" },
+  active: { badge: "info", dot: "info" },
+  resolved: { badge: "info", dot: "info" },
+  verified: { badge: "info", dot: "info" },
+  qualified: { badge: "info" },
+  completed: { badge: "neutral" },
+  closed: { badge: "neutral" },
+  dismissed: { badge: "neutral" },
+  new: { badge: "review", dot: "review" },
+  open: { badge: "review", dot: "review" },
+  assigned: { badge: "info", dot: "info" },
+  investigating: { badge: "review", dot: "review" },
+  escalated: { badge: "alert", dot: "high" },
+  high: { badge: "alert", dot: "high" },
+  critical: { badge: "alert", dot: "high" },
+  rejected: { badge: "alert", dot: "high" },
+  terminated: { badge: "alert", dot: "high" },
+  cancelled: { badge: "alert", dot: "high" },
+  suspended: { badge: "review", dot: "review" },
 };
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
-  const normalized = status.toLowerCase();
-  const style = STATUS_STYLES[normalized] ?? "bg-slate-800 text-slate-200 border-slate-700";
+  const key = status.toLowerCase();
+  const mapped = TONE_MAP[key] ?? { badge: "neutral" as const };
+  const label = key.replace(/_/g, " ");
+  const sentenceCase = label.charAt(0).toUpperCase() + label.slice(1);
 
   return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${style}`}
-    >
-      {status.replace(/_/g, " ")}
-    </span>
+    <Badge tone={mapped.badge}>
+      {mapped.dot && <SeverityDot tone={mapped.dot} />}
+      <span>{sentenceCase}</span>
+    </Badge>
   );
 };
