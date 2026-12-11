@@ -24,6 +24,20 @@ frontend/node_modules/
 
 # Local storage & databases
 storage/uploads/*
+backend/data/raw/*
+!backend/data/raw/.gitkeep
+backend/data/processed/*
+!backend/data/processed/.gitkeep
+backend/data/features/*
+!backend/data/features/.gitkeep
+backend/data/ml/*
+!backend/data/ml/.gitkeep
+backend/models/*
+!backend/models/.gitkeep
+*.joblib
+*.parquet
+*.arrow
+*.part
 *.db
 *.sqlite
 *.sqlite3
@@ -33,3 +47,7 @@ storage/uploads/*
 Thumbs.db
 .vscode/
 .idea/
+
+.antigravity/*
+.kilo/*
+.kilocode/*

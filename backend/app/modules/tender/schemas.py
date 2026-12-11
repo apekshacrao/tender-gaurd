@@ -1,10 +1,10 @@
 # Owner: Chinmay | Module: Tender
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.shared.enums import TenderPublicationStatus
 
@@ -16,10 +16,65 @@ class TenderCreateRequest(BaseModel):
     title: str = Field(..., min_length=3, max_length=255)
     department: str = Field(..., min_length=2, max_length=150)
     description: Optional[str] = None
-    estimated_budget: Decimal = Field(..., gt=0)
-    currency: str = Field(default="USD", max_length=10)
+    estimated_budget: Decimal = Field(..., gt=0, max_digits=14, decimal_places=2)
+    currency: str = Field(default="USD", min_length=3, max_length=10)
     publication_status: TenderPublicationStatus = TenderPublicationStatus.DRAFT
     submission_deadline: Optional[datetime] = None
+
+    @field_validator("reference_code")
+    @classmethod
+    def validate_reference_code(cls, value: str) -> str:
+        """Trim reference_code and reject whitespace-only values."""
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("reference_code must contain at least 2 non-whitespace characters")
+        return cleaned
+
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value: str) -> str:
+        """Trim title and reject whitespace-only values."""
+        cleaned = value.strip()
+        if len(cleaned) < 3:
+            raise ValueError("title must contain at least 3 non-whitespace characters")
+        return cleaned
+
+    @field_validator("department")
+    @classmethod
+    def validate_department(cls, value: str) -> str:
+        """Trim department and reject whitespace-only values."""
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("department must contain at least 2 non-whitespace characters")
+        return cleaned
+
+    @field_validator("description")
+    @classmethod
+    def normalize_description(cls, value: Optional[str]) -> Optional[str]:
+        """Trim description and collapse blank strings to None."""
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+    @field_validator("currency")
+    @classmethod
+    def validate_currency(cls, value: str) -> str:
+        """Normalize currency code to uppercase alphabetic characters."""
+        cleaned = value.strip().upper()
+        if not cleaned.isalpha() or len(cleaned) < 3:
+            raise ValueError("currency must be an alphabetic code of at least 3 characters (e.g. USD)")
+        return cleaned
+
+    @field_validator("submission_deadline")
+    @classmethod
+    def normalize_deadline_utc(cls, value: Optional[datetime]) -> Optional[datetime]:
+        """Ensure submission_deadline is timezone-aware UTC."""
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
 
 
 class TenderResponse(BaseModel):
@@ -55,16 +110,49 @@ class TenderDocumentResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class TenderAnalyzeRequest(BaseModel):
+    """Optional parameters when running Tender Intelligence pre-publication analysis."""
+
+    category: Optional[str] = Field(default=None, min_length=2, max_length=120)
+    allow_synthetic: Optional[bool] = None
+    min_benchmark_sample_size: Optional[int] = Field(default=None, ge=1, le=50)
+
+    @field_validator("category")
+    @classmethod
+    def normalize_category(cls, value: Optional[str]) -> Optional[str]:
+        """Trim category and collapse blank values to None."""
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
+
 class TenderAnalysisResponse(BaseModel):
-    """Response schema for tender AI risk analysis."""
+    """Response schema for explainable, point-in-time tender pre-publication risk analysis."""
 
     id: UUID
     tender_id: UUID
-    risk_score: float
+    risk_score: Optional[float] = None
+    risk_classification: str = "insufficient_data"
+    analysis_status: str = "insufficient_data"
+    evaluated_components: list[str] = Field(default_factory=list)
+    unavailable_components: list[str] = Field(default_factory=list)
+    unavailable_reasons: dict[str, str] = Field(default_factory=dict)
+    analysis_coverage: float = 0.0
+    allow_synthetic: bool = False
+    synthetic_data_used: bool = False
+    tender_context: dict[str, Any] = Field(default_factory=dict)
+    provenance: dict[str, Any] = Field(default_factory=dict)
     restrictive_clauses: list[dict[str, Any]]
     similarity_flags: list[dict[str, Any]]
-    price_deviation_pct: float
+    price_deviation_pct: Optional[float] = None
     summary: str
+    findings: list[dict[str, Any]] = Field(default_factory=list)
+    recommendations: list[str] = Field(default_factory=list)
+    price_analysis: dict[str, Any] = Field(default_factory=dict)
+    similarity_analysis: dict[str, Any] = Field(default_factory=dict)
+    scoring_weights: dict[str, Any] = Field(default_factory=dict)
+    disclaimer: str = ""
     analyzed_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

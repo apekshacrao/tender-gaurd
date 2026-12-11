@@ -1,0 +1,85 @@
+{
+  "model_name": "statistical_baseline",
+  "model_version": "v1.0.0",
+  "feature_version": "v1",
+  "preprocessing_version": "stage5_prep_v1",
+  "trained_at": "2026-12-11T00:35:05.075042+00:00",
+  "training_record_count": 880829,
+  "scoring_record_count": 880829,
+  "entity_resolution_coverage": {
+    "unresolved": 853213,
+    "resolved": 18120,
+    "needs_review": 9496
+  },
+  "feature_list": [
+    "awards_received_count",
+    "observed_tenders_count",
+    "unique_organisations_count",
+    "unique_categories_count",
+    "total_awarded_value",
+    "avg_contract_value",
+    "median_contract_value",
+    "max_org_award_count",
+    "top_org_award_share",
+    "max_consecutive_org_wins",
+    "org_rotation_partner_count",
+    "graph_degree",
+    "graph_weighted_degree",
+    "connected_component_size"
+  ],
+  "excluded_features": [
+    "bidder_entity_key",
+    "matched_cin",
+    "bidder_display_name",
+    "historical_award_rate",
+    "recent_awards_count",
+    "source_record_count",
+    "first_award_date_iso",
+    "last_award_date_iso",
+    "low_bid_count_awards",
+    "low_bid_count_share",
+    "single_bidder_awards",
+    "graph_degree_centrality",
+    "graph_community_id"
+  ],
+  "hyperparameters": {
+    "z_threshold": 3.5,
+    "iqr_multiplier": 1.5,
+    "percentile": 99.0,
+    "contamination": 0.03,
+    "use_calibrated_quantile_threshold": true
+  },
+  "random_seed": 42,
+  "score_convention": "higher_means_more_anomalous",
+  "threshold": 6.537152,
+  "evaluation_metrics": {
+    "full_population_distribution": {
+      "count": 880829,
+      "min": 0.0,
+      "max": 15.000168,
+      "mean": 2.085062,
+      "median": 1.356746,
+      "std": 1.764035,
+      "p50": 1.356746,
+      "p90": 4.617145,
+      "p95": 5.580882,
+      "p99": 8.428354,
+      "flagged_count": 26425,
+      "flagged_pct": 3.0
+    },
+    "train_seconds": 0.9198,
+    "inference_seconds": 0.3016
+  },
+  "git_commit": "976ccf2",
+  "python_version": "3.11.15",
+  "sklearn_version": "1.9.1",
+  "artifact_checksums": {
+    "model.joblib": "52620359c44aab6a29386544f17b963f243ace9930b6a82371828648b97c8acd",
+    "preprocessor.joblib": "d132bc1dc8a76aad276bd2ae7965ddfc56e2d050ccad844b315fb04b23cf840b"
+  },
+  "limitations": [
+    "fireboy21/tenders_aoc lacks losing bidder identities/prices and verified collusion labels.",
+    "low_bid_count_share and historical_award_rate are excluded from model inputs.",
+    "Unsupervised anomaly_score measures statistical unusualness, NOT fraud or collusion probability."
+  ]
+}

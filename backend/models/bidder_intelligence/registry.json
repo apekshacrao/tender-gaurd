@@ -1,0 +1,43 @@
+{
+  "active_versions": {
+    "isolation_forest": "v1.0.0",
+    "lof": "v1.1.0",
+    "statistical_baseline": "v1.0.0"
+  },
+  "models": {
+    "isolation_forest": {
+      "v1.0.0": {
+        "trained_at": "2026-12-11T00:33:20.469701+00:00",
+        "feature_version": "v1",
+        "training_record_count": 880829,
+        "model_bytes": 2198909,
+        "preprocessor_bytes": 1152
+      }
+    },
+    "lof": {
+      "v1.0.0": {
+        "trained_at": "2026-12-11T00:35:02.837074+00:00",
+        "feature_version": "v1",
+        "training_record_count": 50000,
+        "model_bytes": 17360903,
+        "preprocessor_bytes": 1152
+      },
+      "v1.1.0": {
+        "trained_at": "2026-12-11T00:48:34.374920+00:00",
+        "feature_version": "v1",
+        "training_record_count": 50000,
+        "model_bytes": 17818074,
+        "preprocessor_bytes": 1152
+      }
+    },
+    "statistical_baseline": {
+      "v1.0.0": {
+        "trained_at": "2026-12-11T00:35:05.075042+00:00",
+        "feature_version": "v1",
+        "training_record_count": 880829,
+        "model_bytes": 1071,
+        "preprocessor_bytes": 1152
+      }
+    }
+  }
+}

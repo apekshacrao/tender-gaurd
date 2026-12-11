@@ -1,0 +1,98 @@
+{
+  "run_id": "stage5_20261211_003250_a56b93ab",
+  "start_time": "2026-12-11T00:32:50.262803+00:00",
+  "end_time": "2026-12-11T00:37:52.741552+00:00",
+  "total_duration_seconds": 302.4796,
+  "feature_version": "v1",
+  "dataset_rows": 880829,
+  "selected_features": [
+    "awards_received_count",
+    "observed_tenders_count",
+    "unique_organisations_count",
+    "unique_categories_count",
+    "total_awarded_value",
+    "avg_contract_value",
+    "median_contract_value",
+    "max_org_award_count",
+    "top_org_award_share",
+    "max_consecutive_org_wins",
+    "org_rotation_partner_count",
+    "graph_degree",
+    "graph_weighted_degree",
+    "connected_component_size"
+  ],
+  "excluded_features": {
+    "bidder_entity_key": "Entity identifier \u2014 excluded to prevent identifier memorization/leakage.",
+    "matched_cin": "MCA registration identifier \u2014 excluded to prevent identity leakage; candidate-only on needs_review rows.",
+    "bidder_display_name": "Free-text entity name identifier \u2014 excluded from numeric model matrix.",
+    "historical_award_rate": "100% null because losing-bidder denominators do not exist in tenders_aoc.",
+    "recent_awards_count": "99.99% zeros (mean=0.000116) distorted by outlier portal date 9999-01-01 shifting the 365-day cutoff.",
+    "source_record_count": "Exact 1:1 duplicate of awards_received_count (r = 1.0000); excluded to avoid double-weighting volume.",
+    "first_award_date_iso": "Temporal metadata string \u2014 retained for temporal validation splits, excluded from feature vector.",
+    "last_award_date_iso": "Temporal metadata string \u2014 retained for temporal validation splits, excluded from feature vector.",
+    "low_bid_count_awards": "Derived from portal-reported AOC bid count on winning awards only; lacks individual losing-bid prices.",
+    "low_bid_count_share": "Derived solely from AOC-reported Number of bids received <= 2 on winning records; does NOT measure true competitive bid spreads or underbidding.",
+    "single_bidder_awards": "Derived solely from AOC-reported Number of bids received == 1 on winning records; portal gaps prevent validating true single-bidder participation.",
+    "graph_degree_centrality": "Exact scalar multiple of graph_degree (r = 1.0000); graph_degree retained instead.",
+    "graph_community_id": "Nominal cluster ID integer assigned by community detection; arithmetic magnitude has no meaning."
+  },
+  "random_seed": 42,
+  "models": {
+    "isolation_forest": {
+      "version": "v1.0.0",
+      "train_seconds": 12.3213,
+      "inference_seconds": 10.5188,
+      "artifact_dir": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\models\\bidder_intelligence\\isolation_forest\\v1.0.0"
+    },
+    "lof": {
+      "version": "v1.0.0",
+      "train_rows": 50000,
+      "train_seconds": 5.1066,
+      "inference_seconds": 96.1176,
+      "artifact_dir": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\models\\bidder_intelligence\\lof\\v1.0.0"
+    },
+    "statistical_baseline": {
+      "version": "v1.0.0",
+      "train_seconds": 0.9198,
+      "inference_seconds": 0.3016,
+      "artifact_dir": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\models\\bidder_intelligence\\statistical_baseline\\v1.0.0"
+    }
+  },
+  "evaluation_report_json": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\data\\ml\\stage5\\model_evaluation_report.json",
+  "evaluation_report_md": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\data\\ml\\stage5\\model_evaluation_report.md",
+  "batch_inference": {
+    "isolation_forest": {
+      "model_name": "isolation_forest",
+      "model_version": "v1.0.0",
+      "feature_version": "v1",
+      "total_scored": 880829,
+      "flagged_count": 26425,
+      "flagged_pct": 3.0,
+      "duration_seconds": 10.9845,
+      "output_path": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\data\\ml\\stage5\\predictions\\isolation_forest_scores.parquet"
+    },
+    "lof": {
+      "model_name": "lof",
+      "model_version": "v1.0.0",
+      "feature_version": "v1",
+      "total_scored": 880829,
+      "flagged_count": 27655,
+      "flagged_pct": 3.1397,
+      "duration_seconds": 120.5954,
+      "output_path": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\data\\ml\\stage5\\predictions\\lof_scores.parquet"
+    },
+    "statistical_baseline": {
+      "model_name": "statistical_baseline",
+      "model_version": "v1.0.0",
+      "feature_version": "v1",
+      "total_scored": 880829,
+      "flagged_count": 26425,
+      "flagged_pct": 3.0,
+      "duration_seconds": 2.0194,
+      "output_path": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\data\\ml\\stage5\\predictions\\statistical_anomaly_scores.parquet"
+    },
+    "comparison_path": "C:\\Users\\Vishal S Naik\\MyProjects\\tender-gaurd\\backend\\data\\ml\\stage5\\predictions\\model_comparison.parquet"
+  },
+  "warnings": [],
+  "errors": []
+}
