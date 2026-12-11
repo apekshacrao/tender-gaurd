@@ -11,6 +11,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.auth.models import User
+from app.core.security import create_access_token
 from app.database.base import Base
 from app.database.session import get_db
 from app.modules.investigation.router import router
@@ -38,6 +39,7 @@ def api_context() -> Iterator[tuple[TestClient, str, str]]:
             email=f"{uuid4()}@example.test",
             full_name="Contract Test Officer",
             hashed_password="not-a-real-password",
+            role="vigilance_officer",
         )
         tender = Tender(
             id=uuid4(),
@@ -60,7 +62,8 @@ def api_context() -> Iterator[tuple[TestClient, str, str]]:
             yield db
 
     app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as client:
+    token = create_access_token(subject=officer_id, extra_claims={"role": "vigilance_officer"})
+    with TestClient(app, headers={"Authorization": f"Bearer {token}"}) as client:
         yield client, tender_id, officer_id
 
     app.dependency_overrides.clear()

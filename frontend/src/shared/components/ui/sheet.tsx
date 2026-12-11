@@ -20,17 +20,17 @@ export const SheetContent: React.FC<SheetContentProps> = ({
 }) => {
   const positionClass =
     side === "top"
-      ? "inset-x-0 top-0 border-b-2 border-ink"
+      ? "inset-x-0 top-0 max-h-[85vh] border-b border-teal/25"
       : side === "right"
-        ? "inset-y-0 right-0 w-full max-w-md border-l-2 border-ink"
-        : "inset-y-0 left-0 w-72 border-r-2 border-ink";
+        ? "inset-y-0 right-0 h-full w-full max-w-xl border-l border-teal/25 shadow-2xl"
+        : "inset-y-0 left-0 h-full w-72 border-r border-teal/25 shadow-2xl";
 
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/45" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/45 backdrop-blur-[3px] transition-opacity duration-200" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed z-50 bg-paper p-5 text-ink focus:outline-none max-h-[85vh] overflow-y-auto",
+          "fixed z-50 bg-paper p-6 text-ink transition-transform duration-200 ease-out focus:outline-none overflow-y-auto",
           positionClass,
           className
         )}

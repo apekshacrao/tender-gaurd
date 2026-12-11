@@ -6,12 +6,24 @@ from fastapi import APIRouter, Body, Depends, File, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import PaginationParams, get_db, get_pagination
+from app.auth.models import User
+from app.core.dependencies import (
+    ROLE_ANALYST,
+    ROLE_PROCUREMENT_OFFICER,
+    ROLE_REVIEWER,
+    ROLE_SUPERVISOR,
+    require_roles,
+)
 from app.modules.tender.schemas import (
     TenderAnalysisResponse,
     TenderAnalyzeRequest,
     TenderCreateRequest,
     TenderDocumentResponse,
+    TenderFindingDecisionRequest,
+    TenderFindingReviewResponse,
+    TenderPublicationReviewResponse,
     TenderResponse,
+    TenderStatusUpdateRequest,
 )
 from app.modules.tender.service import TenderService
 from app.shared.schemas import APIResponse, PaginatedResponse
@@ -92,3 +104,43 @@ def get_tender_analysis(
     """Retrieve the latest AI analysis for a tender."""
     analysis = TenderService(db).get_analysis(tender_id)
     return APIResponse.ok(data=analysis, message="Tender analysis retrieved")
+
+
+@router.get("/{tender_id}/review", response_model=APIResponse[TenderPublicationReviewResponse])
+def get_tender_publication_review(
+    tender_id: UUID,
+    db: Session = Depends(get_db),
+) -> APIResponse[TenderPublicationReviewResponse]:
+    """Retrieve the structured publication-readiness report, finding reviews, diffs, and approval history."""
+    review = TenderService(db).get_publication_review(tender_id)
+    return APIResponse.ok(data=review, message="Publication review retrieved")
+
+
+@router.post(
+    "/{tender_id}/findings/{finding_id}/decision",
+    response_model=APIResponse[TenderFindingReviewResponse],
+)
+def decide_tender_finding(
+    tender_id: UUID,
+    finding_id: UUID,
+    payload: TenderFindingDecisionRequest,
+    db: Session = Depends(get_db),
+) -> APIResponse[TenderFindingReviewResponse]:
+    """Record an officer's review decision on an individual Tender Intelligence finding."""
+    decision = TenderService(db).record_finding_decision(
+        tender_id, finding_id, payload, actor_id=None
+    )
+    return APIResponse.ok(data=decision, message="Finding decision recorded")
+
+
+@router.patch("/{tender_id}/status", response_model=APIResponse[TenderResponse])
+def update_tender_publication_status(
+    tender_id: UUID,
+    payload: TenderStatusUpdateRequest,
+    db: Session = Depends(get_db),
+) -> APIResponse[TenderResponse]:
+    """Record an authorized publication status decision for a tender."""
+    updated = TenderService(db).update_publication_status(
+        tender_id, payload, actor_id=None
+    )
+    return APIResponse.ok(data=updated, message="Tender publication status updated")

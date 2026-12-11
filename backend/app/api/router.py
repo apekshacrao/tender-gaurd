@@ -14,6 +14,7 @@ from app.modules.procurement.router import (
     tender_subroutes_router,
 )
 from app.modules.tender.router import router as tender_router
+from app.shared.audit import audit_router
 
 api_router = APIRouter()
 
@@ -32,3 +33,4 @@ api_router.include_router(awards_router, prefix="/awards", tags=["Awards"])
 api_router.include_router(data_router, prefix="/data", tags=["Data & Availability"])
 api_router.include_router(investigation_router)
 api_router.include_router(contracts_router, prefix="/contracts", tags=["Contracts & Health"])
+api_router.include_router(audit_router)

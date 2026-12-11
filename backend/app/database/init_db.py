@@ -10,6 +10,7 @@ def register_models() -> None:
     import app.modules.bidder.models  # noqa: F401
     import app.modules.investigation.models  # noqa: F401
     import app.modules.contracts.models  # noqa: F401
+    import app.shared.audit  # noqa: F401
 
 
 def init_db() -> None:

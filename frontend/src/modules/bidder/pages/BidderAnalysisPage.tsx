@@ -1,5 +1,6 @@
 // Owner: Vishal | Module: Bidder
 import React, { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DataState } from "../../../shared/components/DataState";
 import { DataTable, type DataTableColumn } from "../../../shared/components/DataTable";
@@ -81,11 +82,21 @@ export const BidderAnalysisPage: React.FC = () => {
         <div>
           <h1 className="font-serif text-3xl font-medium text-ink">Bidder network</h1>
           <p className="mt-2 text-base text-slate">
-            See repeat pairings, shared awarding organisations, and winner rotation across observed tenders.
+            Inspect NetworkX repeat pairings, shared awarding organisations, and winner-rotation warning signals for human review.
           </p>
         </div>
         <Button asChild variant="primary">
-          <Link to="/cases">Work alerts into cases</Link>
+          <Link
+            to={
+              selectedBidder
+                ? `/cases?create=1&source=bidder&title=${encodeURIComponent(
+                    `Bidder alert review: ${selectedBidder.bidder_display_name || selectedBidder.bidder_id}`
+                  )}`
+                : "/cases?create=1&source=bidder"
+            }
+          >
+            Create investigation case
+          </Link>
         </Button>
       </header>
 
@@ -99,7 +110,7 @@ export const BidderAnalysisPage: React.FC = () => {
           <input
             value={draftQuery}
             onChange={(e) => setDraftQuery(e.target.value)}
-            placeholder="e.g. Bharat Heavy Electricals"
+            placeholder="e.g. Pyrotech Electronics or U31909DL2004PTC..."
             className="mt-1 w-full border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
           />
         </label>
@@ -112,6 +123,7 @@ export const BidderAnalysisPage: React.FC = () => {
             max={1000}
             value={minAwards}
             onChange={(e) => setMinAwards(Math.max(0, Number(e.target.value) || 0))}
+            placeholder="e.g. 5"
             className="mt-1 w-full border border-ink bg-paper px-3 py-2 text-sm text-ink tabular-nums tg-focus-ring"
           />
         </label>
@@ -130,6 +142,17 @@ export const BidderAnalysisPage: React.FC = () => {
 
         <Button type="submit" variant="secondary" loading={loadingList}>
           Apply filters
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            const target = "PYROTECH ELECTRONICS (P) LTD";
+            setDraftQuery(target);
+            setSearchQuery(target);
+          }}
+        >
+          Focus: PYROTECH ELECTRONICS (P) LTD
         </Button>
       </form>
 
@@ -185,9 +208,14 @@ export const BidderAnalysisPage: React.FC = () => {
             </div>
 
             {loadingDetail ? (
-              <div className="space-y-2">
+              <div className="space-y-3" aria-busy="true">
+                <div className="flex items-center gap-2 text-sm text-slate">
+                  <Loader2 className="h-4 w-4 animate-spin text-teal" aria-hidden="true" />
+                  <span>Loading company intelligence...</span>
+                </div>
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-16 w-full" />
               </div>
             ) : (
               <>
@@ -223,11 +251,11 @@ export const BidderAnalysisPage: React.FC = () => {
 
                 <div className="space-y-2">
                   <h3 className="font-serif text-base font-medium text-ink">
-                    Relationship signals ({relationships?.observations.length ?? 0})
+                    Warning signals & alerts for review ({relationships?.observations.length ?? 0})
                   </h3>
                   {!relationships || relationships.observations.length === 0 ? (
                     <p className="text-sm text-slate">
-                      No structural relationship signals recorded for this bidder.
+                      No structural warning signals recorded for this bidder.
                     </p>
                   ) : (
                     <ul className="space-y-2 max-h-48 overflow-y-auto">

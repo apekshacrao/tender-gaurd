@@ -5,11 +5,21 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import PaginationParams, get_db, get_pagination
+from app.auth.models import User
+from app.core.dependencies import (
+    ROLE_ANALYST,
+    ROLE_PROCUREMENT_OFFICER,
+    ROLE_REVIEWER,
+    ROLE_SUPERVISOR,
+    require_roles,
+)
 from app.modules.contracts.schemas import (
     ContractAnalysisResponse,
     ContractChangeCreateRequest,
+    ContractChangeDecisionRequest,
     ContractChangeResponse,
     ContractCreateRequest,
+    ContractPerformanceReportResponse,
     ContractResponse,
     ProcurementHealthResponse,
 )
@@ -72,9 +82,37 @@ def add_contract_change(
     payload: ContractChangeCreateRequest,
     db: Session = Depends(get_db),
 ) -> APIResponse[ContractChangeResponse]:
-    """Record a post-award change order on a contract."""
+    """Submit a post-award change request (pending approval)."""
     change = ContractsService(db).add_change(contract_id, payload)
-    return APIResponse.ok(data=change, message="Contract change recorded")
+    return APIResponse.ok(data=change, message="Contract change request submitted")
+
+
+@router.post(
+    "/{contract_id}/changes/{change_id}/decision",
+    response_model=APIResponse[ContractChangeResponse],
+)
+def decide_contract_change(
+    contract_id: UUID,
+    change_id: UUID,
+    payload: ContractChangeDecisionRequest,
+    db: Session = Depends(get_db),
+) -> APIResponse[ContractChangeResponse]:
+    """Approve, reject, or escalate a contract change request."""
+    decided = ContractsService(db).decide_change(contract_id, change_id, payload)
+    return APIResponse.ok(data=decided, message="Contract change decision recorded")
+
+
+@router.get(
+    "/{contract_id}/performance-report",
+    response_model=APIResponse[ContractPerformanceReportResponse],
+)
+def get_contract_performance_report(
+    contract_id: UUID,
+    db: Session = Depends(get_db),
+) -> APIResponse[ContractPerformanceReportResponse]:
+    """Retrieve financial oversight & variation performance report for a contract."""
+    report = ContractsService(db).get_performance_report(contract_id)
+    return APIResponse.ok(data=report, message="Contract performance report retrieved")
 
 
 @router.get("/{contract_id}/history", response_model=APIResponse[list[ContractChangeResponse]])

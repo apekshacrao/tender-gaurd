@@ -1,4 +1,5 @@
 # Owner: Chinmay | Module: Tender
+import difflib
 from typing import Any, Callable, Optional, Sequence
 from uuid import UUID
 
@@ -6,6 +7,7 @@ from fastapi import UploadFile
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.auth.models import User
 from app.core.config import settings
 from app.modules.tender.ai.clause_analyzer import analyze_restrictive_clauses
 from app.modules.tender.ai.price_analyzer import (
@@ -35,21 +37,42 @@ from app.modules.tender.historical.historical_repository import (
     HistoricalTenderRepository,
     get_cached_historical_repository,
 )
-from app.modules.tender.models import Tender, TenderAnalysis, TenderDocument
+from app.modules.tender.models import (
+    Tender,
+    TenderAnalysis,
+    TenderApprovalHistory,
+    TenderDocument,
+    TenderFindingReview,
+    TenderRevisionComparison,
+)
 from app.modules.tender.repository import TenderRepository
 from app.modules.tender.schemas import (
     TenderAnalysisResponse,
+    TenderApprovalHistoryResponse,
     TenderCreateRequest,
     TenderDocumentResponse,
+    TenderFindingDecisionRequest,
+    TenderFindingReviewResponse,
+    TenderPublicationReviewResponse,
     TenderResponse,
+    TenderRevisionComparisonResponse,
+    TenderStatusUpdateRequest,
 )
-from app.shared.exceptions import BadRequestException, ConflictException, NotFoundException
+from app.shared.audit import record_audit_event
+from app.shared.enums import TenderPublicationStatus
+from app.shared.exceptions import (
+    BadRequestException,
+    ConflictException,
+    ForbiddenException,
+    NotFoundException,
+)
 from app.shared.schemas import PaginatedResponse
 from app.shared.utils import (
     compute_sha256,
     ensure_storage_subdir,
     generate_uuid,
     safe_filename,
+    utc_now,
 )
 
 
@@ -123,11 +146,19 @@ class TenderService:
         )
         self.scoring_weights = scoring_weights or ScoringWeights()
 
-    def create_tender(self, payload: TenderCreateRequest) -> TenderResponse:
+    def create_tender(
+        self,
+        payload: TenderCreateRequest,
+        *,
+        created_by: Optional[UUID] = None,
+    ) -> TenderResponse:
         """Create a new tender record ensuring unique reference_code."""
         if self.repo.get_by_reference(payload.reference_code):
             raise ConflictException(f"Tender reference '{payload.reference_code}' already exists")
-        tender = Tender(**payload.model_dump())
+        tender_data = payload.model_dump()
+        if created_by is not None:
+            tender_data["created_by"] = created_by
+        tender = Tender(**tender_data)
         try:
             created = self.repo.create_tender(tender)
         except IntegrityError as exc:
@@ -153,11 +184,21 @@ class TenderService:
             raise NotFoundException(f"Tender {tender_id} not found")
         return TenderResponse.model_validate(tender)
 
-    async def upload_document(self, tender_id: UUID, file: UploadFile) -> TenderDocumentResponse:
-        """Validate, extract text from, and safely store an uploaded tender document."""
+    async def upload_document(
+        self,
+        tender_id: UUID,
+        file: UploadFile,
+        *,
+        actor_id: Optional[UUID] = None,
+    ) -> TenderDocumentResponse:
+        """Validate, extract text from, and safely store an uploaded tender document (or revision)."""
         tender = self.repo.get_by_id(tender_id)
         if not tender:
             raise NotFoundException(f"Tender {tender_id} not found")
+
+        existing_docs = self.repo.list_documents(tender_id)
+        prev_doc = existing_docs[-1] if existing_docs else None
+        prev_analysis = self.repo.get_latest_analysis(tender_id) if prev_doc is not None else None
 
         raw_filename = file.filename or ""
         content = await file.read()
@@ -181,12 +222,43 @@ class TenderService:
             file_size_bytes=len(content),
             extracted_text=extracted_text,
             checksum_sha256=checksum,
+            version_number=len(existing_docs) + 1,
         )
         try:
             saved = self.repo.create_document(doc)
         except Exception:
             target_path.unlink(missing_ok=True)
             raise
+
+        # If this is a revised document upload, update status, re-run analysis, and persist diff
+        if prev_doc is not None:
+            prev_status = getattr(tender.publication_status, "value", str(tender.publication_status))
+            if tender.publication_status in (
+                TenderPublicationStatus.REVISION_REQUESTED,
+                TenderPublicationStatus.UNDER_REVIEW,
+                TenderPublicationStatus.RESUBMITTED,
+            ):
+                tender.publication_status = TenderPublicationStatus.RESUBMITTED
+                self.repo.add_approval_history(
+                    TenderApprovalHistory(
+                        tender_id=tender_id,
+                        actor_id=actor_id,
+                        from_status=prev_status,
+                        to_status=TenderPublicationStatus.RESUBMITTED.value,
+                        action="DOCUMENT_RESUBMITTED",
+                        reason=f"Revised document v{saved.version_number} ({saved.file_name}) uploaded.",
+                    )
+                )
+
+            new_analysis = self.analyze_tender(tender_id, actor_id=actor_id)
+            self._record_revision_comparison(
+                tender_id=tender_id,
+                prev_doc=prev_doc,
+                new_doc=saved,
+                prev_analysis=prev_analysis,
+                new_analysis=new_analysis,
+            )
+
         return TenderDocumentResponse.model_validate(saved)
 
     def _evaluate_similarity_with_provenance(
@@ -493,6 +565,7 @@ class TenderService:
         category: Optional[str] = None,
         allow_synthetic: Optional[bool] = None,
         min_benchmark_sample_size: Optional[int] = None,
+        actor_id: Optional[UUID] = None,
     ) -> TenderAnalysisResponse:
         """Run clause, similarity, and benchmark price analysis and persist an immutable snapshot."""
         tender = self.repo.get_by_id(tender_id)
@@ -514,7 +587,7 @@ class TenderService:
         )
 
         docs = self.repo.list_documents(tender_id)
-        combined_text = "\n".join(doc.extracted_text or "" for doc in docs).strip()
+        combined_text = (docs[-1].extracted_text or "").strip() if docs else ""
         if not combined_text and tender.description:
             combined_text = tender.description.strip()
         has_document_text = bool(combined_text)
@@ -564,7 +637,231 @@ class TenderService:
             report_snapshot=snapshot,
         )
         saved = self.repo.create_analysis(analysis)
+
+        # Persist finding-level review records for officer workflow
+        finding_rows: list[TenderFindingReview] = []
+        for idx, item in enumerate(aggregated.get("findings", [])):
+            code = str(item.get("code") or item.get("component") or "finding")
+            finding_key = f"{item.get('component', 'tender')}:{code}:{idx}"
+            finding_rows.append(
+                TenderFindingReview(
+                    tender_id=tender_id,
+                    analysis_id=saved.id,
+                    finding_key=finding_key,
+                    category=str(item.get("component") or "clause_analyzer"),
+                    severity=str(item.get("severity") or "medium"),
+                    evidence=str(item.get("evidence") or ""),
+                    explanation=str(item.get("explanation") or ""),
+                    recommendation=str(item.get("recommendation") or ""),
+                    review_status="pending",
+                )
+            )
+        self.repo.create_finding_reviews(finding_rows)
+
+        # Move draft / analysis_pending / resubmitted tenders into under_review (never auto-publish)
+        if tender.publication_status in (
+            TenderPublicationStatus.DRAFT,
+            TenderPublicationStatus.ANALYSIS_PENDING,
+            TenderPublicationStatus.RESUBMITTED,
+        ):
+            prev_status = getattr(tender.publication_status, "value", str(tender.publication_status))
+            tender.publication_status = TenderPublicationStatus.UNDER_REVIEW
+            self.repo.add_approval_history(
+                TenderApprovalHistory(
+                    tender_id=tender_id,
+                    actor_id=actor_id,
+                    from_status=prev_status,
+                    to_status=TenderPublicationStatus.UNDER_REVIEW.value,
+                    action="ANALYSIS_COMPLETED",
+                    reason="Tender Intelligence analysis completed and queued for officer review.",
+                )
+            )
+
         return self._response_from_persisted(saved)
+
+    def _record_revision_comparison(
+        self,
+        *,
+        tender_id: UUID,
+        prev_doc: TenderDocument,
+        new_doc: TenderDocument,
+        prev_analysis: Optional[TenderAnalysis],
+        new_analysis: TenderAnalysisResponse,
+    ) -> TenderRevisionComparison:
+        prev_lines = [line.strip() for line in (prev_doc.extracted_text or "").splitlines() if line.strip()]
+        new_lines = [line.strip() for line in (new_doc.extracted_text or "").splitlines() if line.strip()]
+        added_lines: list[str] = []
+        removed_lines: list[str] = []
+        for diff_line in difflib.ndiff(prev_lines, new_lines):
+            if diff_line.startswith("+ "):
+                added_lines.append(diff_line[2:])
+            elif diff_line.startswith("- "):
+                removed_lines.append(diff_line[2:])
+
+        modified_clauses = [
+            f"Removed: '{r}' -> Added: '{a}'" for r, a in zip(removed_lines, added_lines)
+        ][:20]
+
+        def _extract_codes(clauses: list[dict[str, Any]]) -> set[str]:
+            return {
+                str(c.get("code") or c.get("matched_phrase") or c.get("title") or "flag")
+                for c in clauses
+            }
+
+        prev_codes = _extract_codes(prev_analysis.restrictive_clauses if prev_analysis else [])
+        new_codes = _extract_codes(new_analysis.restrictive_clauses)
+        # Never mark a finding resolved merely because text changed; only when re-analysis no longer flags it.
+        remaining_flags = sorted(prev_codes & new_codes)
+        resolved_flags = sorted(prev_codes - new_codes)
+        new_flags = sorted(new_codes - prev_codes)
+
+        return self.repo.create_revision_comparison(
+            TenderRevisionComparison(
+                tender_id=tender_id,
+                previous_document_id=prev_doc.id,
+                new_document_id=new_doc.id,
+                added_lines=added_lines[:50],
+                removed_lines=removed_lines[:50],
+                modified_clauses=modified_clauses,
+                remaining_flags=remaining_flags,
+                resolved_flags=resolved_flags,
+                new_flags=new_flags,
+            )
+        )
+
+    def get_publication_review(self, tender_id: UUID) -> TenderPublicationReviewResponse:
+        """Return the complete publication-readiness report, findings, diffs, and history."""
+        tender = self.repo.get_by_id(tender_id)
+        if not tender:
+            raise NotFoundException(f"Tender {tender_id} not found")
+        latest = self.repo.get_latest_analysis(tender_id)
+        return TenderPublicationReviewResponse(
+            tender=TenderResponse.model_validate(tender),
+            latest_analysis=self._response_from_persisted(latest) if latest else None,
+            documents=[TenderDocumentResponse.model_validate(d) for d in self.repo.list_documents(tender_id)],
+            finding_reviews=[
+                TenderFindingReviewResponse.model_validate(f)
+                for f in self.repo.list_finding_reviews(tender_id)
+            ],
+            revision_comparisons=[
+                TenderRevisionComparisonResponse.model_validate(c)
+                for c in self.repo.list_revision_comparisons(tender_id)
+            ],
+            approval_history=[
+                TenderApprovalHistoryResponse.model_validate(h)
+                for h in self.repo.list_approval_history(tender_id)
+            ],
+        )
+
+    def record_finding_decision(
+        self,
+        tender_id: UUID,
+        finding_id: UUID,
+        payload: TenderFindingDecisionRequest,
+        *,
+        actor_id: Optional[UUID] = None,
+    ) -> TenderFindingReviewResponse:
+        """Persist an officer's review decision on an individual finding."""
+        tender = self.repo.get_by_id(tender_id)
+        if not tender:
+            raise NotFoundException(f"Tender {tender_id} not found")
+        review = self.repo.get_finding_review(tender_id, finding_id)
+        if not review:
+            raise NotFoundException(f"Finding {finding_id} not found for tender {tender_id}")
+
+        comment = (payload.comment or "").strip()
+        if payload.decision in ("dismissed", "revision_requested") and len(comment) < 3:
+            raise BadRequestException(
+                f"A documented reason is mandatory when marking a finding '{payload.decision}'."
+            )
+        if payload.decision == "assigned":
+            if payload.assigned_to is None:
+                raise BadRequestException("assigned_to user UUID is required when assigning a finding.")
+            if self.repo.db.get(User, payload.assigned_to) is None:
+                raise NotFoundException(f"Assigned user {payload.assigned_to} not found")
+            review.assigned_to = payload.assigned_to
+
+        review.review_status = payload.decision
+        if comment:
+            review.officer_comment = comment
+        review.reviewed_by = actor_id
+        review.reviewed_at = utc_now()
+        saved = self.repo.save_finding_review(review)
+
+        self.repo.add_approval_history(
+            TenderApprovalHistory(
+                tender_id=tender_id,
+                actor_id=actor_id,
+                from_status=getattr(tender.publication_status, "value", str(tender.publication_status)),
+                to_status=getattr(tender.publication_status, "value", str(tender.publication_status)),
+                action=f"FINDING_{payload.decision.upper()}",
+                reason=comment or f"Finding {review.finding_key} marked {payload.decision}.",
+            )
+        )
+        record_audit_event(
+            self.repo.db,
+            action=f"TENDER_FINDING_{payload.decision.upper()}",
+            entity_type="tender_finding",
+            entity_id=saved.id,
+            actor_id=actor_id,
+            department=tender.department,
+            previous_state="pending",
+            new_state=saved.review_status,
+            reason=comment or f"Finding {review.finding_key}",
+        )
+        return TenderFindingReviewResponse.model_validate(saved)
+
+    def update_publication_status(
+        self,
+        tender_id: UUID,
+        payload: TenderStatusUpdateRequest,
+        *,
+        actor_id: Optional[UUID] = None,
+    ) -> TenderResponse:
+        """Record an authorized officer's publication status transition with separation of duties."""
+        tender = self.repo.get_by_id(tender_id)
+        if not tender:
+            raise NotFoundException(f"Tender {tender_id} not found")
+
+        if (
+            actor_id is not None
+            and payload.publication_status
+            in (TenderPublicationStatus.APPROVED_FOR_PUBLICATION, TenderPublicationStatus.PUBLISHED)
+            and tender.created_by is not None
+            and tender.created_by == actor_id
+        ):
+            raise ForbiddenException(
+                "Separation of duties: the tender creator cannot approve their own tender for publication."
+            )
+
+        prev_status = getattr(tender.publication_status, "value", str(tender.publication_status))
+        tender.publication_status = payload.publication_status
+        self.repo.db.add(tender)
+        self.repo.db.commit()
+        self.repo.db.refresh(tender)
+
+        self.repo.add_approval_history(
+            TenderApprovalHistory(
+                tender_id=tender_id,
+                actor_id=actor_id,
+                from_status=prev_status,
+                to_status=payload.publication_status.value,
+                action="PUBLICATION_DECISION",
+                reason=payload.reason.strip(),
+            )
+        )
+        record_audit_event(
+            self.repo.db,
+            action="TENDER_PUBLICATION_DECISION",
+            entity_type="tender",
+            entity_id=tender_id,
+            actor_id=actor_id,
+            department=tender.department,
+            previous_state=prev_status,
+            new_state=payload.publication_status.value,
+            reason=payload.reason.strip(),
+        )
+        return TenderResponse.model_validate(tender)
 
     def get_analysis(self, tender_id: UUID) -> TenderAnalysisResponse:
         """Return latest persisted AI analysis snapshot without re-querying changed DB records."""

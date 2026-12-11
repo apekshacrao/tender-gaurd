@@ -6,11 +6,28 @@ import type {
   BidderIntelligenceDTO,
   BidderParticipationDTO,
   BidderSummaryDTO,
+  DataStatisticsDTO,
   PaginatedResponse,
   RelationshipIntelligenceDTO,
 } from "../../../shared/types/contracts";
 
+let cachedAvailability: { participations: boolean; awards: boolean } | null = null;
+
 export const bidderService = {
+  async getDatasetAvailability(): Promise<{ participations: boolean; awards: boolean }> {
+    if (cachedAvailability) return cachedAvailability;
+    try {
+      const stats = await apiClient.get<DataStatisticsDTO>("/data/statistics");
+      const map = new Map(stats.datasets.map((d) => [d.name, d.available]));
+      cachedAvailability = {
+        participations: Boolean(map.get("integrated_tenders")),
+        awards: Boolean(map.get("award_records")),
+      };
+      return cachedAvailability;
+    } catch {
+      return { participations: true, awards: true };
+    }
+  },
   listAnalyticalBidders: (params: {
     q?: string;
     minAwards?: number;

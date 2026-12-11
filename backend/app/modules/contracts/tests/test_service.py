@@ -95,11 +95,28 @@ class FakeContractsRepository:
     def count_all_changes(self) -> int:
         return self.total_changes
 
+    def create_change(self, change: ContractChange) -> ContractChange:
+        now = datetime(2026, 3, 10, tzinfo=timezone.utc)
+        if getattr(change, "id", None) is None:
+            change.id = uuid4()
+        if getattr(change, "created_at", None) is None:
+            change.created_at = now
+        self.changes_by_contract.setdefault(change.contract_id, []).append(change)
+        return change
+
+    def get_change_by_id(self, contract_id, change_id):
+        for ch in self.changes_by_contract.get(contract_id, []):
+            if ch.id == change_id:
+                return ch
+        return None
+
     def apply_change(self, contract: object, change: ContractChange) -> ContractChange:
         self.applied_changes.append((contract, change))
         now = datetime(2026, 3, 10, tzinfo=timezone.utc)
-        change.id = uuid4()
-        change.created_at = now
+        if getattr(change, "id", None) is None:
+            change.id = uuid4()
+        if getattr(change, "created_at", None) is None:
+            change.created_at = now
         return change
 
     def list_changes(self, contract_id):
@@ -260,10 +277,20 @@ def test_add_change_applies_positive_cost_and_updates_deadline(monkeypatch) -> N
     )
 
     change = service.add_change(contract.id, payload)
+    assert contract.current_value == Decimal("100.00")
+    assert change.approval_status == "pending"
+
+    from app.modules.contracts.schemas import ContractChangeDecisionRequest
+    decided = service.decide_change(
+        contract.id,
+        change.id,
+        ContractChangeDecisionRequest(decision="approved", reason="Approved by director"),
+    )
 
     assert contract.current_value == Decimal("120.00")
     assert contract.expected_end_date == new_deadline
-    assert change.cost_delta == Decimal("20.00")
+    assert decided.cost_delta == Decimal("20.00")
+    assert decided.approval_status == "approved"
     assert repository.applied_changes[0][0] is contract
     assert repository.applied_changes[0][1].risk_flagged is True
 
@@ -280,6 +307,12 @@ def test_add_change_supports_negative_delta_without_negative_balance(monkeypatch
     )
 
     change = service.add_change(contract.id, payload)
+    from app.modules.contracts.schemas import ContractChangeDecisionRequest
+    service.decide_change(
+        contract.id,
+        change.id,
+        ContractChangeDecisionRequest(decision="approved", reason="Scope reduction approved"),
+    )
 
     assert contract.current_value == Decimal("75.00")
     assert contract.expected_end_date is None
@@ -298,7 +331,13 @@ def test_add_change_allows_zero_balance(monkeypatch) -> None:
         cost_delta=Decimal("-25.00"),
     )
 
-    service.add_change(contract.id, payload)
+    change = service.add_change(contract.id, payload)
+    from app.modules.contracts.schemas import ContractChangeDecisionRequest
+    service.decide_change(
+        contract.id,
+        change.id,
+        ContractChangeDecisionRequest(decision="approved", reason="Closeout approved"),
+    )
 
     assert contract.current_value == Decimal("0.00")
 

@@ -14,8 +14,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 import app.auth.models  # noqa: F401 - registers users table for Tender.created_by FK
+from app.auth.models import User
 from app.api.deps import get_db
 from app.core.config import settings
+from app.core.security import create_access_token
 from app.database.base import Base
 from app.modules.tender.ai.clause_analyzer import (
     CLAUSE_RULES,
@@ -94,6 +96,18 @@ def tender_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[
     clear_historical_repository_cache()
     get_tender_settings.cache_clear()
 
+    with TestingSessionLocal() as db:
+        officer = User(
+            id=uuid4(),
+            email="tender.officer@example.test",
+            full_name="Tender Test Officer",
+            hashed_password="not-a-real-password",
+            role="procurement_officer",
+        )
+        db.add(officer)
+        db.commit()
+        token = create_access_token(subject=str(officer.id), extra_claims={"role": officer.role})
+
     test_app = FastAPI()
     register_exception_handlers(test_app)
     test_app.include_router(tender_router, prefix="/api/v1/tenders")
@@ -107,7 +121,7 @@ def tender_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[
 
     test_app.dependency_overrides[get_db] = override_get_db
 
-    with TestClient(test_app) as client:
+    with TestClient(test_app, headers={"Authorization": f"Bearer {token}"}) as client:
         yield client, TestingSessionLocal
 
     engine.dispose()

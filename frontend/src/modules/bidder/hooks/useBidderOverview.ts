@@ -33,8 +33,12 @@ export function useBidderOverview() {
         const list = clean.length > 0 ? clean : res.items;
         setBidders(list);
         if (list.length > 0) {
+          const preferred =
+            list.find((x) => x.bidder_display_name?.toUpperCase().includes("PYROTECH")) ??
+            list.find((x) => x.resolution_status === "needs_review") ??
+            list[0];
           setSelectedBidder((prev) =>
-            prev && list.some((x) => x.bidder_id === prev.bidder_id) ? prev : list[0]
+            prev && list.some((x) => x.bidder_id === prev.bidder_id) ? prev : preferred
           );
         } else {
           setSelectedBidder(null);
@@ -58,26 +62,42 @@ export function useBidderOverview() {
     }
     setLoadingDetail(true);
     setAwardsUnavailableNote(null);
-    Promise.allSettled([
-      bidderService.getRelationships(selectedBidder.bidder_id),
-      bidderService.getParticipations(selectedBidder.bidder_id),
-      bidderService.getAwards(selectedBidder.bidder_id),
-    ])
-      .then(([relRes, partRes, awardRes]) => {
-        setRelationships(relRes.status === "fulfilled" ? relRes.value : null);
-        setParticipations(partRes.status === "fulfilled" ? partRes.value.items : []);
-        if (awardRes.status === "fulfilled") {
-          setAwards(awardRes.value.items);
-        } else {
-          setAwards([]);
-          setAwardsUnavailableNote(
-            awardRes.reason instanceof Error
-              ? awardRes.reason.message
-              : "Award records dataset is not available."
-          );
-        }
-      })
-      .finally(() => setLoadingDetail(false));
+    let cancelled = false;
+
+    bidderService.getDatasetAvailability().then((avail) => {
+      if (cancelled) return;
+      Promise.allSettled([
+        bidderService.getRelationships(selectedBidder.bidder_id),
+        avail.participations
+          ? bidderService.getParticipations(selectedBidder.bidder_id)
+          : Promise.resolve({ items: [], total: 0, page: 1, page_size: 15 }),
+        avail.awards
+          ? bidderService.getAwards(selectedBidder.bidder_id)
+          : Promise.reject(new Error("Award records dataset is not loaded in this environment.")),
+      ])
+        .then(([relRes, partRes, awardRes]) => {
+          if (cancelled) return;
+          setRelationships(relRes.status === "fulfilled" ? relRes.value : null);
+          setParticipations(partRes.status === "fulfilled" ? partRes.value.items : []);
+          if (awardRes.status === "fulfilled") {
+            setAwards(awardRes.value.items);
+          } else {
+            setAwards([]);
+            setAwardsUnavailableNote(
+              awardRes.reason instanceof Error
+                ? awardRes.reason.message
+                : "Award records dataset is not available."
+            );
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingDetail(false);
+        });
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedBidder]);
 
   const selectById = useCallback(

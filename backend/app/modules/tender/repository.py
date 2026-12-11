@@ -6,7 +6,14 @@ from uuid import UUID
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
-from app.modules.tender.models import Tender, TenderAnalysis, TenderDocument
+from app.modules.tender.models import (
+    Tender,
+    TenderAnalysis,
+    TenderApprovalHistory,
+    TenderDocument,
+    TenderFindingReview,
+    TenderRevisionComparison,
+)
 
 
 class TenderRepository:
@@ -45,8 +52,82 @@ class TenderRepository:
         return doc
 
     def list_documents(self, tender_id: UUID) -> list[TenderDocument]:
-        """Return all documents belonging to a tender."""
-        return self.db.query(TenderDocument).filter(TenderDocument.tender_id == tender_id).all()
+        """Return all documents belonging to a tender ordered by version."""
+        return (
+            self.db.query(TenderDocument)
+            .filter(TenderDocument.tender_id == tender_id)
+            .order_by(TenderDocument.version_number.asc(), TenderDocument.uploaded_at.asc())
+            .all()
+        )
+
+    def create_finding_reviews(self, items: list[TenderFindingReview]) -> list[TenderFindingReview]:
+        """Persist finding review records for an analysis."""
+        if not items:
+            return []
+        self.db.add_all(items)
+        self.db.commit()
+        for item in items:
+            self.db.refresh(item)
+        return items
+
+    def list_finding_reviews(self, tender_id: UUID) -> list[TenderFindingReview]:
+        """List finding review records for a tender."""
+        return (
+            self.db.query(TenderFindingReview)
+            .filter(TenderFindingReview.tender_id == tender_id)
+            .order_by(TenderFindingReview.created_at.desc())
+            .all()
+        )
+
+    def get_finding_review(self, tender_id: UUID, finding_id: UUID) -> Optional[TenderFindingReview]:
+        """Fetch a single finding review record."""
+        return (
+            self.db.query(TenderFindingReview)
+            .filter(TenderFindingReview.id == finding_id, TenderFindingReview.tender_id == tender_id)
+            .first()
+        )
+
+    def save_finding_review(self, review: TenderFindingReview) -> TenderFindingReview:
+        """Persist changes to a finding review."""
+        self.db.add(review)
+        self.db.commit()
+        self.db.refresh(review)
+        return review
+
+    def add_approval_history(self, entry: TenderApprovalHistory) -> TenderApprovalHistory:
+        """Persist a publication approval history entry."""
+        self.db.add(entry)
+        self.db.commit()
+        self.db.refresh(entry)
+        return entry
+
+    def list_approval_history(self, tender_id: UUID) -> list[TenderApprovalHistory]:
+        """Return approval history entries for a tender."""
+        return (
+            self.db.query(TenderApprovalHistory)
+            .filter(TenderApprovalHistory.tender_id == tender_id)
+            .order_by(TenderApprovalHistory.created_at.desc())
+            .all()
+        )
+
+    def create_revision_comparison(
+        self,
+        comparison: TenderRevisionComparison,
+    ) -> TenderRevisionComparison:
+        """Persist a document revision comparison."""
+        self.db.add(comparison)
+        self.db.commit()
+        self.db.refresh(comparison)
+        return comparison
+
+    def list_revision_comparisons(self, tender_id: UUID) -> list[TenderRevisionComparison]:
+        """Return revision comparisons for a tender."""
+        return (
+            self.db.query(TenderRevisionComparison)
+            .filter(TenderRevisionComparison.tender_id == tender_id)
+            .order_by(TenderRevisionComparison.created_at.desc())
+            .all()
+        )
 
     def create_analysis(self, analysis: TenderAnalysis) -> TenderAnalysis:
         """Persist a tender AI analysis record."""

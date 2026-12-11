@@ -1,7 +1,7 @@
 # Owner: Chinmay | Module: Tender
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -105,6 +105,7 @@ class TenderDocumentResponse(BaseModel):
     mime_type: str
     file_size_bytes: int
     checksum_sha256: str
+    version_number: int = 1
     uploaded_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -156,3 +157,91 @@ class TenderAnalysisResponse(BaseModel):
     analyzed_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class TenderFindingDecisionRequest(BaseModel):
+    """Officer decision on an individual Tender Intelligence finding."""
+
+    decision: Literal[
+        "accepted",
+        "revision_requested",
+        "clarification_requested",
+        "assigned",
+        "escalated",
+        "dismissed",
+    ]
+    comment: Optional[str] = None
+    assigned_to: Optional[UUID] = None
+
+
+class TenderFindingReviewResponse(BaseModel):
+    """Persisted finding-level review state."""
+
+    id: UUID
+    tender_id: UUID
+    analysis_id: UUID
+    finding_key: str
+    category: str
+    severity: str
+    evidence: str
+    explanation: str
+    recommendation: str
+    review_status: str
+    officer_comment: Optional[str] = None
+    assigned_to: Optional[UUID] = None
+    reviewed_by: Optional[UUID] = None
+    reviewed_at: Optional[datetime] = None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TenderStatusUpdateRequest(BaseModel):
+    """Authorized officer publication decision."""
+
+    publication_status: TenderPublicationStatus
+    reason: str = Field(..., min_length=3, max_length=1000)
+
+
+class TenderApprovalHistoryResponse(BaseModel):
+    """Traceable status transition & publication decision entry."""
+
+    id: UUID
+    tender_id: UUID
+    actor_id: Optional[UUID] = None
+    from_status: str
+    to_status: str
+    action: str
+    reason: Optional[str] = None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TenderRevisionComparisonResponse(BaseModel):
+    """Diff and re-analysis comparison between consecutive document versions."""
+
+    id: UUID
+    tender_id: UUID
+    previous_document_id: UUID
+    new_document_id: UUID
+    added_lines: list[str]
+    removed_lines: list[str]
+    modified_clauses: list[str]
+    remaining_flags: list[str]
+    resolved_flags: list[str]
+    new_flags: list[str]
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TenderPublicationReviewResponse(BaseModel):
+    """Structured publication-readiness report for a tender."""
+
+    tender: TenderResponse
+    latest_analysis: Optional[TenderAnalysisResponse] = None
+    documents: list[TenderDocumentResponse] = Field(default_factory=list)
+    finding_reviews: list[TenderFindingReviewResponse] = Field(default_factory=list)
+    revision_comparisons: list[TenderRevisionComparisonResponse] = Field(default_factory=list)
+    approval_history: list[TenderApprovalHistoryResponse] = Field(default_factory=list)

@@ -10,7 +10,7 @@ export const TabsList: React.FC<
 > = ({ className, ...props }) => (
   <TabsPrimitive.List
     className={cn(
-      "inline-flex flex-wrap items-center gap-1 border-b border-line pb-1",
+      "inline-flex flex-wrap items-center gap-1 rounded-[8px] border border-line/85 bg-[#FFFFFF]/90 p-1 shadow-sm",
       className
     )}
     {...props}
@@ -22,10 +22,10 @@ export const TabsTrigger: React.FC<
 > = ({ className, ...props }) => (
   <TabsPrimitive.Trigger
     className={cn(
-      "min-h-[44px] px-[20px] py-[12px] text-sm font-medium whitespace-nowrap text-slate border-b-2 border-transparent",
-      "transition-colors duration-[180ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]",
-      "hover:text-ink hover:bg-panel",
-      "data-[state=active]:border-ink data-[state=active]:text-ink",
+      "min-h-[38px] rounded-[6px] px-4 py-2 text-sm font-medium whitespace-nowrap text-slate cursor-pointer select-none",
+      "transition-all duration-150 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+      "hover:text-ink hover:bg-panel/75 active:scale-[0.98]",
+      "data-[state=active]:bg-teal data-[state=active]:text-[#FFFFFF] data-[state=active]:shadow-sm",
       "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-teal focus-visible:outline-offset-[3px]",
       className
     )}

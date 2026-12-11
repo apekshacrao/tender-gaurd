@@ -6,6 +6,14 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import PaginationParams, get_db, get_pagination
+from app.auth.models import User
+from app.core.dependencies import (
+    ROLE_ANALYST,
+    ROLE_PROCUREMENT_OFFICER,
+    ROLE_SUPERVISOR,
+    ROLE_VIGILANCE_OFFICER,
+    require_roles,
+)
 from app.modules.bidder.analytical_service import AnalyticalBidderService
 from app.modules.bidder.dependencies import get_analytical_bidder_service
 from app.modules.bidder.intelligence.router import bidder_intelligence_router

@@ -52,6 +52,7 @@ class TenderDocument(Base, UUIDPrimaryKeyMixin):
     file_size_bytes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     extracted_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     checksum_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    version_number: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     tender: Mapped["Tender"] = relationship(back_populates="documents")
@@ -76,3 +77,73 @@ class TenderAnalysis(Base, UUIDPrimaryKeyMixin):
     analyzed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     tender: Mapped["Tender"] = relationship(back_populates="analyses")
+
+
+class TenderFindingReview(Base, UUIDPrimaryKeyMixin):
+    """Officer review state and decision for an individual Tender Intelligence finding."""
+
+    __tablename__ = "tender_finding_reviews"
+
+    tender_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("tenders.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    analysis_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("tender_analyses.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    finding_key: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    category: Mapped[str] = mapped_column(String(80), nullable=False)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    evidence: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    explanation: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    recommendation: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    review_status: Mapped[str] = mapped_column(String(40), default="pending", nullable=False)
+    officer_comment: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    assigned_to: Mapped[Optional[UUID]] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    reviewed_by: Mapped[Optional[UUID]] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class TenderApprovalHistory(Base, UUIDPrimaryKeyMixin):
+    """Traceable publication review & decision history for a tender."""
+
+    __tablename__ = "tender_approval_history"
+
+    tender_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("tenders.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    actor_id: Mapped[Optional[UUID]] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    from_status: Mapped[str] = mapped_column(String(64), nullable=False)
+    to_status: Mapped[str] = mapped_column(String(64), nullable=False)
+    action: Mapped[str] = mapped_column(String(64), nullable=False)
+    reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class TenderRevisionComparison(Base, UUIDPrimaryKeyMixin):
+    """Comparison between consecutive uploaded tender document versions."""
+
+    __tablename__ = "tender_revision_comparisons"
+
+    tender_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("tenders.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    previous_document_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("tender_documents.id", ondelete="CASCADE"), nullable=False
+    )
+    new_document_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("tender_documents.id", ondelete="CASCADE"), nullable=False
+    )
+    added_lines: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    removed_lines: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    modified_clauses: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    remaining_flags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    resolved_flags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    new_flags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)

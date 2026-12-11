@@ -1,5 +1,6 @@
 // Owner: Shared | Module: Frontend Components
 import React from "react";
+import { Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
 
@@ -27,6 +28,10 @@ export const DataState: React.FC<DataStateProps> = ({
   if (loading) {
     return (
       <div aria-busy="true" aria-label="Loading content" className="space-y-3 py-2">
+        <div className="flex items-center gap-2 text-sm text-slate">
+          <Loader2 className="h-4 w-4 animate-spin text-teal" aria-hidden="true" />
+          <span>Loading intelligence data...</span>
+        </div>
         {Array.from({ length: skeletonRows }).map((_, idx) => (
           <Skeleton key={idx} className="h-12 w-full" />
         ))}

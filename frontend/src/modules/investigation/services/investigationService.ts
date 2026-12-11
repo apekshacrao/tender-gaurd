@@ -18,11 +18,13 @@ export const investigationService = {
     apiClient.get<InvestigationCaseDTO>(`/investigations/cases/${caseId}`),
 
   createCase: (payload: {
-    source_module: "bidder" | "contracts";
+    source_module: "bidder" | "contracts" | "tender";
     source_alert_id: string;
     tender_id: string;
     case_title: string;
+    description?: string;
     priority: "low" | "medium" | "high" | "critical";
+    initial_evidence?: Array<{ type: string; description: string; reference_id?: string }>;
   }) => apiClient.post<InvestigationCaseDTO>("/investigations/cases", payload),
 
   assignOfficer: (caseId: string, payload: { officer_id: string; remarks?: string }) =>
@@ -36,6 +38,25 @@ export const investigationService = {
       source_reference?: string;
     }
   ) => apiClient.post<EvidenceDTO>(`/investigations/cases/${caseId}/evidence`, payload),
+
+  uploadEvidenceFile: (
+    caseId: string,
+    payload: {
+      file: File;
+      evidence_type: string;
+      description: string;
+      source_reference?: string;
+      linked_finding?: string;
+    }
+  ) => {
+    const formData = new FormData();
+    formData.append("file", payload.file);
+    formData.append("evidence_type", payload.evidence_type);
+    formData.append("description", payload.description);
+    if (payload.source_reference) formData.append("source_reference", payload.source_reference);
+    if (payload.linked_finding) formData.append("linked_finding", payload.linked_finding);
+    return apiClient.post<EvidenceDTO>(`/investigations/cases/${caseId}/evidence/upload`, formData);
+  },
 
   verifyEvidence: (
     caseId: string,

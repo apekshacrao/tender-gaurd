@@ -66,6 +66,7 @@ export interface TenderDocumentDTO {
   mime_type: string;
   file_size_bytes: number;
   checksum_sha256: string;
+  version_number?: number;
   uploaded_at: string;
 }
 
@@ -246,6 +247,12 @@ export interface EvidenceDTO {
   evidence_type: string;
   description: string;
   source_reference?: string | null;
+  linked_finding?: string | null;
+  file_name?: string | null;
+  mime_type?: string | null;
+  file_size_bytes?: number | null;
+  checksum_sha256?: string | null;
+  uploaded_by?: string | null;
   verification_status: VerificationStatus;
   added_at: string;
 }
@@ -254,6 +261,9 @@ export interface CaseAssignmentDTO {
   id: string;
   case_id: string;
   officer_id: string;
+  assigned_by?: string | null;
+  reason?: string | null;
+  due_date?: string | null;
   assigned_at: string;
 }
 
@@ -268,12 +278,16 @@ export interface InvestigationLogDTO {
 
 export interface InvestigationCaseDTO {
   id: string;
+  case_number?: string;
   source_module: string;
   source_alert_id: string;
   tender_id: string;
   case_title: string;
+  description?: string | null;
   priority: string;
   assigned_to?: string | null;
+  due_date?: string | null;
+  disposition_reason?: string | null;
   case_status: InvestigationStatus;
   created_at: string;
   updated_at: string;
@@ -309,9 +323,94 @@ export interface ContractChangeDTO {
   change_type: string;
   description: string;
   cost_delta: string;
+  proposed_revised_value?: string | null;
+  variation_pct?: string | null;
   new_end_date?: string | null;
+  approval_status?: string;
+  requested_by?: string | null;
   approved_by?: string | null;
+  decision_reason?: string | null;
+  decided_at?: string | null;
+  supporting_doc_name?: string | null;
   risk_flagged: boolean;
+  created_at: string;
+}
+
+export interface ContractPerformanceReportDTO {
+  contract: ContractDTO;
+  original_value: string;
+  current_approved_value: string;
+  cumulative_approved_variation: string;
+  cumulative_variation_pct: string;
+  approved_changes: ContractChangeDTO[];
+  pending_changes: ContractChangeDTO[];
+  rejected_changes: ContractChangeDTO[];
+  deadline_extensions_count: number;
+  oversight_alerts: string[];
+}
+
+export interface TenderFindingReviewDTO {
+  id: string;
+  tender_id: string;
+  analysis_id: string;
+  finding_key: string;
+  category: string;
+  severity: string;
+  evidence: string;
+  explanation: string;
+  recommendation: string;
+  review_status: string;
+  officer_comment?: string | null;
+  assigned_to?: string | null;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  created_at: string;
+}
+
+export interface TenderApprovalHistoryDTO {
+  id: string;
+  tender_id: string;
+  actor_id?: string | null;
+  from_status: string;
+  to_status: string;
+  action: string;
+  reason?: string | null;
+  created_at: string;
+}
+
+export interface TenderRevisionComparisonDTO {
+  id: string;
+  tender_id: string;
+  previous_document_id: string;
+  new_document_id: string;
+  added_lines: string[];
+  removed_lines: string[];
+  modified_clauses: string[];
+  remaining_flags: string[];
+  resolved_flags: string[];
+  new_flags: string[];
+  created_at: string;
+}
+
+export interface TenderPublicationReviewDTO {
+  tender: TenderDTO;
+  latest_analysis?: TenderAnalysisDTO | null;
+  documents: TenderDocumentDTO[];
+  finding_reviews: TenderFindingReviewDTO[];
+  revision_comparisons: TenderRevisionComparisonDTO[];
+  approval_history: TenderApprovalHistoryDTO[];
+}
+
+export interface AuditEventDTO {
+  id: string;
+  actor_id?: string | null;
+  department?: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  previous_state?: string | null;
+  new_state?: string | null;
+  reason?: string | null;
   created_at: string;
 }
 
