@@ -1,11 +1,679 @@
 tender_id,category,document_text,data_source
-TG-001,Civil Works,The contractor shall resurface the existing asphalt road. Minimum similar-work experience: 3 years. Bid security: 2 percent. Equivalent materials may be proposed subject to approval.,synthetic_demo
-TG-002,Civil Works,The contractor shall resurface municipal roads using approved asphalt mix. Minimum similar-work experience: 3 years. Bid security: 2 percent.,synthetic_demo
-TG-003,Civil Works,The contractor shall construct storm-water drainage using reinforced concrete pipes. Minimum similar-work experience: 5 years. Bid security: 3 percent.,synthetic_demo
-TG-004,IT Procurement,"Supply desktop computers with minimum 16 GB RAM, SSD storage and three-year onsite warranty. Equivalent models meeting specifications are acceptable.",synthetic_demo
-TG-005,IT Procurement,"Supply laptop computers with minimum 16 GB RAM, SSD storage and three-year onsite warranty. Equivalent models meeting specifications are acceptable.",synthetic_demo
-TG-006,Maintenance,"Provide annual maintenance and support for department computers, including preventive visits and repair response within two business days.",synthetic_demo
-TG-007,Electrical,Supply and install LED streetlights with energy-efficiency certification and a five-year warranty. Equivalent products are acceptable.,synthetic_demo
-TG-008,Electrical,Maintain electrical distribution panels and replace defective components according to applicable safety standards.,synthetic_demo
-TG-009,Maintenance,"Complete painting and minor building repairs, including surface preparation, materials and site cleanup.",synthetic_demo
-TG-010,Civil Works,"Construct a community hall including foundation, masonry, roofing, electrical and finishing works. Similar-work experience: 4 years.",synthetic_demo
+KPPP-B4A80925E5,SERVICES,"Design, Development and Implementation of Land Acquisition Enterprise Management System(LAEMS)",real_procurement
+KPPP-83F7D5BDFF,WORKS,"Tender for the work of Construction of Rain Water Harvesting to the Filter Annexure Building, Chlorine Building, Chemical Building, Centrifuge Building & Reception Building under CWSS Stage V 775MLD WTP at T.K.Halli
+
+Work of Construction of Rain Water Harvesting to the Filter Annexure Building, Chlorine Building, Chemical Building, Centrifuge Building & Reception Building under CWSS Stage V 775MLD WTP at T.K.Halli",real_procurement
+KPPP-0B9C213441,WORKS,"Tender for the work of Construction of Rain Water Harvesting to the Pumping Station, Clear Water Reservoir, Air Compressor Room & CP-03 Site Office Building under CWSS Stage V 775MLD Pumping Station and Reservoir at T.K.Halli
+
+Work of Construction of Rain Water Harvesting to the Pumping Station, Clear Water Reservoir, Air Compressor Room & CP-03 Site Office Building under CWSS Stage V 775MLD Pumping Station and Reservoir at T.K.Halli",real_procurement
+KPPP-AE4CEEC663,WORKS,"Beautification, Landscape development, with borewell drilling and other civil work in A Narayanapura Bande park (east side) in ward no 20 in K R Pura Constituency",real_procurement
+KPPP-7F2BDBB6A1,WORKS,"Beautification, Landscape development, with borewell drilling and other civil work in A Narayanapura Bande park (west side) in ward no 20 in K R Pura Constituency",real_procurement
+KPPP-21D10AC37F,SERVICES,"Project Management Consultancy Services for Replacement of HSC Pumps at CWSS Stage-I and Stage-II Pumping Stations at T.K. Halli, Harohalli and Tataguni (Call-2)",real_procurement
+KPPP-DBD76ABDCE,WORKS,Improvements to CC road at 6th Cross road and Surrounding roads at Mariyappa road (Behind Ward Office road) in ward no 39-Venkatareddy Nagara,real_procurement
+KPPP-3704DEBB2E,WORKS,Construction and development of CC drain at SP Road and surrounding area in ward no. 33-Dharmaraya Swamy Temple,real_procurement
+KPPP-248CFAB7B3,WORKS,Improvements to drain at cubbonpet 2nd galli and surrounding area in ward no. 33-Dharmaraya Swamy Temple,real_procurement
+KPPP-96A14BB749,WORKS,"Floating wetlands at garudacharpalya, sheelavanatanakere",real_procurement
+KPPP-72C0D127AF,WORKS,Installation of Trash Barrier at Rampura and varnasi,real_procurement
+KPPP-2C7DABE5FF,SERVICES,"Providing PMC Services including supervision, Quality control for the work of (Comprising of 6 works in GO UDD 429 MNY 2026, Annexure-5, SI No.01, 02, 03, 04, 13 & 14) Package No-01, (Comprising of 8 works in GO UDD 429 MNY 2026 Annexure-5, SI No.05, 06, 07, 08, 09, 10, 11 & 12) Package No-02 and (Comprising of 9 works in GO UDD 429 MNY 2026 Annexure-5, SI No. 15, 16, 17, 18, 19, 20, 21, 22 & 23) Package No-03) (Includes 3 works)",real_procurement
+KPPP-F94626B7C0,WORKS,Filling of Potholes using Jet Patchers in BWCC Zone-2 Jurisdiction,real_procurement
+KPPP-98A45A2C7E,SERVICES,"Appointment of PMC for the work of Scientific Landfill Reformation, Daily Waste Management, Engineering Lining System and O&M of Landfill Facility at Mittaganahalli Sy No. 2 Northern Landfill Area, Central Landfill Area, Southern Landfill Area. Kannuru Sy No. 50 Eastern Disposal Area, Western Landfill Area and Remaining Western Landfill Area. Byappanahalli Sy No. 80 Northern Landfill Area, Eastern Landfill Area. Infrastructure Development, Bagaluru Sy N0. 271. Integrated Odour Mitigation in SLF
+
+Appointment of PMC for the work of Scientific Landfill Reformation and Operation and Maintenance of Scientific Landfill Facility at Mittaganahalli Sy No. 2 Northern Landfill Area, Central Landfill Area, Southern Landfill Area. Scientific Landfill Reformation, Daily Waste Management and Operation and Maintenance at Kannuru Sy No. 50 Eastern Disposal Area, Western Landfill Area and Remaining Western Landfill Area. Engineering Lining System, Daily Cover Management and Operation and Maintenance of Scientific Landfill Facility at Byappanahalli Sy No. 80 Northern Landfill Area, Eastern Landfill Area. Infrastructure Development, Reformation and Operation and Maintenance of Scientific Landfill Facility at Bagaluru Sy N0. 271. Integrated Odour Mitigation, Lemongrass Spraying, Fogging, Vector Control and Environmental Sanitation Services in Villages Surrounding Scientific Landfill Facilities",real_procurement
+KPPP-11BBC1B6DC,WORKS,Waste Compaction and Operation & Maintenance of Scientific Landfill Facility at Byappanahalli Eastern Landfill Area(Call-2),real_procurement
+KPPP-1B5B40F7EB,WORKS,"Annual Maintenance for filling up of Potholes and Maintenance of Footpath and Desilting of Drains and Shoulders in Arterial and Sub-Arterial Roads in Ward No-95,96 & 98 Katriguppe Sub Division",real_procurement
+KPPP-91D9F68924,WORKS,"Comprehensive developments of roads, drains and other improvement works in Siddapura, Siddapura Cross and surrounding area in Ward No 39 Venkatareddy nagara",real_procurement
+KPPP-B3DCCA8C24,SERVICES,Maintenance of Pedestrian Subways in BCCC,real_procurement
+KPPP-B1715AA95A,SERVICES,SHORT TERM EXPRESSION OF INTEREST FOR IMPLEMENTING ANIMAL BIRTH CONTROL(ABC) and ARV FOR STRAY DOGS IN MAHADEVAPURA ZONE (ZONE-1) OF BENGALURU EAST CITY CORPORATION,real_procurement
+KPPP-F9B0304DB4,WORKS,"Improvements to roads and drains Culverts at Adithya Layout, Gangoossa Badavane and Cross roads and Surrounding area in Ramamurthynagara ward no.15",real_procurement
+KPPP-CB254760F7,WORKS,Improvements to roads and drains Culverts at Banjara Sir. M.V. Nagara Cross roads and Surrounding area in Ramamurthynagara ward no.15,real_procurement
+KPPP-C96EBFF614,WORKS,Improvements to roads and drains at Om Shakthi Temple Main Road and Surrounding area cross roads Kalkere ward no 6,real_procurement
+KPPP-ADF91A1AA4,WORKS,Improvements to roads and drains at Maheshwaramma Temple Main road and Cross roads Surrounding area in Kalkere ward no.6,real_procurement
+KPPP-A25477CA04,WORKS,Improvements to roads and drains at Riches Garden Main road and Cross roads Surrounding area in Kalkere ward no.6,real_procurement
+KPPP-965DCD13D8,WORKS,Improvements to roads and drains Culverts at Vaishnavi Layout main roads and Cross roads and Surrounding area in K.Channasandra ward No.7,real_procurement
+KPPP-75E6A4052A,WORKS,"Improvements to roads and drains Culverts at BSV Reddy Layout, Sonnappa Layout, Old Post Office Road and Cross roads and Surrounding area in Ramamurthynagara ward no.15",real_procurement
+KPPP-68E7D18B53,WORKS,Improvements to roads and drains at Munivenkatappa Layout and Cross roads Surrounding area in Kalkere ward no.6,real_procurement
+KPPP-6222AB51EF,WORKS,Improvements to roads and drains at Sankalpa Layout Khane Road and Surrounding area cross roads in Kalkere ward no.6,real_procurement
+KPPP-35D2E0AF1D,WORKS,Improvements to roads and drains Culverts at St. Ans School main roads and Cross roads and Surrounding area in Ramamurthynagara ward no.15,real_procurement
+KPPP-35864D4D58,WORKS,Improvements to roads and drains Culverts at Kanakanagara Village main roads and Cross roads and Surrounding area in K.Channasandra ward No.7,real_procurement
+KPPP-1019943566,WORKS,Improvements to roads and drains at NRI Layout 1st Phase and Cross roads Surrounding area in Kalkere ward no.6,real_procurement
+KPPP-CED9CB04D4,WORKS,Providing and Supplying of Tipper & Labours for Immersion of Ganesha Idols in Sankey Lake Malleshwaram Division,real_procurement
+KPPP-C7E4396843,SERVICES,Providing Security and Housekeeping Services for Offices in Zone 1 of Bengaluru North City Corporation,real_procurement
+KPPP-9C6080A118,SERVICES,Providing Security and Housekeeping Services for Offices in Zone 2 of Bengaluru North City Corporation,real_procurement
+KPPP-06522CA419,WORKS,"Beautification, landscape development, water facility and other civil works including borewells digging in Sadaramangala Lake in ward No 29",real_procurement
+KPPP-CA402FF732,WORKS,Expenses For Immersion Of Ganesh Idols in Byatarayanapura Division,real_procurement
+KPPP-BD1DAE2A0E,WORKS,Repairs & Renovation of 4th floor & 5th Floor Jayanagara New Shopping Complex in Jayanagara 4th block ward no 182.,real_procurement
+KPPP-B0BE5F0383,WORKS,Expenses for immersion of Ganesh Idols in Yelahanka Division,real_procurement
+KPPP-E004458A0D,SERVICES,Providing consultancy Services for the work Construction of Drains and Improvments of Roads and Other Developmental works in Herohalli and Kengeri Sub Division Package-3,real_procurement
+KPPP-C0DFC08F2D,SERVICES,Providing consultancy Services for the work Asphlalting of Roads and other developmental works in Doddabidarakallu and Herohalli Sub-Division package-1 (Sl No 01 to 07),real_procurement
+KPPP-0F2ABEBD63,SERVICES,Providing consultancy Services for the work Asphalting of Roads and other developmental works in Kengeri Sub Division PACKAGE-2 (Sl No 08 to 11),real_procurement
+KPPP-F1D3A1BEBE,WORKS,Providing Temprory Arrangements for Sri Ganesha Idol Immersion in Kotthur Ward No 16,real_procurement
+KPPP-0FD3038502,WORKS,"Supply Of labour and tipper for the immersion of Ganesha idols in ward no. 7S, 76, 77, 78, 79, 80 & 81 Chandrala out Sub Division",real_procurement
+KPPP-D77AF58829,WORKS,"Shifting of Refused Derived Fuel (RDF) from Dry Waste Collection Centres (DWCCs) and Processing plants to Bidadi KPCL Waste to Energy Plant and Shifting of Ash from Waste to Energy Plant to Landfill, Phase-4",real_procurement
+KPPP-49AA807065,WORKS,"Improvements to civil work , Beautification, Landscape development water facility and other civil works incl. electrification in park at Shantinagar Assembly Constituency. (Someshwara Park, Viveknagar Park And Austin Town 4th Square Park)",real_procurement
+KPPP-FC16507D95,WORKS,"Supply of Labour and Tipper for the Immersion of Ganesha idols in Kathrigupe Sub-Division (Ward no.95,96,98)",real_procurement
+KPPP-13EEB03040,WORKS,"Construction of 3 BHK and 4 BHK Housing Project at Sy. No. 2, 3, 4 and 19 of Byalakere Village, DSKL Layout,Bengaluru on Lump Sum Turnkey Basis based on Tenderers Own Design under Two Cover System",real_procurement
+KPPP-FDA6CAAB96,WORKS,"Providing Temporary illumination, DG set, Public address system and other connected accessories to Halasuru Lake Kalyani in connection with Lord Ganesha, Durga Kali Prathima immersion and performing Chetta Pooja in Halasuru Kalyani Ward No 08 Halasuru.",real_procurement
+KPPP-9D7A1B6769,WORKS,"Supply of Labour and tipper for the immersion of Ganesha idols in ward no-36, 37, 38, 40, 41 & 43 in Nagapura Sub Division",real_procurement
+KPPP-37AF169507,WORKS,"Supply of Labour and tipper for immersion of Ganesha idols in ward no-39, 42, 44, 45, 46 & 47 Shankarmutt Sub Division",real_procurement
+KPPP-EB6CC46635,WORKS,Landscape Development and water facility with Dripirrigation system and Robotic drilling in HAL Airport road median and Suranjandas road (HAL) Junction Under pass in Vibhuthipura ward median ward no 27,real_procurement
+KPPP-8C587B01E1,WORKS,Greening of Urban spaces Underutilised space in lake and Road Median (Illur Medians and Doddannekundi Lake Park) 1. Nakshatra vana 2. Herbal Garden 3. Butterfly Garden and 4. Greening of road median,real_procurement
+KPPP-7EDBCB24ED,WORKS,"Beautification, landscape development, water facility and other civil works including borewells digging in Doddanekkundi Lake in ward No 43",real_procurement
+KPPP-7376C05915,WORKS,"Beautification, landscape development, water facility and other civil works and Borewell drilling of Jagadishnagara in ward No 26",real_procurement
+KPPP-71BF242CB5,WORKS,Landscape Development and water facility with dripirigation system and robotic drilling in grill fencing in Bileshivale road median to Pooravankar road median and Hennuru road median to Bagluru road median in Byrathi ward no 28,real_procurement
+KPPP-480763AB20,WORKS,Beautification Landscape development water facility and other civil work and borewell drilling in Kalkere Park ward no 06,real_procurement
+KPPP-33C282E339,WORKS,Construction of new BWCC building adjacent to savi sagar hotel MKK road in ward 57 Kuvempunagara,real_procurement
+KPPP-7F161E1F0C,WORKS,"Annual Maintenance for filling up of potholes and maintenance of footpath and desilting of drain and sholders in arterial and Sub arterial road in ward no.55,56 & 57 Subramanyanagara Sub Division for the year 2026-27",real_procurement
+KPPP-74586D36D9,SERVICES,"Providing PMC Services including Supervision, Quality control for the work of Improvements to roads, drains, culverts and other developmental works in Nakkalubande and surrounding area in ward No.182 Byrasandra",real_procurement
+KPPP-68E9163054,SERVICES,"Providing PMC Services including Supervision, Quality control for the work of Developmental works and Repairs to MS Building Block-A and B in Ward No.182 Byrasandra",real_procurement
+KPPP-405C2B1844,GOODS,"BS VI Chassis of Gross Vehicle Weight GVW
+
+Procurement of 8Nos of BS VI Chassis of Gross Vehicle Weight GVW not less than 11.99 Ton suitable to mount 6000litres capacity Combination Machines Suction Cum jetting to carry 4000litres of water or 2000litres of Sewage",real_procurement
+KPPP-0209230B9C,WORKS,Conversion of HT Overhead line by HT Covered Conductor and LT Overhead line by LT AB Cable (ABC) of 3 Nos. of Nirantara Jyoti feeders in Gowdagere Section of Bevoor Sub Division of Ramanagara Division of Ramanagara Circle of BRAZ area of BESCOM Jurisdictions on Total Turnkey on Percentage Quoting Basis,real_procurement
+KPPP-AD81FC7504,SERVICES,Providing Consultancy Services for Project Management and Quality assurance for the Construction of 4 BHK and 3 BHK Housing Project at Sy No 104 of Doddathoguru Village in Electronic City Bangalore South on Lump Sum Turnkey Basis based on Tenderers Own Design under Two Cover System,real_procurement
+KPPP-5A1F8C43A1,WORKS,"Scientific Landfill Reformation, Daily Waste Management and Operation & Maintenance at Kannuru Sy No. 50 (Eastern Disposal Area).",real_procurement
+KPPP-F3994E86E6,SERVICES,"EE/BTM/Kppp/06/I-03/2026-27
+
+Consultancy services for preparation of DPR including survey, Estimation for Construction of Pilot Drain, Bed correction work, construction of retaining wall and other allied works to K-100 and K-200 in BTM Layout Constituency",real_procurement
+KPPP-CD95DF159A,WORKS,Engaging tipper Tractor and labours in Anandapura ward no 08,real_procurement
+KPPP-499135A481,WORKS,Engaging tipper Tractor and labours in K R Pura ward no 14,real_procurement
+KPPP-48214EA437,WORKS,Maintenance of drains by engaging Labour and Tractor in Thanisandra ward no.19,real_procurement
+KPPP-16966E8CB4,SERVICES,"EE/BTM/Kppp/06/I-02/2026-27
+
+Consultancy services for preparation of DPR including survey, Estimation for Desilting Regarding and Construction of pilot drain in the Diversion Channel Along with Lake Improvement works including pathway development pitching, Aeration systems and comprehensive infrastructure Enhancement at Madiwala Lakte",real_procurement
+KPPP-43B89810F1,WORKS,Scientific Landfill Reformation and Operation & Maintenance of Scientific Landfill Facility at Mittaganahalli Sy No. 2 (Northern Landfill Area),real_procurement
+KPPP-CB5B108F34,WORKS,"Sinking 3 nos of Borewell providing casing pipe submersible pumpset at Kommaghatta NPKL Phase-1, 2 and 3 Housing Project in Sy no 115/1, 115/2 of Kommaghatta Village, Kengeri Hobli Bangalore South Taluk, Bangalore",real_procurement
+KPPP-F30D29670F,WORKS,Providing necessary arrangements for Immerssion of Ganesha Idols in Herohalli Lake for the year 2026-27,real_procurement
+KPPP-8B8A9CAEC0,WORKS,Providing necessary arrangements for Immerssion of Konasandra Lake for the year 2026-27,real_procurement
+KPPP-54CF6A1972,WORKS,Providing necessary arrangements for Immerssion of Ganesha Idols in Ullalu Lake and Dubasipalya Lake for the year 2026-27,real_procurement
+KPPP-F7233427F0,WORKS,Improvements to roads at Prashanth Layout in Belathur ward no.30,real_procurement
+KPPP-DAE161E108,WORKS,Providing Temporary arrangements for Ganesha Immersion in Hoodi Ward no 29,real_procurement
+KPPP-DAAC265216,WORKS,Providing Temporary arrangements for Ganesha Immersion in Belathur Ward no 30,real_procurement
+KPPP-CC9D7BD51E,WORKS,Providing Temporary arrangements for Ganesha Immersion in Channasandra Ward no 32,real_procurement
+KPPP-B61E934232,WORKS,Improvements to roads and drains at Deja view park in Hoodi ward no.29,real_procurement
+KPPP-A48726A349,WORKS,Providing Temporary arrangements for Ganesha Immersion in Byrathi ward no 28,real_procurement
+KPPP-A3FC86117A,WORKS,Providing Temporary arrangements for Ganesha Immersion in Kadugudi Ward no 31,real_procurement
+KPPP-99C180A0D8,WORKS,"Beautification, landscape development, water facility and other civil works including borewells digging in Nagenahalli Lake in ward No 28",real_procurement
+KPPP-6E8812AA25,WORKS,Construction of Drains and Improvments of Roads and Other Developmental works in Herohalli and Kengeri Sub Division Package-3,real_procurement
+KPPP-5028807BC6,WORKS,Improvements of Road at Kadugudi Post office road in Kadugudi Ward No. 31,real_procurement
+KPPP-4694063681,GOODS,Short term tender for the supply of Sweaters to the schools and colleges of Bengaluru West City Corporation for the academic year 2026-27,real_procurement
+KPPP-45BC4773D3,WORKS,"Construction of RCC Drain and CC Road at AKG Colony, 5th cross in Channasandra Ward No. 32",real_procurement
+KPPP-45526756CA,WORKS,Improvements to roads and drains at Dinnur Village in Belathur ward no.30,real_procurement
+KPPP-43693B48A8,WORKS,Engaging Tipper Tractor and laboures in Hoodi Ward no 29,real_procurement
+KPPP-159B90876F,WORKS,Improvements to roads at Sadaramangala Chamundeshwari temple road in Belathur ward no.30,real_procurement
+KPPP-13AD483B91,WORKS,Improvements to roads and drains at Varanasi Chikkaranmaih Layout in Byrathi ward no.28,real_procurement
+KPPP-0AE786A083,WORKS,Improvements of Drains and providing missing slabs in Kaverinagara Ward No. 34,real_procurement
+KPPP-FDFEF8B46C,WORKS,Providing Temporary arrangements for Ganesha Immersion in Priya Darshini ward no 42,real_procurement
+KPPP-EF306E8D76,WORKS,Construction of roads and drains at AECS layout main road and cross roads at AECS layout C block and surrounding area in Priyadarshini layout ward no.42,real_procurement
+KPPP-E12BD5CB27,WORKS,Providing Temporary arrangements for Ganesha Immersion in Garudacharpalya Ward no 35,real_procurement
+KPPP-C483C44219,WORKS,Engaging Tipper Tractor and laboures in Bharath Aikya Ward no 36,real_procurement
+KPPP-A4FD979767,WORKS,Providing Temporary arrangements for Ganesha Immersion in Bharath Aikya Ward no 36,real_procurement
+KPPP-9A412D9DC8,WORKS,Providing Temporary arrangements for Ganesha Immersion in Doddanekundhi Ward no 43,real_procurement
+KPPP-95F65F2C84,WORKS,"Comprehensive Development of Roads, Drains and Other Improvement works at Kengeri Railway Station (Harsha Layout), Pattanagere and Surrounding area in ward No.21, Kengeri",real_procurement
+KPPP-74CF03D80B,WORKS,Construction of roads and drains at AECS layout C block near strom water darin side and surrounding area in ward no.42,real_procurement
+KPPP-7291F0F854,WORKS,"Comprehensive Development of Roads, Drains and Other Improvement works at Karumariyamma Badavane and Surrounding area in ward No.19, Shivanapalya",real_procurement
+KPPP-64C10C6126,WORKS,Providing Temporary arrangements for Ganesha Immersion in Ashwathnagar Ward no 44,real_procurement
+KPPP-4E5AB092D6,WORKS,Improvements to roads and drains at Thubarahalli roads in Kundalahahlii Ward no 37,real_procurement
+KPPP-394E042D53,WORKS,Construction of roads and drains at AECS layout C block main roads and surrounding area in ward no.42,real_procurement
+KPPP-205223BA4A,WORKS,Engaging Tipper Tractor and laboures in Doddanekundhi Ward no 43,real_procurement
+KPPP-065C24802D,WORKS,Providing Temporary arrangements for Ganesha Immersion in Kundalahahlii Ward no 37,real_procurement
+KPPP-09FBF131AF,SERVICES,"Preparation of Detailed Project Report (DPR) for Smart Mobility Junction Improvement and Urban Beautification Works along Selected Arterial Roads and Sub-Arterial Roads in Mahadevapura Zone,covering 10 (ten) identified junctions",real_procurement
+KPPP-F2FF9B21E5,WORKS,Improvements of drains in Ranganatha layout and venkateshwara layout surrounding area in ward No.22,real_procurement
+KPPP-F204CD976B,WORKS,Improvements of drains and culverts Annasandra palya in ward no 25 L B shastri nagar,real_procurement
+KPPP-E8DBB8E0AF,WORKS,Improvements of roads and drains in ward no 27 Vibhootipura,real_procurement
+KPPP-E1E9DF5070,WORKS,Improvements of drains and culverts Ramesh nagar in ward no 27 Vibhootipura,real_procurement
+KPPP-C5761AFC36,WORKS,Construction of CC roads Nellurupura and surrounding area in ward no 26 Jagadish nagar,real_procurement
+KPPP-BC54477F90,WORKS,Improvements of roads and drains in Nehru Steet and surrounding area in ward No 21 in Uday nagar,real_procurement
+KPPP-B672B80E54,WORKS,Improvements of drains in ward no 26 Jagadish nagar,real_procurement
+KPPP-7D9A6E948E,WORKS,Construction of CC roads in ward no 25 L B shastri nagar,real_procurement
+KPPP-734EBCABA0,WORKS,Construction roads and drains in ward no 25 L B shastri nagar,real_procurement
+KPPP-68358BF938,WORKS,Improvements of roads and drains in Abbaiah reddy layout and surrounding area in ward No.23 Sangama ward,real_procurement
+KPPP-668B30129D,WORKS,Improvements of roads in Sangama ward area in ward No.23,real_procurement
+KPPP-6557AAA9C0,WORKS,Improvements of drains and culverts in ward No.24 Vignana nagar,real_procurement
+KPPP-1E8D0D0E0E,WORKS,Improvements of roads and drains reddy palya and surrounding area in ward no 26 Jagadish nagar,real_procurement
+KPPP-1D2A134B6D,WORKS,Improvements of drains in Sangama ward area in ward No.23,real_procurement
+KPPP-047396550A,WORKS,Construction of CC roads in ward no 27 Vibhootipura,real_procurement
+KPPP-02F115DCE4,WORKS,Improvements of roads and drains in Netharavathi surrounding area in ward No.21,real_procurement
+KPPP-CF73D6876C,GOODS,"Procurement of 8Nos of Suction Cum Jetting Machines of 6000 litres capacity to carry 4000 litres of water and 2000 litres of sewage to be mounted on suitable BS VI chassis
+
+Procurement of 8Nos of Suction Cum Jetting Machines of 6000 litres capacity to carry 4000 litres of water and 2000 litres of sewage to be mounted on suitable BS VI chassis provided by Board including equipment maintenance for 5years plus one year Warranty period",real_procurement
+KPPP-C9C85150B7,WORKS,"Beautification, landscape development, water facility and other civil works including borewells digging in Bennaganahalli Lake Park in ward No 24",real_procurement
+KPPP-BEB96E0DF8,SERVICES,"PMC KAlathammanahalli
+
+Providing Consultancy Services for Project Management and Quality assurance for the Construction of 4 BHK and 3 BHK Housing Project in Sy. No. 8/2 of Kalathammanahalli Village & Sy.No.46,47/1,47/2,47/3,47/4 & 48 of Byalakere village,Hesarghatta Hobli, Yelahanka taluk in DSKL Layout on Lump Sum Turnkey Basis based on Tenderers Own Design",real_procurement
+KPPP-A512E38193,WORKS,Landscape Development and Borewell drilling and other civil works of Byrathi in ward No 28 (in Byrathi Wards 3 parks),real_procurement
+KPPP-83D797929D,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for PACKAGE-04 Comprehensive Development of roads, drains and Footpath in Annaereddy Layout, Gopal Reddy Layout, Krishna Reddy Layout, HRBR 1st Block, OMBR Layout 8th cross road near oil mill road, Indira Street, Kammanahalli Village, Narayanappa Road to Muniswamappa Road, Narayanappa Road and Cross Roads Near Anganawadi, Muniswamappa Road, Near RS Palya Village Park Krishnappa Layout, A, B Block Janikiram
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for PACKAGE-04 Comprehensive Development of roads, drains and Footpath in Annaereddy Layout, Gopal Reddy Layout, Krishna Reddy Layout, HRBR 1st Block, OMBR Layout 8th cross road near oil mill road, Indira Street, Kammanahalli Village, Narayanappa Road to Muniswamappa Road, Narayanappa Road and Cross Roads Near Anganawadi, Muniswamappa Road, Near RS Palya Village Park Krishnappa Layout, A, B Block Janikiram Layout, Gundappa Mutt Road, Krishnappa Layout, Munithayappa Layout, Kanakadasa Layout Near Star World Bakery to Shadashiva Temple Road, Near KHB Quarters in Ward 32-Banasawadi, 33 HRBR Layout, 34 -Subbaiahanapalya Ward No- 35 Kammanahalli",real_procurement
+KPPP-715894FD04,GOODS,Short term tender for the supply of Sweaters to the schools and colleges of Bengaluru North City Corporation for the academic year 2026-27,real_procurement
+KPPP-5B562D184D,WORKS,Landscape Development and water facility with Drip irrigation system and Borewell drilling of and other civil work of LG Lake Due Park in ward No 06,real_procurement
+KPPP-DBF37E6DF5,SERVICES,"Providing PMC Services including supervision, Quality control for the work of (including 4 Packages) (Comprising of 4 works in G.O BSCC Sl no-81,82,83,84) Package No -01-2026-27, (Comprising of 3 works in G.O BSCC Sl no-85,86,89) Package No -02-2026-27, (Comprising of 3 works in G.O BSCC Sl no-87,88,93) Package No -03-2026-27 and (Comprising of 5 works in G.O BSCC Sl no-94,95,96,97,98) Package No -04-2026-27",real_procurement
+KPPP-A8C76F0E94,SERVICES,"EE/SD/TEND/09/2026-2027
+
+COLLECTION, TRANSPORTATION, AND DISPOSAL OF BIOMEDICAL WASTE GENERATED IN BWCC 45PRIMARY HEALTH CARE CENTERS",real_procurement
+KPPP-74CDA6ECF8,SERVICES,"EE/SD/TEND/09/2026-2027
+
+COLLECTION, TRANSPORTATION, AND DISPOSAL OF BIOMEDICAL WASTE GENERATED IN BWCC 75 NAMMA CLINIC OF PUBLIC HEALTH",real_procurement
+KPPP-6972F36415,SERVICES,"EE/SD/TEND/09/2026-2027
+
+COLLECTION, TRANSPORTATION, AND DISPOSAL OF BIOMEDICAL WASTE GENERATED IN BWCC 13 HOSPITALS (GENERAL/ MATERNITY / MULTISPECILITY) OF CLINICAL HEALTH, WEST CORPORATION",real_procurement
+KPPP-212B54B72F,SERVICES,"Providing PMC Services including supervision, Quality control for the work of HSR Division Which including 6 Package works (G.O BSCC Sl no- 104, 105, 106, G.O BSCC Sl no- 90, 91, 92, G.O BSCC Sl no-107,114, 117, 119, G.O BSCC Sl no-108, 115, 118, 122, 124, G.O BSCC Sl no-109, 110, 116, 120, G.O BSCC Sl no-111, 112, 113, 121, 123)
+
+Providing PMC Services including supervision, Quality control for the work of (including 6 Packages)(Comprising of 3 works in G.O BSCC Sl no- 104, 105, 106) Package No 01-2026-27,(Comprising of 3 works in G.O BSCC Sl no- 90, 91, 92) Package No 02-2026-27, (Comprising of 4 works in G.O BSCC Sl no-107,114, 117, 119) Package No -03-2026-27, (Comprising of 5 works in G.O BSCC Sl no-108, 115, 118, 122, 124) Package No -04-2026-27,(Comprising of 4 works in G.O BSCC Sl no-109, 110, 116, 120) Package No 05-2026-27,(Comprising of 5 works in G.O BSCC Sl no-111, 112, 113, 121, 123) Package No 06-2026-27",real_procurement
+KPPP-B21EBA959D,WORKS,Tender for the work of Construction of RCC chamber for BFV and providing RCC encasement for interlinking work from Stage-5 transmission pipeline to Stage-2 transmission pipeline at Ch67000m coming under AEE (K-O&M-2)-2 sub division Tataguni. Short Time Tender-CALL-2,real_procurement
+KPPP-440C9C8098,GOODS,Short term retender for the supply of Bags to the schools of Bengaluru North City Corporation for the academic year 2026-27,real_procurement
+KPPP-E26C4C8595,SERVICES,Supply of Resource persons on outsource basis with Graduate Civil Engineers / Diploma Civil Engineers for Bengaluru South City Corporation.,real_procurement
+KPPP-5D2B85CAAF,WORKS,"Tender For the Work of Providing, Laying and Linking of 200mm dia Pipeline to sanction of provisional 200mm dia (8 inch)PND HR WS connection to residential apartment building PURVA PALM BEACH property bearing BBMP municipal number 11,ward No25,Horamavu Mahadevpura Range Bangalore(Sy No.19,87,88,Kyalasanahalli Village,KR Puram hobli,Bangalore East taluk) in favour of PURVA PALM BEACH coming K Narayanapura Service Station of AEE-E-1-1 Subdivision.",real_procurement
+KPPP-0619C92B61,WORKS,Providing and errection of Zinc sheet protection to vacant land at Outer Ring Road adjacent to Maheshwaramma Temple road in Ward No-2 Kadirenahalli.,real_procurement
+KPPP-A31E6A839B,WORKS,"Construction of 3 BHK and 2 BHK Housing Project at Sy. No. 39 and 46/2 of Sulikere Village, NPKL Layout,Bengaluru on Lump Sum Turnkey Basis based on Tenderers Own Design under Two Cover System",real_procurement
+KPPP-176ED5BE16,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive Development and Improvements to roads and drains veerannapalya, Nagavara signal near ,Coffee Board Layout and Mariyannapalya, Thanisandra Basaveshwara School Main Road Ashwath Nagar, PNT Layout Cross roads and Surrounding area in Ward No. 18 & 19 (Package No 03)",real_procurement
+KPPP-DD40D45DED,WORKS,"Comprehensive Developments of Drains and roads in Gayathri Layout, Masjid cross roads and Surrounding areas at census block number 86 of census 2011in Ward no.92, Basavanapura",real_procurement
+KPPP-A537FBC3DD,WORKS,"Comprehensive Developments of Drains and roads in in Hale Devasandra and Surrounding areas at census block number 97 of census 2011 in Ward no.92, Basavanapura",real_procurement
+KPPP-3E5121E19D,WORKS,"Providing Painting and other repair works such as toilet renovation, water proofing, waterline, UGD line, railing, Structural glazing, False ceiling and other Developmental works at Shanthinagar TTMC, Bengaluru",real_procurement
+KPPP-ABB40402C8,WORKS,Improvements to roads and drains at Islampura and new annasndra palya at Census Block Number.131 and Surrounding area ward No.25 L.B.Shasthri nagara ward,real_procurement
+KPPP-A1175BFD20,WORKS,Developments to Roads and Drains at Jagadeesh nagar at Census Block No. 173/1 and Surrounding areas Ward No.26 Jagadeesh nagar,real_procurement
+KPPP-883B41685D,WORKS,Improvements to Roads and Drains at Nellurupura at Census Block No.148 and Surrounding areas ward No. 26 Jagadeesh nagar,real_procurement
+KPPP-873D1F0183,WORKS,Improvements to roads and drains at kumbar kote at Census Block Number.91 & 164 and Surrounding area ward No.23 Sangam ward,real_procurement
+KPPP-796EBBEA5B,WORKS,Improvements to roads and drains at Vibhuthipura and shiva shakti colony at Census Block Number 67/1 & 102/2 and Surrounding area ward No.27 Vibhuthipura ward,real_procurement
+KPPP-74738EF0D9,WORKS,Developments to Roads and Drains at Nellurupura at Census Block No.148 ar.d Surrounding areas ward No. 26 Jagadeesh nagar,real_procurement
+KPPP-1A8199F83D,WORKS,Improvements to roads and drains Andra colony and A Narayanapura main road at Census Block Number 111 and Surrounding area ward No 21 A Narayanapura,real_procurement
+KPPP-0AFCA8E721,WORKS,Improvements to roads and drains at B Narayanapura Village at Census Block Number 53 and Surrounding area ward No.21 A.Narayanapura,real_procurement
+KPPP-FCD40F415E,SERVICES,"Providing PMC Services including supervision, Quality control for the work of Improvements to roads and drains at Yeshwanthapura Assembly Constituency Limits (GO order No UDD 429 MNY 2026, Bengaluru) Annexure 5, for the works listed from the Sl No 40 to 45)",real_procurement
+KPPP-C29224416D,SERVICES,"Providing PMC Services including supervision, Quality control for the work of Improvements to roads and drains at Bengaluru South Assembly Constituency Limits (GO order No UDD 429 MNY 2026, Bengaluru) Annexure 5, for the works listed from the Sl No 46 to 80)",real_procurement
+KPPP-3D2876591F,SERVICES,"Providing PMC Services including supervision, Quality control for the work of (Comprising of 6 Works in G.O. No UDD 429 MNY 2026. BSCC Annexure-5 Sl. No. 24 to 29) PACKAGE No. GOK-ADDL-PN-01 and (Comprising of 6 Works in G.O. No UDD 429 MNY 2026, BSCC Annexure-5 Sl. No. 30 to 35) PACKAGE No. GOK-ADDL-PN-02)",real_procurement
+KPPP-DEBC43ECB5,WORKS,"Package No. 1 Name of work Improvements to Roads and drains in Parangi playa, Mangammanapalya, Ibbaluru, Ellukunte.",real_procurement
+KPPP-ABE6248CA2,WORKS,Maintenance Contract for Artificer works (Petty repairs) at Prestige St. Johns wood Apartment,real_procurement
+KPPP-A062397285,SERVICES,"Providing PMC Services including Supervision & Quality control for Comprehensive Developments and Improvements to Roads, Drains and Footpath at 1st Block RT Nagar, Thimmaiah Garden, Moti Nagar,A K Ashram, Matadahalli and Surroundinag Areas in Ward No. 49, J C Nagar and Comprehensive Developments and Improvements to Roads, Drains and Footpath at Ex-Servicemen Colony, Nandi View Layout, Ajappa Block, Muninanjappa Block, Dharmanna Garden, Dinnur and Surroundinag Areas in Ward No. 50, Dinnur",real_procurement
+KPPP-2DDE93296A,SERVICES,"Providing PMC Services including Supervision & Quality control for Comprehensive Developments and Improvements to Roads, Drains and Footpath at Chamundi Nagar, Avalappa Block, Kousar Nagar, 1st Block R T Nagar, Rahmath Nagar, P & T Colony and Surroundinag Areas in Ward No. 53, R T Nagar and Comprehensive Developments and Improvements to Roads, Drains and Footpath at Vasanthappa Block, Lakshmaiah Block and Surrounding Areas in Ward No 55 Ganganagar.",real_procurement
+KPPP-D81BD4B48A,SERVICES,"BECC/EE/ELE/PMC/003/2026-27
+
+Project Management Consultancy Services Including Supervision, Monitoring, Quality Control and Preparation of Bill for the works Providing Energy Efficient LED Street lights and its accessories to Marathalli Division and surrounding areas",real_procurement
+KPPP-8E7183825B,SERVICES,"Providing PMC Services including Supervision & Quality control Improvements and Asphalting to roads at Sharada nagara, Mathru layout, 208& 707 SFS, Yelahanka A & B Sector in Yelahanka satellite town ward No-05 of Yelahanka Division.(PACKAGE NO-03)",real_procurement
+KPPP-34A25AE100,SERVICES,"BECC/EE/ELE/PMC/001/2026-27
+
+Project Management Consultancy Services Including Supervision, Monitoring, Quality Control and Preparation of Bill for the works Providing Energy Efficient LED Street lights and its accessories to Kadugodi Division and surrounding areas",real_procurement
+KPPP-31AF061679,SERVICES,"BECC/EE/ELE/PMC/002/2026-27
+
+Project Management Consultancy Services Including Supervision, Monitoring, Quality Control and Preparation of Bill for the works Providing Energy Efficient LED Street lights and its accessories to Doddanekundi and Whitefield Divisions and surrounding areas",real_procurement
+KPPP-FE18C596B8,WORKS,Filling Potholes Kotthur ward no.16,real_procurement
+KPPP-DC30C88735,SERVICES,"BECC/EE/ELE/PMC/004/2026-27
+
+Project Management Consultancy Services Including Supervision, Monitoring, Quality Control and Preparation of Bill for the works Providing Energy Efficient LED Street lights and its accessories to Horamavu Division and HAL Airport Division",real_procurement
+KPPP-D91BE1EC3C,WORKS,Filling Potholes K.S Nissar Ahmed ward no.19,real_procurement
+KPPP-C840BDCA38,SERVICES,"BECC/EE/ELE/PMC/005/2026-27
+
+Project Management Consultancy Services Including Supervision, Monitoring, Quality Control and Preparation of Bill for the works Providing Energy Efficient LED Street lights and its accessories to K R Puram Division and Ramurthynagar Division",real_procurement
+KPPP-91672CE6FB,WORKS,Comprehensive Development of Roads and Drains and other Improvement works at Pattanagere and Surrounding Area in Ward No-21 Kengeri,real_procurement
+KPPP-7DE29459CE,WORKS,"Engaging Tipper, Tractor and labour in Ramamurthy nagara ward no.15",real_procurement
+KPPP-5667E7924F,WORKS,"Improvements of Roads and Drains Shivanagara, Akkipikki colony and Surrounding areas in ward No.18, Kengal Hanumanthaiah West",real_procurement
+KPPP-38E3D9CB21,WORKS,"Improvements of Roads and Drains Gandhinagara and Surrounding areas in ward No.18, Kengal Hanumanthaiah West",real_procurement
+KPPP-3847C48ADA,WORKS,Filling Potholes Vijinapura Ward ward no.17,real_procurement
+KPPP-ED7D152FEF,WORKS,"Annual Maintainance of Footpath, Desiliting of Drains and other allied works in K. Channasandra ward No.07",real_procurement
+KPPP-DFFED8082B,WORKS,"Annual Maintainance of Footpath, Desiliting of Drains and other allied works in Ramamurthy nagara ward no.15",real_procurement
+KPPP-DB60A48466,WORKS,Improvements to roads & drains and construction of culverts at Kalkere Village and surrounding area in Kalkere Ward ward no.06,real_procurement
+KPPP-D529670A33,WORKS,Improvements to roads & drains at St. Anns School Road and surrounding area cross roads in Ramamurthy Nagara ward no.15,real_procurement
+KPPP-D1E874BEE4,WORKS,"Improvements to roads, drains and Construction of Culverts at Gayathri school area and Surrounding area in Vijinapura ward, ward no.17",real_procurement
+KPPP-CB52CEAF83,WORKS,Annual Maintenance of ward and Desilting of drains by engaging labour and tractor in ward No 41 V V Puram,real_procurement
+KPPP-CA01A4BD0B,WORKS,Repair and maintenance of footpath in ward No 34 D V Gundappa,real_procurement
+KPPP-C8762AB248,WORKS,Improvements to roads & drains at Akshayanagara and surrounding area cross roads in K. Channasandra Ward No.07,real_procurement
+KPPP-C53250D46D,WORKS,Annual Maintenance of ward and Desilting of drains by engaging labour and tractor in ward No 39 Venkatareddy Nagara,real_procurement
+KPPP-B8BA1DB59C,WORKS,"Improvements to roads, drains and construction of culverts at Punyabhoomi Layout and Surrounding area in Kalkere Ward ward no.06",real_procurement
+KPPP-B74E5B6665,WORKS,"Engaging Tipper, Tractor and labour in Dooravaninagar ward no.18",real_procurement
+KPPP-B73CD5B946,WORKS,"Improvements to roads, drains and Construction of Culverts at Pai Layout cross roads and Surrounding area in K.S. Nissar Ahmed ward, ward no.19",real_procurement
+KPPP-B1AC8182AA,WORKS,Improvements to roads & drains at Ramakrishna Layout and surrounding Ward Area in Ramamurthy Nagara ward no.15,real_procurement
+KPPP-AD42CBC73D,WORKS,Annual Maintenance of ward and Desilting of drains by engaging labour and tractor in Ward No 32 Silver Jublie park,real_procurement
+KPPP-A3DF3E4313,WORKS,"Improvements to roads, drains and Construction of Culverts at Cross roads opp.to FCI Godown and Surrounding area in Dooravani nagar ward, ward no.18",real_procurement
+KPPP-A1A8CB193D,WORKS,Annual Maintenance of ward and Desilting of drains by engaging labour and tractor in ward No 40 Ashoka Pillar,real_procurement
+KPPP-973BD8730A,WORKS,"Annual Maintainance of Footpath, Desiliting of Drains and other allied works in Kotthur Ward no.16",real_procurement
+KPPP-968F03B9E5,WORKS,"Improvements to roads, drains and Construction of Culverts at Rajarajeshwari Layout and Surrounding area in Vijinapura ward, ward no.17",real_procurement
+KPPP-8DD01AFE43,WORKS,"Improvements to roads & drains at Raghavendra Nagar, Sir M.V Nagar and surrounding area roads in Kalkere Ward ward no-06",real_procurement
+KPPP-8CDCB3F3EB,WORKS,Improvements to roads & drains at Sri. Lakshmi Tent area and Surrounding cross roads in Kotthur ward No-16,real_procurement
+KPPP-8BE2F0530E,WORKS,Improvements to roads & drains at Vinayaka Layout Main Road and surrounding cross roads in K. Channasandra Ward No.07,real_procurement
+KPPP-89F1D8C95D,WORKS,"Improvements to roads, drains and Construction of Culverts at Papamma Layout and Surrounding area in Dooravani nagar ward, ward no.18",real_procurement
+KPPP-86E0344B7A,WORKS,"Annual Maintainance of Footpath, Desiliting of Drains and other allied works in Vijinapura ward no.17",real_procurement
+KPPP-85C7F515E6,WORKS,"Engaging Tipper, Tractor and labour in K. Channasandra ward no.07",real_procurement
+KPPP-7BA7912BBD,WORKS,Improvements to roads & drains at Pete Krishnappa Layout Road surrounding Ward Area in Kalkere Ward ward no-06,real_procurement
+KPPP-7B87252B65,WORKS,"Improvements to roads, drains and Construction of Culverts at Shanthi Layout, Christ the King School Surrounding area cross roads in K. Channasandra Ward No.07",real_procurement
+KPPP-6CDDFC3A17,WORKS,"Improvements to roads, drains and construction of culverts at K. Channasandra Village and Surrounding Layouts in K. Channasandra Ward No.07",real_procurement
+KPPP-695194A4B6,WORKS,Improvements to roads & drains and Construction of Culverts at Shanthi Layout and surrounding Ward Area in Ramamurthy Nagara ward no.15,real_procurement
+KPPP-63632CC731,WORKS,"Improvements to roads, drains and Construction of Culverts at Dooravani nagar and Surrounding area in Vijinapura ward, ward no.17",real_procurement
+KPPP-61BA7F8C88,WORKS,Annual Maintenance of ward and Desilting of drains by engaging labour and tractor in ward No 35 Hombegowdanagara,real_procurement
+KPPP-59C289BDF6,WORKS,"Improvements to roads, drains and Construction of Culverts at SP Naidu Layout and Surrounding area in Dooravani nagar ward, ward no.18",real_procurement
+KPPP-56C0B07FA8,WORKS,"Improvements to roads, drains and Construction of Culverts at Dayanand Layout and Surrounding area in Dooravani nagar ward, ward no.18",real_procurement
+KPPP-53D8130275,WORKS,"Engaging Tipper, Tractor and labour in Kalkere Ward No-06",real_procurement
+KPPP-4CB17E2E45,WORKS,"Annual Electrical maintenance to Kallahalli Electrical Crematorium in ward no. 10 Under BCCC, POW 2026-27.",real_procurement
+KPPP-40D8C0A72C,WORKS,Repair and maintenance of footpath in ward No 39 Venkatareddy Nagara,real_procurement
+KPPP-40A2699820,WORKS,"Improvements to roads, drains and Construction of Culverts at Cross roads opp.to Platform main road and Surrounding area in K.S. Nissar Ahmed ward, ward no.19",real_procurement
+KPPP-35CC335913,SERVICES,"Short term request for proposal FOR IMPLEMENTING MASS DOG VACCINATION (ARV & COMBINED) FOR STRAY DOGS IN MAHADEVAPURA ZONE (ZONE-1) OF BENGALURU EAST CITY CORPORATION CALL Three
+
+Short term request for proposal FOR IMPLEMENTING MASS DOG VACCINATION (ARV & COMBINED) FOR STRAY DOGS IN MAHADEVAPURA ZONE (ZONE-1) OF BENGALURU EAST CITY CORPORATION CALL three",real_procurement
+KPPP-3249EDC22E,WORKS,"Improvements and Construction of Drains Roads, Asphalts Roads at St. Johns road, Osborne Road Cross Roads, Kamaraj road, Halasuru road Internal Cement Concrete roads at At Shivan Chetty Garden, Rukmini Colony cross roads, Anna swamy Mudaliar cross roads, in Ward Kamaraj Ward No.07, Cross roads of Infantry roads, Lady Curzon road, Kamaraj Road, Commercial Steet cross roads, Dispensary Cross roads Surrounding in New Ward No.05Old No.119 Shivajinagar Ward in Shivajinagar Constituency.Package-07
+
+Improvements and Construction of Drains & Roads, Asphalts Roads at St. Johns road, Osborne Road & Cross Roads, Kamaraj road, Halasuru road & Internal Cement Concrete roads at At Shivan Chetty Garden, Rukmini Colony cross roads, Anna swamy Mudaliar cross roads, in Ward Kamaraj Ward No.07, Cross roads of Infantry roads, Lady Curzon road, Kamaraj Road, Commercial Steet cross roads, Dispensary Cross roads & Surrounding Area. in New Ward No.05 (Old No.119) Shivajinagar Ward in Shivajinagar Constituency.(Package - 07)",real_procurement
+KPPP-1CA660B2D1,WORKS,"Improvements to roads, drains and Construction of Culverts at N.R. Layout and Surrounding area in K.S. Nissar Ahmed ward, ward no.19",real_procurement
+KPPP-1C761CCDC6,WORKS,"Improvements to roads, drains and Construction of Culverts at Manjunatha Layout surrounding area cross roads in Ramamurthy Nagara ward no.15",real_procurement
+KPPP-1B5C62A8A2,WORKS,Repair and maintenance of footpath in ward No 40 Ashoka Pillar,real_procurement
+KPPP-13427E8852,WORKS,Annual Maintenance of ward and Desilting of drains by engaging labour and tractor in ward No 36 Someshwaranagara,real_procurement
+KPPP-056F89E69A,WORKS,"Engaging Tipper, Tractor and labour in Kotthur ward no.16",real_procurement
+KPPP-0211B31869,WORKS,"Improvements to roads, drains and Construction of Culverts at Kumarans school Surrounding area in Kotthur ward ward no.16",real_procurement
+KPPP-F81EC34B85,WORKS,"Comprehensive Development and improvements to Roads, Drains and Footpath at K R Circle to Vidhanasoudha Metro Station, Hudson Circle to Mission Road, Rajaram Mohan Roy road from Hudson circle to Richmond Circle and Surrounding areas, Queens Road from minks Junction to Rajaram Mohan Roy via Sir M Visvesvaraya Museum road, Siddalingaiah Circle and Vittal Malya Hospital Road, KR Circle to Cubbon Park Gate, Madhavanagara, American Colony Sindhi Colony, Chaabriya Layout, Fain Field Layout, etc.,
+
+Comprehensive Development and improvements to Roads, Drains and Footpath at K R Circle to Vidhanasoudha Metro Station, Hudson Circle to Mission Road, Rajaram Mohan Roy road from Hudson circle to Richmond Circle and Surrounding areas, Queens Road from minks Junction to Rajaram Mohan Roy via Sir M Visvesvaraya Museum road, Siddalingaiah Circle and Vittal Malya Hospital Road, KR Circle to Cubbon Park Gate, Madhavanagara, American Colony Sindhi Colony, Chaabriya Layout, Fain Field Layout, Kumarapark Surroundings, Srikantan Layout and Surrounding areas in Ward No04, Sampangiramanagar, Vasanthnagar Sub Division Package -05",real_procurement
+KPPP-CA7C7E6A4A,WORKS,"Comprehensive development of roads, drains, footpath and other developmental works and surrounding area in BTM Layout Sub Division in ward No. 179 (Madiwaala), 180 (Someshwra Temple ward) and 181 (BTM Layout)",real_procurement
+KPPP-A4019EF19F,WORKS,"Comprehensive development of roads, drains and other developmental works in Rajendranagara slum, A.K. Colony, Mestripalya Village, Koramangala Village in Block No.5, 73, 32, 74, 28 and 27 in ward No.174 Koramangala",real_procurement
+KPPP-96018C3D09,WORKS,"Comprehensive development of roads, drains and other developmental works in Indirgandhi slum, A.K. Colony, Shastri nagara in Block No.175 2, 175 1, 5 134, 9 and 8 in Ward No.173 Ejipura",real_procurement
+KPPP-64B8CEA25B,WORKS,"Comprehensive development works in SC/ST areas AS PER CENSUS 2011 Block No. 107/2, 109, 206, 119, 178, 23, 24, 22, 118, 121 & 106 in Kundalahalli village, Lakshmi Narayanapura, Doddankkundi, A.K.Colony, Ashwath Nagara, Chinnappanahalli, Ambedkarnagara, Maheshwaranagara and Garudacharpalya Surrounding area and allied works in AECS Layout, Garudacharpalya and Doddankkundi wards in Mahadevapura Constituency.",real_procurement
+KPPP-5C3EEF0127,WORKS,"Comprehensive development of roads drains footpath and other developmental works and surrounding area in Koramangala Sub Division in ward No. 173 (Ejipura), 174 (Koramangala) and 175 (Jakkasandra)",real_procurement
+KPPP-4A9A23FE4D,WORKS,"Comprehensive development of roads, drains and other developmental works in JD Mara Slum, Block No.114 1 114 2 in BTM Layout in ward No.180 and Jogi Colony in Block No.13 in ward No.178 Suddagunte Palya",real_procurement
+KPPP-28ED0F94AD,WORKS,"Comprehensive development of roads, drains and other developmental works in Adugodi village, Balappa Layout, Munikrishna Layout in Block No.164, 60, 12 and 21 in ward No.176 Adugod and Chandrappa Nagar in Block No.127, 126, 128, 125 and 129 in ward No.177 Lakkasandra",real_procurement
+KPPP-933888AE2D,WORKS,"Waterproofing work at CBPK,VDSA, VSWA, KGWA and BRCS Underground Metro Stations Including Tunnel Section
+
+Repairs to roof, Grouting to underground tanks and Retaining wall etc.In underground metro station including Tunnel section.",real_procurement
+KPPP-3539A01E43,SERVICES,Providing Graduate Engineers (Civil) and Diploma Engineers (Civil) on Outsource basis to Bengaluru North City Corporation,real_procurement
+KPPP-DB1F963CA0,WORKS,Electrical Maintenance and Repair works to BECC Buildings coming under K R Puram Zone 02,real_procurement
+KPPP-CD9CF7CE06,WORKS,"Annual electrical M & R to electrical crematorium including replacement of furnace coils, refractory materials and periodic cleaning of scrubbers using necessary spare parts, tools and skilled man power etc,complete at ward no 48 Panathur of Mahadevapura Zone 01",real_procurement
+KPPP-C998CE517A,WORKS,Rewiring of K R Puram Joint Commissioner office building,real_procurement
+KPPP-C36CAA82EC,WORKS,"Providing LED lights, poles, cable and other accessories to K R Puram and HAL Airport Divisions Parks in K R Puram Zone 02",real_procurement
+KPPP-A870DDAA2E,WORKS,Electrical Maintenance and Repair works to BECC Buildings coming under Mahadevapura Zone 01 (Reserved for CAT-I),real_procurement
+KPPP-A574CBD7F2,WORKS,Providing temporary lighting on the occasion of Ganesha Idols immersion in Mahadevapura Zone 01 for the FY 2026-27 (Reserved for SC),real_procurement
+KPPP-762ABBB09F,WORKS,"Repairs and replacement of burntout cable, damaged panel boards, lights in Parks, Playgrounds and Lakes comes under K R Puram Zone 02",real_procurement
+KPPP-4AD2341A79,WORKS,"Providing LED lights, poles, cable and other accessories to Doddanekundi and Kadugodi Division parks in Mahadevapura Zone 01",real_procurement
+KPPP-1EE3460ABF,WORKS,"Reduction of HT load by providing RMU, Meter cubical, LBS, LT panel and its accessories to Panatur Electrical Crematorium",real_procurement
+KPPP-1C8A2350A4,WORKS,Providing temporary lighting on the occasion of Ganesha Idols immersion in K R Puram Zone 02 for the FY 2026-27 (Reserved for ST),real_procurement
+KPPP-093E7DAB99,WORKS,"Comprehensive strengthening/improvement of HT/LT Distribution network of various feeders in Nelamangala division, Bangalore Rural circle, Bangalore Rural Area Zone (BRAZ), BESCOM on Partial turnkey basis (Distribution Transformers will be supplied by BESCOM) under percentage quoting basis",real_procurement
+KPPP-D40810ECE6,SERVICES,Appointment of PMC for the work of Strom Water Drain from Kannur-Chikkagubbi-Doddagubbi-Rampura Lake- Yelemale Chatty lake and Culverts Approach Roads,real_procurement
+KPPP-9450957C45,WORKS,"Resurfacing to selected Arterial, Subarterial and other Major roads in Dharmarayaswamy and V V Puram sub divisions pertaining to Chickpet Assembly Constituency (Package-04) for the year 2026-27(Comprising of 4 works of Govt. Annexure-1, Sl.No.50, 51, 55 & 56)",real_procurement
+KPPP-5EF4F78A15,WORKS,"Comprehensive Development of Roads ,Drains and Footpath at Cubbon Road, from Dickenson Road to Queens Road, Rest Hose Roads and Cross Roads and St Marks Road, Richmond Road Fly over and O Shaughnessy Road, Xaviour layout Roads, Ambedkar Nagara Main / Cross Roads, Vittal Mallya, Walton Road, Prime Rose Road. etc and Surrounding area in ward no 25, 28, 31 & 27 Under Additional GOK Grants (Package- 1). (No of Works 09)
+
+Comprehensive Development of Roads ,Drains and Footpath at Cubbon Road, from Dickenson Road to Queens Road, Rest Hose Roads and Cross Roads and St Marks Road, Richmond Road Fly over and O Shaughnessy Road, Xaviour layout Roads, Ambedkar Nagara Main / Cross Roads, Vittal Mallya, Walton Road, Prime Rose Road, Moyenville Road, Food Gowdan Road, St Michael School Road, Chruch Road, Swastik Road, Berlie Street, Bangiyappa Garden, Lakshmi Cross Roads, Eagle Street and Surrounding areas and Resurfacing from M G Road to Shooley Circle and Surrounding area in ward no 25, 28, 31 & 27 Under Additional GOK Grants (Package- 1). (No of Works 09)",real_procurement
+KPPP-6C09DFD018,WORKS,Improvements to roads and drain in Chikksandra and surrounding area in ward no 17-Chikkasandra Call-4,real_procurement
+KPPP-54AB81E8C7,WORKS,"Work of Providing laying 1016mm dia MS water supply pipeline from Sri Chitanya Techno School to Sri Vishnu Leela Hotel along Chikkanahlli main road to improve the water supply distribution from cuavery stage V Haddosiddapura(Doddakanhalli) 48ML GLR to 110 villages of GBA area coming under Bommanahalli and Mahadevapura zone, BWSSB",real_procurement
+KPPP-50A274609E,WORKS,Desilting& Maintenance of Drains by Silt and Tractor for the Year 2025-26 in ward no 19-T Dasarahalli Call-2,real_procurement
+KPPP-C0084419A7,SERVICES,"EE/SD/TEND/10/2026-27
+
+Providing/Outsourcing Graduate/Diploma Engineers for Bengaluru West City Corporation Zone-2",real_procurement
+KPPP-AF2B05900D,WORKS,"Construction of 1 BHK Housing Project at Sy. No. 95 of Kanminike Village, Bangalore South Taluk on Lump Sum Turnkey Basis based on Tenderers Own Design under Two Cover System",real_procurement
+KPPP-2E6C63FBBF,WORKS,"Strengthening of HT/LT Network in Elephant Habitat & Elephant Corridors by creating Safe Corridors for Elephants and other Wildlife in Ramanagara Division of Ramanagara Circle of BRAZ area of BESCOM Jurisdiction on Total Turnkey on Percentage Quoting Basis.
+
+Strengthening of HT/LT Network in Elephant Habitat & Elephant Corridors by creating Safe Corridors for Elephants and other Wildlife in Ramanagara Division of Ramanagara Circle of BRAZ area of BESCOM Jurisdiction.",real_procurement
+KPPP-7122B375F2,GOODS,Short term tender for the supply of shoes and socks to the schools of Bengaluru Central City Corporation,real_procurement
+KPPP-5C72717BF3,SERVICES,"Providing 2 Nos of Towing Vehicles for 1 year on hire basis complete (Including vehicle, fuel, driver & maintenance of Vehicle) for Bengaluru North City Corporation",real_procurement
+KPPP-BFF9BBCEC5,SERVICES,"EE/SD/TEND/02/2026-27
+
+Selection of a Professional Consultancy Firm for Programme Management and Strategy Support for Bengaluru West City Corporation",real_procurement
+KPPP-B2549B9E01,SERVICES,"Appointing Project Management Consultant (PMC) for Construction Supervision & Monitoring of works with Quality and Quantity Assurance, Quality Inspection of Materials, Verification & Certification of Bills, Assessment of Progress of works and Pre & post analysis of capex works in West circle in BMAZ (South) of BESCOM.",real_procurement
+KPPP-7723D1AA08,SERVICES,"Appointing Project Management Consultant (PMC) for Construction Supervision & Monitoring of works with Quality and Quantity Assurance, Quality Inspection of Materials, Verification & Certification of Bills, Assessment of Progress of works and Pre & post analysis of capex works in Ramanagar circle in BRAZ of BESCOM",real_procurement
+KPPP-334426650A,SERVICES,"Appointing Project Management Consultant (PMC) for Construction Supervision & Monitoring of works with Quality and Quantity Assurance, Quality Inspection of Materials, Verification & Certification of Bills, Assessment of Progress of works and Pre & post analysis of Capex works in Davanagere circle in CTAZ of BESCOM",real_procurement
+KPPP-8014A91A83,SERVICES,"Mobile Hydraulic Crane 35 t Capacity for removal of tree/branches to BTM layout (Ward No.38,39,40,41,42,43,44) Assembly Constituency for supporting tree canopy management During the year 2026-27.",real_procurement
+KPPP-6A2D859B38,SERVICES,"CVO/BNCC/DSM/2026-27/01
+
+SHORT TERM REQUEST FOR PROPOSAL OR CATCHING AND SHELTER MAINTAINANCE OF INSTITUTIONAL DOGS IN BENGALURU NORTH CITY CORPORATIO, ZONE-1LIMITS BY INTERESTED NGO/FIRM/ORGANISATION/INDIVIDUALS",real_procurement
+KPPP-7C7A6C5304,GOODS,"Supply and Installation of IT Equipment Tablets, Laptops, All-in-One Desktops, Printers and Scanner to Bangalore Development Authority",real_procurement
+KPPP-82C004EE13,SERVICES,"Consultancy Services for preparation of Design, DPR, BOQ, Cost Estimates, bid documents, drawings, and assistance for bid evaluation till award of contract for construction of One (1) no. of RCC clear water reservoirs of capacity 30 ML each at Harohalli & Tataguni with inlet pipe & outlet pipe / manifold connecting to pumping stations, in lieu of existing Stage I and Stage II reservoirs - Call-2 (Short Term Tender)",real_procurement
+KPPP-C0CAC1B692,SERVICES,"Project Monitoring Consultants (PMC) and review of documents for the proposed 50 MLD STP at Kadubeesanahalli, 20 MLD STP at Koramangala, 20 MLD STP at Kadugodi and 10 MLD STP at Basava-napura (2ND CALL)",real_procurement
+KPPP-92E6FD5E07,SERVICES,"EE/SD/TEND/05/2026-27
+
+Providing Security Guards to BWCC Schools and Colleges of West Zone-2 on Outsourced Basis.",real_procurement
+KPPP-075BB9C8BF,SERVICES,"EE/SD/TEND/05/2026-27
+
+Providing the Manpower Services of Solid Waste Inspectors to BWCC Zone-2",real_procurement
+KPPP-AAAB47D471,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Improvements to roads and drains of Doddamma nagar colony and E Block in Ward D J Halli",real_procurement
+KPPP-907B0D6338,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Improvements to roads and drains Thangamalai nagar and Surrounding area in Ward No-47 D J Halli",real_procurement
+KPPP-742A4C30D8,SERVICES,"Providing PMC Services including Supervision & Quality control for Comprehensive Development to Improvements to Roads and Drains at Ganganagar Roads and Drains in Ganaganagar Extension HGH Layout, MLA Layout and Surrounding Areas in Ward No 67 Ganganagar.",real_procurement
+KPPP-4FB9D2B336,SERVICES,"Providing PMC Services including Supervision & Quality control for Comprehensive Development to Asphalt Roads and Drains at 1st,2nd,3rd,4th,5th,6th cross, CIL Layout and Surrounding and Improvements to CC Roads and Drains at Yagappa Layout and surrounding areas in Ward No 64 Vishwanatha Nagenahalli.",real_procurement
+KPPP-1544976946,SERVICES,"Providing PMC Services including Supervision & Quality control for Comprehensive Development and Improvements to Roads and Drains at 1st Block,2nd Block Dinnur and surrounding area in Ward No68 J C Nagar.",real_procurement
+KPPP-77F94B1C49,SERVICES,Request for proposal for providing manpower services to Animal husbandry department of Bengaluru East City Corporation on outsourced Basis-CALL2,real_procurement
+KPPP-D749BA8CEB,SERVICES,"EE/SD/TEND/03/2026-27
+
+Providing Doctors & Paramedical Staffs To Referral Hospitals & Maternity Homes Of BWCC On Outsourced Basis For A Period Of 11 Months",real_procurement
+KPPP-EC29F0F453,GOODS,Procurement of Automotive Greases.,real_procurement
+KPPP-2EBFDC9B2C,SERVICES,"Improvements and developments to Roads and drains and other allied works in HAL Airport, A Narayanapura and Vignan Nagara wards in HAL Airport Division (GO SL No 33, 34, 35) Package-1 for the year 2025-26",real_procurement
+KPPP-EA955801BC,SERVICES,"Request for Proposal for Grant of Concession to Design, Develop, Operate, and Maintain Advertisement Panels on Selected Piers & Portals of Purple, Green , Yellow line, pink line & Blue lines of the BMRCL Network",real_procurement
+KPPP-61C01B96C0,SERVICES,"SHORT TERM REQUEST FOR PROPOSAL FOR PROVIDING DATA ENTRY OPERATORS ON OUTSOURCED BASIS TO PUBLIC HEALTH DEPARTMENT OFFICES OF FIVE CITY CORPORATIONS AND CPMO OFFICE OF GBA,",real_procurement
+KPPP-C156812D84,SERVICES,"Providing PMC Services including Supervision, Quality control for the work of Improvements to roads, drains, culverts in Kaveramma Temple 2nd cross road Byrasandra and surrounding area in ward No.182 Byrasandra",real_procurement
+KPPP-7EF9C58528,SERVICES,"Providing PMC Services including Supervision, Quality control for the work of Comprehensive development of roads, drains and other developmental works JP Nagara 1 phase II Layout, Shakambari Nagara and surrounding area in ward No.186 Shakambari Nagara Ward",real_procurement
+KPPP-4CB75F6A9A,SERVICES,"Providing PMC Services including Supervision, Quality control for the work of Comprehensive development of roads, drains and other developmental works JP Nagara 1 Phase 2nd phase and surrounding area in ward No 187 Sarakki Ward",real_procurement
+KPPP-36BCFDEBCC,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package No.08 1. Construction of Community Hall in Ward No. 83 Subbayyanapalya. 2. Construction of Shops at Jeevanahalli and Improvements to Footpath in Ward No.85 Maruthi Sevanagar. 3. Construction of Dhobi Ghat at Yaseen Nagar and Improvements to Roads and Drains at Yaseen Nagar 5th Main, 8th Main, 10th A Cross Roads and Vinobhanagara 10th A, 10th B Cross Roads in Ward No. 78, HBR Layout",real_procurement
+KPPP-0198B5E3CD,SERVICES,"Providing PMC Services including Supervision, Quality control for the work of Improvements to footpath, roads and drain in corporation colony 29th A main, 29th main, 28th B main, 28th A main and 28th main. 41 cross Marenahalli Ring road and surrounding areas in Block No.52.2, 22.1. 22 2 52 1,23 1,58 2, 23 2, 57 1,50 2 and 18 in Ward No 184 Jayanagara East Ward.",real_procurement
+KPPP-DDB79A76B9,SERVICES,"Appointment of PMC for the work of MSW Resource Recovery Support and Surrounding Area Infrastructure Works in Mahadevapura Constituency, including facilitation for organic manure production and essential basic infrastructure in and around MSW/legacy waste influence zones",real_procurement
+KPPP-30E4D7DA61,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 300 Kg WL - Lot-1",real_procurement
+KPPP-F7FA61D580,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive development of roads and drains at Andhra Colony Ward No -81 and Pillareddy Nagar near Ambedkar Bhavan in Ward No-82 Banasawadi",real_procurement
+KPPP-901A8F0863,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Improvements to roads and drains at Janakiram Layout A and B block in Ward No-83 Subbaiahanapalya",real_procurement
+KPPP-2173AC826A,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Balance work of under constructing BBMP Indoor Stadium at MCECHS Layout Byatarayanapura Constituency",real_procurement
+KPPP-190C3F1D3D,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Additional and Balance Constructions to Multispecialty Hospital in Ward No .24 HBR Layout",real_procurement
+KPPP-E25322ADE5,SERVICES,"Preparation of Award Sketch of individual survey number as per final notification 2007 for BBC (PRR-1) From Tumkur Road to Hosur Road, Bangalore",real_procurement
+KPPP-E6F1E56FE6,SERVICES,"Mobile Hydraulic Crane 35 t Capacity for removal of tree/branches to C V Ramannagara Assembly Constituency for supporting tree canopy management During the year 2026-27, 365 days.",real_procurement
+KPPP-D986C2EE39,SERVICES,"Bengaluru Central City Corporation Gandhinagara Zone Tree Canopy Management during the year 2026-27, 365 days, day team-1",real_procurement
+KPPP-8D34D13957,SERVICES,"Mobile Hydraulic Crane 35 t Capacity for removal of tree/branches to Gandhinagara Assembly Constituency for supporting Tree Canopy Management During the year 2026-27, 365 days.",real_procurement
+KPPP-5FB2DE4A2B,SERVICES,"Gandhinagara Zone Tree Canopy Management During the year 2026-27, 365 days Night team-2",real_procurement
+KPPP-4FBF9BF42A,GOODS,Supply implementation and Support of 8 Nos Juniper RE-S-X6-64G-S Routing Engine Cards for Juniper MX480 Routers at Data Centre under IPDS IT Phase- II,real_procurement
+KPPP-479F894A71,SERVICES,"Project Management Consultancy Services
+
+Project Management Consultancy Services for Construction of RCC Drain, Formation of Roads, Development of parks in Sir.M.Vishveshwaraiah Layout 1st to 6th Blocks and further extension Sir.M.Vishveshwaraiah Layout 7th to 9th Blocks & Comprehensive Developments in 1st, 2nd & 8th Block of Sir.M. Vishveshwaraiah Layout.",real_procurement
+KPPP-2E68AA6809,GOODS,Procurement of Special Three Pin Cross arms-GI,real_procurement
+KPPP-6F4F455110,SERVICES,"Providing PMC Services including Supervision, Quality control for Improvements to existing asphalted road by resurfacing with proper camber, shoulder formation, side drain improvement and road safety measures to selected arterial, sub arterial and other important roads under Capital Support for Special Infra Projects (CSSIP) (Comprising of 4 works in GO BSCC sl no. 34,50,49,78) Package no CSSIP BH-03",real_procurement
+KPPP-4B4BB4C61B,SERVICES,"Providing Plumber, Carpenter and other Unskilled Labours to Bengaluru Central City Corporation office in GBA HO premises & PUB Building at MG Road mayohall, Bengaluru",real_procurement
+KPPP-DCE6644A1D,SERVICES,"Providing PMC Services including Supervision, Quality control for Improvements to existing asphalted road by resurfacing with proper camber, shoulder formation, side drain improvement and road safety measures to selected arterial, subarterial and other important roads in Hemmigepura Division, BSCC under GOK Capital Support for Special Infrastructure Projects (CSSIP) (Comprising of 2works in GO No. UDD 475 MNY 2025, Dated 14-11-2025, BSCC Annexure-5 Sl no 14 and15) Package No CSSIP-HP-01
+
+Providing PMC Services including Supervision, Quality control for Improvements to existing asphalted road by resurfacing with proper camber, shoulder formation, side drain improvement and road safety measures to selected arterial, subarterial and other important roads in Hemmigepura Division, Bengaluru South City Corporation under GOK Capital Support for Special Infrastructure Projects (CSSIP) (Comprising of 2works in GO No. UDD 475 MNY 2025, Dated 14-11-2025, BSCC Annexure-5 Sl no 14 and 15) Package No CSSIP-HP-01",real_procurement
+KPPP-D863AF6328,SERVICES,"Providing 3 Nos Towing vehicles of required capacity as per specification detailed in Bid document complete on hire basis (Including vehicle, fuel, driver, helpers and maintenance of vehicle) for Bengaluru South City Corporation (Zone-1) for a period of One year.",real_procurement
+KPPP-65942E972A,SERVICES,"Providing 3 Nos Towing vehicles of required capacity as per specification detailed in Bid document complete on hire basis (Including vehicle, fuel, driver, helpers and maintenance of vehicle) for Bengaluru South City Corporation (Zone-2) for a period of One year.",real_procurement
+KPPP-6BFFF51DBB,SERVICES,"Providing PMC Services including Supervision, Quality control for the work of Resurfacing / Providing Concrete to existing roads, Improvements to drains and footpath in Ward No-182 Padmanabhanagara.",real_procurement
+KPPP-65F3A81129,SERVICES,"Engaging Consultant
+
+Estimate for Engaging Consultant for Preparation of GIS based Master Plan for Water bodies and Lakes in Greater Bangalore Region and Preparation of Strategy Plan for Lake Conservation and Rehabilitation for a period of 6 months",real_procurement
+KPPP-D1F073BB55,GOODS,Procurement of Rabbit ACSR Conductor - Davanagere Circle,real_procurement
+KPPP-B01E78AE50,GOODS,Procurement of Rabbit ACSR Conductor - Tumkur Circle,real_procurement
+KPPP-ADF7155BB7,SERVICES,"Package-3 Providing Training and Capacity Building for 35percentage of the Staff including Executive, Technical Executive, Technical, Supervisory and Pourakarmika, drivers and helpers staffs across themes of Solid Waste Management, Sanitation and Used Water Management under Swachh Bharat Mission 2.0",real_procurement
+KPPP-86C7FFF021,SERVICES,"Package 1Conducting 3 Large Scale Workshops on Swachh Survekshan, Solid Waste Management and implementation of effective waste Management and 2 National level Workshops on Institutionalizing Best Practices under Swachh Bharat Mission (SBM) U-2",real_procurement
+KPPP-7B97ADBD59,SERVICES,"Package 2 Providing Training and Capacity Building for 30percentage of the Staff including Executive, Technical Executive, Technical, Supervisory and Pourakarmika, drivers and helpers staffs across themes of Solid Waste Management, Sanitation and Used Water Management under Swachh Bharat Mission U-2
+
+Package 2 Providing Training and Capacity Building for 30percentage of the Staff including Executive, Technical Executive, Technical, Supervisory and Pourakarmika, drivers and helpers staffs across themes of Solid Waste Management, Sanitation and Used Water Management under Swachh Bharat Mission -2.0",real_procurement
+KPPP-EA0CF57676,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package-7 1. Improvements to Drain and Asphalting / CC to Roads at ITC Colony Main and Cross Roads, Vishweshwaraiah Road, 3rd CrossMariamm Street, Jeevanahalli 1st Cross to 8th Cross Road, Maria Niketan School Road in Ward No.85, Maruthiseva Nagara 2. Improvements to Drain and Asphalting / CC to Roads at 2nd main Vinobha Nagara, 10th Cross Vinobha nagar, 10th Cross BM layout, Sri Abaya Rama temple road
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package-7 1. Improvements to Drain and Asphalting / CC to Roads at ITC Colony Main and Cross Roads, Vishweshwaraiah Road, 3rd CrossMariamm Street, Jeevanahalli 1st Cross to 8th Cross Road, Maria Niketan School Road in Ward No.85, Maruthiseva Nagara 2. Improvements to Drain and Asphalting / CC to Roads at 2nd main Vinobha Nagara, 10th Cross Vinobha nagar, 10th Cross BM layout, Sri Abaya Rama temple road, 2nd main D Cross BM layout, 3rd main A street BM layout, 3rd main BM layout, 12th main in Ward No.79, K.G Halli. 3. Improvements to Drain and Asphalting / CC to Roads at Patel G Kullapa Road, Hutchins road 3rd, 3rd B, 3rd C, 4th A, 4th B and 5th Cross Roads, Satyamurthy Road, 2nd Cross and 4th Cross Road, Ashoka road, North road, in Ward No.83, Subbaiahna Palya and Ward No.84, Lingarajapura.",real_procurement
+KPPP-B3B7EDADBC,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive Development to roads, drains, Culverts, and Asphalting to roads at Rama Tent main Road Cross Roads, Narasimhappa Block Cross roads, BDA layout(HBR 1st Stage) Cross roads, Devis Road, Hall Road, Cookson Road, Kandaswamy Modaliar Road, N.P. Factory Main Road & Cross Roads, D.J Halli main road, urdu school surrounding areas in ward no 70 Kushalanagar, 69 K B Sandra, (Package No 4)
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive Development to roads, drains, Culverts, and Asphalting to roads at Rama Tent main Road & Cross Roads, Narasimhappa Block Cross roads, BDA layout(HBR 1st Stage) Cross roads, Devis Road, Hall Road, Cookson Road, Kandaswamy Modaliar Road, N.P. Factory Main Road & Cross Roads, D.J Halli main road, urdu school surrounding areas in ward no 70 Kushalanagar, 69 K B Sandra, 74 Sagayapuram, 72 D J Halli & 73 S.K Garden (Package No 4)",real_procurement
+KPPP-44F88DAAB2,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive Development to roads, drains, Culverts, and Asphalting to roads at Round table School , Sayeda masjid, Amar School and Sandyvoo Nagar, B.M Krishnappa Layout Cross roads, Modi road 13th Cross and Hindu Burial ground, Madeen Mohalla, Sounders Road & surrounding area in ward no 70 Kushalanagar, 71 Muneshwarnagar, 69 K B Sandra, 72 D J Halli, 73 S.K Garden & 75, Pulikeshinagara (Package No 8)",real_procurement
+KPPP-41461548BD,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package-1 1. Improvements to Drain and Footpath at Wheeler Road Extension from Pottery Road to 6th Cross and Surrounding area in Sarvagna Nagara Division 2. Improvements to Drain and Footpath Work at Hutchins Road, 6th Cross Jai Bharath Nagara and Surrounding area in Sarvagna Nagara Division 3. Improvements to Road and Drains at Rajkumar Under Pass and below Lingarajapura Flyover in Sarvagna Nagara
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package-1 1. Improvements to Drain and Footpath at Wheeler Road Extension from Pottery Road to 6th Cross and Surrounding area in Sarvagna Nagara Division 2. Improvements to Drain and Footpath Work at Hutchins Road, 6th Cross Jai Bharath Nagara and Surrounding area in Sarvagna Nagara Division 3. Improvements to Road and Drains at Rajkumar Under Pass and below Lingarajapura Flyover in Sarvagna Nagara Division 4. Improvements to Drain and Footpath at Banasawadi Main Road from ITC Bridge to Jeevanahalli Main Road both Sides and Surrounding area in Sarvagna Nagara Division",real_procurement
+KPPP-04385A9D83,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package-2 1. Improvements to Road and Drains at 9th Main, Pillanna Garden from Arabic College Road to 12th Pillanna garden in Sarvagna Nagara Division 2. Improvements to Road, Drain and Footpath Kammanahalli Main Road from Empire Hotel to Corporation Bank in Sarvagna Nagara Division 3. Resurfacing of Oil Mill Road from Kammanahalli Main Road to Hennur Main Road in Sarvagna Nagara Division
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package-2 1. Improvements to Road and Drains at 9th Main, Pillanna Garden from Arabic College Road to 12th Pillanna garden in Sarvagna Nagara Division 2. Improvements to Road, Drain and Footpath Kammanahalli Main Road from Empire Hotel to Corporation Bank in Sarvagna Nagara Division 3. Resurfacing of Oil Mill Road from Kammanahalli Main Road to Hennur Main Road in Sarvagna Nagara Division 4. Improvements to Roads, Drains and Footpath Work at 5th Main HRBR Layout 2nd Block from Kullappa Circle to Service Road in Sarvagna Nagara Division 5. Resurfacing of 9th Main HRBR Layout 1st Block from Service Road to 2K Cross and Surrounding area in Sarvagna Nagara Division 6. Resurfacing of Banasawadi Main Road from Ram Murthy Circle to Mukutamma Temple in Sarvagna Nagara Division",real_procurement
+KPPP-1642CAE261,SERVICES,"Scanning, Digitization and Implementation of Advanced Document Management System (DMS) for Bangalore Development Authority Records",real_procurement
+KPPP-53370A2D89,GOODS,Supply and Installation of Desktop Computers and Printers to Bangalore Development Authority,real_procurement
+KPPP-30D60F8512,GOODS,"Procurement of 25 kVA, Star 2 , Distribution Transformers-Lot 4
+
+Procurement of 25 kVA, Aluminium Winding, Star 2-5Star, 11 kV/433 V, Stacked CRGO Core with Oil, Distribution Transformers-Lot 4",real_procurement
+KPPP-CF125949ED,SERVICES,"For Renovation, operating, supervision and maintenance of Swimming Pool and its associated buildings located at 17th main, BSK 2nd Stage in ward No108. Ganeshamandira, Padmanabhanagar constituency, Bengaluru- 560070",real_procurement
+KPPP-C718EB585F,SERVICES,"BWCC/EE/PIA/Tend/03/2025-26/01
+
+Providing consultancy Services for the work Comprehensive Development and Improvements of Roads and Drains, Culverts and other allied works in Nelagadarana halli ward 20, Chokkasandra ward 21 and Peenya Industrial Area ward 22 in PIA Sub Division, Rajagopala Nagara ward 23, Hegganahalli ward 24 and Sunkadakatte ward 25 in Hegganahalli Sub Division and Construction of Bengaluru One Buildings and other buildings in Hegganahalli Sub Divisions and Peenya Industrial Area Sub Divisions Dasarahalli Zone (CMIDP)-2025-26-PIA-PACKAGE-01",real_procurement
+KPPP-064E6310F2,SERVICES,"BWCC/EE/PIA/Tend/03/2025-26/02
+
+Providing consultancy Services for the work Comprehensive and Resurfacing of roads in Laggere Main Road from Laggere Cross on ORR to Laggere Bus stop, Peenya Industrial Area IV th phase road from Gas Bunk on Hegganahalli Road toward Boundary (near Sushruthi Bank), Tigalarapalya Main Road from Brundavana BusStop (Lake Road to Scotts Garments ward boundary, HMT Layout main road from Nelagadaranahalli Main Road to Nagasandra Main Road, Nagasandra Main Road from Nelagadaranahalli Main Road to Nagasandra Rockline Studio, Lake Road in Dasarahalli Division of Arterial and Sub Arterial Roads in Peenya Industrial Area Division Dasarahalli Constituency (SIP)-2025-26-PIA-PACKAGE-02",real_procurement
+KPPP-5D38CA3D64,GOODS,Procurement of Toolkits for Maintenance Staffs of BESCOM as per Tender Specification,real_procurement
+KPPP-3F509D2228,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive development of roads in Nagawara A.K.Colony surrounding area in Ward No-77 & Samadhananagara in Ward No-78 HBR Layout",real_procurement
+KPPP-3D2D4458D1,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive development of roads and drains in Banasawadi and Kammanahalli surrounding areas in Ward No-82 & 81 of Sarvagnanagar Division",real_procurement
+KPPP-798E09D5A1,SERVICES,"Consultancy services for PMC FOR THE WORK OF Comprehensive development of ward cross roads, drains and other allied works and Construction of Govt. Higher Primary School in Malleshwaram Assembly Constituency (Package-MLM-01) CALL No-02",real_procurement
+KPPP-39E18349F8,SERVICES,"Consultancy services for PMC FOR THE WORK OF Comprehensive development of roads, drains to selected road in Arterial, sub arterial and other major roads in Malleshwaram constituency Package-MLM-02)",real_procurement
+KPPP-9971C90126,SERVICES,Providing PMC Services including Supervision &Quality control for Improvements to roads and drains at Vishwehwaraiah Park Surrounding area main and cross roads in B sector ward no-04 of Yelahanka sub division,real_procurement
+KPPP-4EAD0AA024,SERVICES,"Service Tender
+
+Providing Lift Operators to Public Utility Building and Head Office Buildings and in ward 167 & 118 under BCCC, POW 2025-26.",real_procurement
+KPPP-469802A6C8,SERVICES,Providing PMC Services including Supervision &Quality control for Improvements to roads and drains at Basaveshwara Park Surrounding area main and cross roads in A sector ward no-04 of Yelahanka new town sub division.,real_procurement
+KPPP-187B77C816,SERVICES,Providing PMC Services including Supervision &Quality control for Improvements to roads and drains at BB road from Kempegowda statue to Kogilu circle in ward no-01 of Yelahanka subdivision.,real_procurement
+KPPP-09ACEEF6FD,SERVICES,"Providing PMC Services including Supervision & Quality control for Development of Parks and playground and Gym and playing equipments in ward no-02 03 04 of Yelahanka sub division
+
+Providing PMC Services including Supervision & Quality control for Development of Parks and playground and Gym and playing equipments in ward no-02,03,04 of Yelahanka sub division",real_procurement
+KPPP-ED6C254E65,SERVICES,"BWCC/EE(GRN)/TN/GL/03-9/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Resurfacing to asphalt roads and repairs to concrete roads in bad reaches and improvements to drains and allied works in ward Jurisdiction in ward no 138 Kaveripura",real_procurement
+KPPP-A8ECFFECA9,SERVICES,"BWCC/EE(GRN)/TN/GL/03-4/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Comprehensive development of Dhyanamandira and Prarthana mandira and other allied works in Govindrajnagar Constituency under CMIDP for the year 2025-26 (Package-GRN-4)",real_procurement
+KPPP-9F775B4700,SERVICES,"BWCC/EE(GRN)/TN/GL/03-02/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Comprehensive development of Multipurpose Buildings and other allied works in Govindrajnagar Constituency under CMIDP for the year 2025-26 (Package-GRN-2)",real_procurement
+KPPP-991D56FFF6,SERVICES,"BWCC/EE(GRN)/TN/GL/03-5/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Comprehensive development of Arterial and Sub Arterial roads in Govindrajnagar Constituency for the year 2025-26 (Package-GRN-5)",real_procurement
+KPPP-92EC5CE3CB,SERVICES,"BWCC/EE(GRN)/TN/GL/03-11/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Resurfacing to asphalt roads and repairs to concrete roads in bad reaches and improvements to drains and allied works in ward Jurisdiction in ward no 140 Maruthimandira",real_procurement
+KPPP-84B6C0DD9E,SERVICES,"BWCC/EE(GRN)/TN/GL/03-06/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Resurfacing to asphalt roads and repairs to concrete roads in bad reaches and improvements to drains and allied works in ward Jurisdiction in ward no 135 Dr Rajkumar Agraharadasarahalli",real_procurement
+KPPP-7959D26BAB,SERVICES,"BWCC/EE(GRN)/TN/GL/03-14/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Resurfacing to asphalt roads and repairs to concrete roads in bad reaches and improvements to drains and allied works in ward Jurisdiction in ward no 143 Nayandahalli",real_procurement
+KPPP-6E696E1D61,SERVICES,"BWCC/EE(GRN)/TN/GL/03-3/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Comprehensive development of road, Buildings & other allied works in Govindrajnagar Constituency under CMIDP for the year 2025-26 (Package-GRN-3)",real_procurement
+KPPP-5EF9CFEF0B,SERVICES,"BWCC/EE(GRN)/TN/GL/03-10/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Resurfacing to asphalt roads and repairs to concrete roads in bad reaches and improvements to drains and allied works in ward Jurisdiction in ward no 139 Mudalapalya",real_procurement
+KPPP-5E21EC4F38,SERVICES,"BWCC/EE(GRN)/TN/GL/03-01/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Comprehensive development of Roads, drains and footpath in Govindrajnagar Constituency under CMIDP for the year 2025-26 (Package-GRN-1)",real_procurement
+KPPP-1C993265ED,SERVICES,"BWCC/EE(GRN)/TN/GL/03-8/2025-26
+
+Consultancy services for Project Management Consultancy for the Work of Resurfacing to asphalt roads and repairs to concrete roads in bad reaches and improvements to drains and allied works in ward Jurisdiction in ward no 137 Marenahalli",real_procurement
+KPPP-D525537710,SERVICES,"Project Management Consultancy for Comprehensive development of roads, drains and footpath of Arterial and sub arterial roads in Vijayanagar Assembly Constituency. (Package-VJN-02)",real_procurement
+KPPP-A105486D69,GOODS,"Pocurement of DTC Maintenance Chart Plate - 20000 Nos as per the specifications
+
+Procurement of DTC Maintenance Plate - 20000 Nos as per the specifications.",real_procurement
+KPPP-836D323943,SERVICES,"Project Management Consultancy for Comprehensive Development of Park etc in Vijayanagar Assembly Constituency. (Package-VJN-03) (Action Plan No. 49, 50 & 51)",real_procurement
+KPPP-7A127A5214,GOODS,Procurement of Danger Plates - 20000 Nos as per the specifications.,real_procurement
+KPPP-649A4EA06D,SERVICES,"Project Management Consultancy for Comprehensive Development of Multipurpose Building, Storm Water Drain and other allied works in Vijayanagar Assembly Constituency. (Package-VJN-04) (Action Plan No. 61, 60, 52, 54, 55 & 58)",real_procurement
+KPPP-524E5CA66C,SERVICES,"Project Management Consultancy for Comprehensive Development of Multipurpose Building, Community halls and other allied works in Vijayanagar Assembly Constituency. (Package-VJN-01) (Action Plan No. 56, 57, 59, 63 & 64)",real_procurement
+KPPP-3F3BBC0116,SERVICES,"Project Management Consultancy for Comprehensive Development of Multipurpose Building, Play Grounds and other allied works in Vijayanagar Assembly Constituency. (Package-VJN-02) (Action Plan No. 62, 65 & 53)",real_procurement
+KPPP-25C7F0F49C,SERVICES,Providing House Keeping Services to All BBMP Office Buildings in Basavanagudi Constituency for the year 2025-26,real_procurement
+KPPP-0D13E36D5B,SERVICES,"Providing PMC Services for the work of Comprehensive developments of roads and Drains and other allied works in ward no 196(155),197(156),198(154) Under Chief Minister Infrastructure Grants (CMIDP) (Comprising of 5 works in G.O. BWCC Sl no 66,67,68,69 & 76) Package No-01-BG-2025-26",real_procurement
+KPPP-FE0ADC3C3A,SERVICES,Providing Security Services to GBA Head office Zone-2 Bengaluru Central City Corporation building at Hudson Circle For Three Years,real_procurement
+KPPP-377615A5E9,SERVICES,Providing PMC Services including Supervision Quality control for work Comprehensive Development of Roads and Resufacing of existing roads in Gunjur Kodathi Road 30 CDP Road from Gear School Road Madhuranagar ward from Varthur and New temple road in Nallurahali of Whitefield Division in Mahadevapura constituency under GOK Grants,real_procurement
+KPPP-1502ED42E3,SERVICES,Providing PMC Services including Supervision Quality control for work Comprehensive Development of Roads and other allied works in ward no 103 Whitefield and Ward NO 104 Varthur in Mahadevapura Constiuency Under GOK Grants,real_procurement
+KPPP-F3A9779B1C,SERVICES,"Providing PMC Services including Supervision & Quality control for Comphrensive Development and Improvements of Roads and Drains in Ganganagar Extension, Mutthappa Block, Pappanna Block, HMT Layout Phase - 1 and Surrounding areas, Vasanathappa Block, Giddappa Block, HMT Layout Phase - 2 and Surrounding areas in Ward No. 67, Ganganagar, 14th, 6th Cross 1st Block RT Nagar, 6th Main Road, 15th,16th and 17th Cross Road 2ndBlock RT Nagar, Dinnur, Ajappa Block and Surrounding areas, 2nd, 3rd, 4th, 5th
+
+Providing PMC Services including Supervision & Quality control for Comphrensive Development and Improvements of Roads and Drains in Ganganagar Extension, Mutthappa Block, Pappanna Block, HMT Layout Phase - 1 and Surrounding areas, Vasanathappa Block, Giddappa Block, HMT Layout Phase - 2 and Surrounding areas in Ward No. 67, Ganganagar, 14th, 6th Cross 1st Block RT Nagar, 6th Main Road, 15th,16th and 17th Cross Road 2ndBlock RT Nagar, Dinnur, Ajappa Block and Surrounding areas, 2nd, 3rd, 4th, 5th Cross Roads Matadahalli and Mariyappa Block, Lingappa Block and Surrounding areas in Ward No. 68, JC Nagar (Ward No 67 & 68 Package NO-03)",real_procurement
+KPPP-D96278A8AB,SERVICES,"Providing PMC Services including Supervision & Quality control for Improvements to Drains, Footpath and Resurfacing of Roads and Connecting Roads of Ward 64-Vishwanatha Nagenahalli, in Hebbal Assembly Constituency, Bengaluru North City Corporation, under CMIDP Scheme 2025-26 (Package-03)",real_procurement
+KPPP-B6958849CF,SERVICES,"Providing PMC Services including Supervision & Quality control for Improvements to Drains, Footpath and Resurfacing of Roads and Connecting Roads of Ward 61-radhakrishna Temple Ward and Ward No 62 Sanjaynagaar, in Hebbal Assembly Constituency, Bengaluru North City Corporation, underCMIDP Scheme 2025-26 (Package-01)",real_procurement
+KPPP-9E26C57945,GOODS,Procurement of Volvo Filters.,real_procurement
+KPPP-8D32C59414,SERVICES,"Providing PMC Services including Supervision & Quality control for Improvements to Drains, Footpath and Resurfacing of Roads and Connecting Roads of Ward 66-Chamundinagar and 67 Ganaganagara, in Hebbal Assembly Constituency, Bengaluru North City Corporation, under CMIDP Scheme 2025- 26 (Package-04)",real_procurement
+KPPP-7E2A305A00,SERVICES,"Providing PMC Services including Supervision & Quality control for Comphrensive Development and Improvements of Roads and Drains in Arallappa Layout, Guddadahalli, Bhuvaneshwari Nagar and Surrounding areas in Ward No. 64, Vishwanath Nagenahalli, Sunrise Colony, Seethappa Layout, BhuvaneshwariNagar, Nanjamma Layout, Hanuman Layout, Sanaulla Layout and Surrounding areas in Ward No. 65, Manorayanapalya, HMT Layout, Beerappa Block, Dinnur and Surrounding areas, Ex- Servicemen Colony, Kousar Nagar,Se
+
+Providing PMC Services including Supervision & Quality control for Comphrensive Development and Improvements of Roads and Drains in Arallappa Layout, Guddadahalli, Bhuvaneshwari Nagar and Surrounding areas in Ward No. 64, Vishwanath Nagenahalli, Sunrise Colony, Seethappa Layout, BhuvaneshwariNagar, Nanjamma Layout, Hanuman Layout, Sanaulla Layout and Surrounding areas in Ward No. 65, Manorayanapalya, HMT Layout, Beerappa Block, Dinnur and Surrounding areas, Ex- Servicemen Colony, Kousar Nagar,Seethappa Layout, Bhuvaneshwari Nagarand Surrounding areas inWardNo.66, Chamundinagar (Ward No 64, 65 &66 Package NO-02)",real_procurement
+KPPP-5B9BBED57E,SERVICES,"Providing PMC Services including Supervision & Quality control for Improvements to Drains, Footpath and Resurfacing of Roads and Connecting Roads of Ward 63-Hebbala and 65 Manorayanapalya in Hebbal Assembly Constituency, Bengaluru North City Corporation, under CMIDP Scheme 2025-26 (Package-02)",real_procurement
+KPPP-3572189FBE,SERVICES,"Providing PMC Services including Supervision & Quality control for Improvements to Drains, Footpath and Resurfacing of Roads and Connecting Roads of Ward 68-J C Nagar, in Hebbal Assembly Constituency, Bengaluru North City Corporation, under CMIDP Scheme 2025-26 (Package-05)",real_procurement
+KPPP-F10989AAAF,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package- 5 1. Improvements to Roads, Drains and Culverts at 1st and 2nd Main Roads Basappa Layout, Hennur Village Main Road, Gowdara Colony 1st A, 1st B Cross Roads, 5th Block 36th A, B and C Cross Roads in Ward No-76 Hennur 2. Improvements to Roads, Drains and Culverts at 1st, 2nd, 3rd, 4th, 5th, 6th, 7th and 11th Cross Roads Shivaramaiah Layout. 3rd Block 2nd, 8th, 11th A, 11th B, 12th and 13th Cross
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package- 5 1. Improvements to Roads, Drains and Culverts at 1st and 2nd Main Roads Basappa Layout, Hennur Village Main Road, Gowdara Colony 1st A, 1st B Cross Roads, 5th Block 36th A, B and C Cross Roads in Ward No-76 Hennur 2. Improvements to Roads, Drains and Culverts at 1st, 2nd, 3rd, 4th, 5th, 6th, 7th and 11th Cross Roads Shivaramaiah Layout. 3rd Block 2nd, 8th, 11th A, 11th B, 12th and 13th Cross Roads and 1st Main Road in Ward No-76 Hennur 3. Improvements to Roads and Drains at Veerannapalya 2nd Main 1st A Cross, Mahaboob Nagara 1st Cross, Ibrahim Saheb Street Main Road, Rashad Nagara 1st Main, Rashad Nagara 30kg 4th, 30kg 5th Cross, Umar Nagara 1st, 2nd, 3rd , 9th, 14th Cross Roads, Kuppuswamy Layout 1st Main Road in Ward No-77 Nagawara",real_procurement
+KPPP-D80F9E4942,SERVICES,"Providing PMC Services including Supervision, Quality control for Providing decorative Tusker Poles and Lights to the main roads and decorative Ornamental Poles and Lights in remaining parks of Yelahanka Assembly Constituency under CMIDP Scheme 2025-26",real_procurement
+KPPP-C75B5AAA2D,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package- 4 1. Improvements to Roads, Drains and Culverts at HBR 4th Block, 1st Main Road (Forest Road), 4th., 4th A Main Road and 2nd Cross Road in Ward No.76, Hennur 2. Improvements to Roads, Drains and Culverts at KHB Main Road From Railway Gate to ORR, Sandygappa Layout Cross Road and Veeranna palya Colony 2nd and 3rd Cross Roads in Ward No.77, Nagawara 3. Improvements to Roads, Drains and Culverts
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package- 4 1. Improvements to Roads, Drains and Culverts at HBR 4th Block, 1st Main Road (Forest Road), 4th., 4th A Main Road and 2nd Cross Road in Ward No.76, Hennur 2. Improvements to Roads, Drains and Culverts at KHB Main Road From Railway Gate to ORR, Sandygappa Layout Cross Road and Veeranna palya Colony 2nd and 3rd Cross Roads in Ward No.77, Nagawara 3. Improvements to Roads, Drains and Culverts from Indira Canteen to BSNL Office (SWD Service Road) in HBR Layout 2nd Block in Ward No.78, HBR layout 4. Improvements to Roads, Drains and Culverts at HBR 2nd Block, JSS Public School Road, 6th Main, 2nd A, 3rd A, 4th A, 5th A, 5th B, 2nd, 3rd, 4th Cros Roads in Teachers Colony in Ward No.78, HBR layout",real_procurement
+KPPP-A7456D7562,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package-3 1. Improvements to Roads and Footpath (Both Side) of Chikka Banasawadi Main Road from Bata Show Room to 3rd Cross Chikkabanasawadi in Sarvagna Nagara Division 2. Improvements to Drains and Footpath at 4th Cross OMBR Layout from 7th Main to Channasandra Main Road and 7th Main, Babusapalya, HRBR Layout in Sarvagna Nagara Division 3. Improvements to Footpath and Drains at 2nd Cross HRBR 1st Block
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package-3 1. Improvements to Roads and Footpath (Both Side) of Chikka Banasawadi Main Road from Bata Show Room to 3rd Cross Chikkabanasawadi in Sarvagna Nagara Division 2. Improvements to Drains and Footpath at 4th Cross OMBR Layout from 7th Main to Channasandra Main Road and 7th Main, Babusapalya, HRBR Layout in Sarvagna Nagara Division 3. Improvements to Footpath and Drains at 2nd Cross HRBR 1st Block from 7th Main to 100 Feet Road in Sarvagna Nagara Division 4. Improvements to Roads, Drains and Culverts at Grace Garden 1st Cross, Raghavendra Nagara 1st, 2nd and 3rd Cross Roads in Ward No.76, Hennur 5. Improvements to Roads, Drains and Culverts at HBR Layout 4th Block, 4th Main Road (VBR College Road) and 5th Block 24th Cross Road",real_procurement
+KPPP-817E92D1FD,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package- 6 1. Improvements to Drain and Asphalting CC to Roads at Ajmallappa layout 2nd F, 1st A, 1st B Cross BDA layout, 3rd A Main, Ramamurthy Road, 3rd Main, 1st, 2nd and 4th Main Keerthi layout, 1st, 5th, 6th and 11th Crossn Hennur main road, 1st A, B Cross, 2n Cross Roads, Kanakadasa Road, 14th Cross, 2nd Main Ajmallappa Layout, CMR PU College Road in Ward No.80, Kacharakanahalli.
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Package- 6 1. Improvements to Drain and Asphalting CC to Roads at Ajmallappa layout 2nd F, 1st A, 1st B Cross BDA layout, 3rd A Main, Ramamurthy Road, 3rd Main, 1st, 2nd and 4th Main Keerthi layout, 1st, 5th, 6th and 11th Crossn Hennur main road, 1st A, B Cross, 2n Cross Roads, Kanakadasa Road, 14th Cross, 2nd Main Ajmallappa Layout, CMR PU College Road in Ward No.80, Kacharakanahalli. 2. Improvements to Drain and Asphalting CC to Roads at 2nd Cross, 5th Cross, 5th main, 6th Cross Kamanahalli, 5th A Cross ,7th B Main HRBR 1ST Block, 5th A Cross , 5th D Main HRBR 2nd block (from CMR main to Xaviers studio), 3rd B Cross, 3rd C Cross, 3rd D Cross, 6th A main, 2nd A Cross, 5th C Cross, 5th B Cross, 1st Cros, 4th Cross, 6th B Main, 5th Cross, 6th Cross in Ward No.81, Kammanahalli.",real_procurement
+KPPP-F75957CDC1,GOODS,Procurement of 11 KV Horizontal Cross arms GI Type,real_procurement
+KPPP-EE69D78758,SERVICES,"Providing PMC Services including Supervision Quality control for work of Comprhensive Development of Arterial and sub arterial and drains and other allied works in Vishveshwaraiah main road 2nd main Doddanekkundhi Industrial estate from Graphite India main road to Vishveshwaraiah Main road 2nd Main Rado industrial works and in EPIP main road via Vydehi hospital from Graphite India road to ITPL Main road Big Bazaar Junction and in Garudacharpalya link road from Graphite india main road to Garudac
+
+Providing PMC Services including Supervision Quality control for work of Comprhensive Development of Arterial and sub arterial and drains and other allied works in Vishveshwaraiah main road 2nd main Doddanekkundhi Industrial estate from Graphite India main road to Vishveshwaraiah Main road 2nd Main Rado industrial works and in EPIP main road via Vydehi hospital from Graphite India road to ITPL Main road Big Bazaar Junction and in Garudacharpalya link road from Graphite india main road to Garudacharpalya in Mahadevapura",real_procurement
+KPPP-B9D1D4B448,SERVICES,Providing PMC Services including Supervision Quality control for work of Package-01 Comprehensive Development of Roads and drains and other allied works in wardno.98.Hoodi.99.Byrathi 100.Garudacharpalya 101.Doddanekkundhi 102.AECS layout 97.Kadugudi 103.Whitefield 104.Varthur 105.Munnekolala 106.Marathahalli and 107 Bellanduru in Mahadevapura Constituency under District incharge Minister Grants 2024.25 51 works,real_procurement
+KPPP-4D95839C9C,SERVICES,"Providing PMC Services including Supervision Quality control for work of Construction of CC roads and CC Drains at Approach Roads and surrounding areas in Hoodi Ward no 98 Hoodi Thigalarapalya Basavannanagara Seetharamanapalya and Pattandur agrahara in SC ST colony Block no as per 2011 census 27 57 18 1 18 2 36 24 25 58 and Byrathi ward no 99 Belathur Colony Kumbena agrahara colony Kodigehalli colony Ayyapanagara 1st Block colony Bilishivale and Byrathi bande in SC.ST colony Block no 201
+
+Providing PMC Services including Supervision Quality control for work of Construction of CC roads and CC Drains at Approach Roads and surrounding areas in Hoodi Ward no 98 Hoodi Thigalarapalya Basavannanagara Seetharamanapalya and Pattandur agrahara in SC ST colony Block no as per 2011 census 27 57 18 1 18 2 36 24 25 58 and Byrathi ward no 99 Belathur Colony Kumbena agrahara colony Kodigehalli colony Ayyapanagara 1st Block colony Bilishivale and Byrathi bande in SC.ST colony Block no 2011 census 21 26 100 154 162",real_procurement
+KPPP-D605B05FB7,GOODS,Procurement of Chain saw,real_procurement
+KPPP-8701613FC2,SERVICES,"Providing PMC Services including Supervision, Quality control for Construction of ESI Hospitals, BBMP Office Building at Koramangala 5th Block, Ambedkar Samudhaya Bhavana and Additional Improvements to Samudhaya Bhavana and Improvements to Roads, drains, Footpath and over all developments at ward No. 177, 178, 179, 180 and surrounding works in BTM Layout Constituency (Package No. 03)",real_procurement
+KPPP-B6AE938E6C,SERVICES,"Providing PMC Services including Supervision, Quality control for Comprehensive Development of Roads and Drains and other allied works in Chelekere Ward&Hoaramvu Ward in K.R.Pura Constituency under GOK Grants 2025-26",real_procurement
+KPPP-A26DE5B277,SERVICES,"Providing PMC Services including Supervision, Quality control for the Resurfacing of existing Road and Improvements of Drain in wind tunnel road Yamlur road and via Kempapura Yamaluru to old Airport road (Yamuluru Junction) in Mahadevapura Division MRH Package-1",real_procurement
+KPPP-900191443F,SERVICES,"Providing PMC Services including Supervision, Quality control for the Resurfacing and Improvements of Drain and footpath of major roads in Munekolal Bellanduru and Panathur ward of Marathahalli Division MRH - Package 2",real_procurement
+KPPP-670043EA1B,SERVICES,"Providing PMC Service including supervision quality control for work of Comprehensive development of roads and drains and other allied works in Marathahalli Ward, Bellanduru Ward and Munnekollala ward in Mahadevapura constituency under GOK Grants",real_procurement
+KPPP-0444CC56BE,SERVICES,"Providing PMC Services including Supervision, Quality control for Comprehensive Development of Arterial & Sub arterial Roads, Drains and Footpath Development, other allied works in Horamavu division, Agara Babusapalya main road from ORR till Agara Railway Track, Kristu Jayanthi College road from K Narayanapura Cross( Hennur Bagalur main roadd) till Hanumanthegowda Circle & HAL Division Kaggadasapura main road from Indeera Canteen till railway level Crossing road in K.R.Pura Assembly
+
+Providing PMC Services including Supervision, Quality control for Comprehensive Development of Arterial & Sub arterial Roads, Drains and Footpath Development, other allied works in Horamavu division, Agara Babusapalya main road from ORR till Agara Railway Track, Kristu Jayanthi College road from K Narayanapura Cross( Hennur Bagalur main roadd) till Hanumanthegowda Circle & HAL Division Kaggadasapura main road from Indeera Canteen till railway level Crossing road in K.R.Pura Assembly Constituency under GOK Grants 2025-26",real_procurement
+KPPP-7EEF1C5185,GOODS,"Procurement of 11 kV, 200 Amps Single Break GOS",real_procurement
+KPPP-5E3B3766A4,SERVICES,"Work of providing project monitoring Consultancy services for Design, Drawing, Construction and Supervision of water supply and sewerage infrastructure works",real_procurement
+KPPP-F80C1A8638,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for BESCOM LOT 4",real_procurement
+KPPP-BB01E9428B,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Bengaluru Rural Circle LOT 2",real_procurement
+KPPP-A01FDFFBD0,SERVICES,"Providing PMC Services including Supervision, Quality control for Comprehensive development of drains, footpath and Asphalting to Arterial, Sub-Arterial roads and connecting roads of Ramamurthy Nagara Division-Package No-02 (Annexure-2 GO Sl. No.21, 23 & 26) for the year 2025-26",real_procurement
+KPPP-8559DD6AAC,SERVICES,"Consultancy Services for Project Management Consultancy for the work of Construction of New and Additional floor to BBMP School and PU college buildings at Banappa Park, Mothinagar, Chamarajapete, Kasturibanagar and Vijayanagara Bengaluru",real_procurement
+KPPP-76468424E5,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for BESCOM LOT 2",real_procurement
+KPPP-5A61C1B8E1,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for BESCOM LOT 3",real_procurement
+KPPP-4EADC09C8E,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Bengaluru Rural Circle LOT 1",real_procurement
+KPPP-2902312315,SERVICES,"Providing PMC Services including Supervision, Quality control for Comprehensive development of drains, footpath and Asphalting to Arterial, Sub-Arterial roads and connecting roads of Ramamurthy Nagara Division-Package No-01 (Annexure-2 GO Sl. No.17, 22, 27 & 31) for the year 2025-26",real_procurement
+KPPP-1022085F8A,SERVICES,"Providing PMC Services including Supervision, Quality control for Improvements to drains and Asphalting to ward roads in Ramamurthy Nagara Division-Package-01 (GO. Annexure-2 sl.no.20, 21, 22, 23, 24, 25 & 26) for the year 2025-26",real_procurement
+KPPP-8FC4AA0055,SERVICES,"Operation of Bengaluru West City Corporation Owned Padel Court in Sadashivnagar, Bengaluru",real_procurement
+KPPP-0292F95CF8,SERVICES,"Mapping of buildings and campuses using Total Stations documenting floor-wise land utilization area statements within the jurisdiction of Bengaluru North City Corporation
+
+Mapping of buildings and campuses using Total Stations & documenting floor-wise land utilization area statements within the jurisdiction of Bengaluru North City Corporation",real_procurement
+KPPP-C234DEE0EA,SERVICES,"Providing PMC Services including Supervision, Quality control for work of Kadugudi Package1Comprehensive Development of Roads and Drains,other allied works in ward no.98Hoodi in MDP.2Comprehensive Development of Roads and Drains ,other allied works in ward no.99Byrathi in MDP 3Comprehensive Development of Roads and Drains,other allied works in ward no.98Hoodi and in ward no.99Byrathi MDP 4Comprehensive Development of Roads and Drains ,other allied works in ward no.97KGD in MDP",real_procurement
+KPPP-9789BCF29F,SERVICES,Availing Graduate/Diploma Engineers for Bangalore Smart Infrastructure Limited White Topping division,real_procurement
+KPPP-62613B71C9,SERVICES,"Providing PMC Services including Supervision, Quality control for the work of Comprehensive Development of Roads and Drains of Existing Road and Improvements of Drain to balance portion of Blessing Garden from Hennur Bagalur road to Byrathi village road, Basavanna Nagar Main Road EPIP Industrial Area Road (SAP Labs Road Number 2 and Satya Sai Hospital Road) from ITPL Main Road (Near Hoodi Signal) to ITPL Main Road (State Highway) and ITPL Main Road from Phoenix Mall Mahadevapura to Hopefarm circ
+
+Providing PMC Services including Supervision, Quality control for the work of Comprehensive Development of Roads and Drains of Existing Road and Improvements of Drain to balance portion of Blessing Garden from Hennur Bagalur road to Byrathi village road, Basavanna Nagar Main Road EPIP Industrial Area Road (SAP Labs Road Number 2 and Satya Sai Hospital Road) from ITPL Main Road (Near Hoodi Signal) to ITPL Main Road (State Highway) and ITPL Main Road from Phoenix Mall Mahadevapura to Hopefarm circle",real_procurement
+KPPP-145C33CB53,SERVICES,Providing Assistant Engineer (Ele) and Junior Engineer (Ele) for BSCC Electrical Division on Outsource Basis for 11 Months,real_procurement
+KPPP-F3D15206E8,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive Development to roads, drains, Culverts, and Asphalting to roads at Shopia School, Shivraj Road, Vijaya Lakshmi back side roads, D.J.Halli Market and surrounding areas cross roads in ward no 70 Kushalanagar & 71 Muneshwarnagar (Govt sl no 48,51,53,55) (Package No 5)",real_procurement
+KPPP-A022D27661,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive Development to roads, drains, Culverts and Asphalting to roads at YMC Public School, Chikkanna Layout, Muslim colony 4th cross, D.J.Halli old police station / Munibyrappa layout, Shivraj road, Shahadaab Nagara Cross roads, Coffee Board Colony, S R Block, Vishveshwaraiah layout main and cross road, Hanumanthappa Layout, cross roads, Cavery nagar 3rd, 4th 6th main and cross roads Package No 1
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive Development to roads, drains, Culverts and Asphalting to roads at YMC Public School, Chikkanna Layout, Muslim colony 4th cross, D.J.Halli old police station / Munibyrappa layout, Shivraj road, Shahadaab Nagara Cross roads, Coffee Board Colony, S R Block, Vishveshwaraiah layout main and cross road, Hanumanthappa Layout, cross roads, Cavery nagar 3rd, 4th 6th main and cross roads, Munimarappa garden, Cross roads and surrounding areas in ward no 70 Kushalanagar, 71 Muneshwarnagar, 69 K B Sandra (Govt Sl No 47,50,52,56,57,58,59,60,62,63,64,67) (Package No 1)",real_procurement
+KPPP-5E609C506B,SERVICES,"Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive Development to roads, drains and Asphalting roads from Shampura Village to Via (LR Bande Office to Govindapura Railway gate, Dinnur Main Road From Starm Water Drain, Via Kavalbyrasandra Govt School Upto Shampura Village, Amc Road Venkateshwara Swami Temple To Ambedkar Medical College, KHB Main Road From Dinnur Main Road Pushpanjali Theatre To Veeran Palya Railway Gate Package No 01 20 Cr
+
+Consultancy Services for Project Management including Supervision, Quality control (PMC) for Comprehensive Development to roads, drains and Asphalting roads from Shampura Village to Via (LR Bande Office to Govindapura Railway gate, Dinnur Main Road From Starm Water Drain, Via Kavalbyrasandra Govt School Upto Shampura Village, Amc Road Venkateshwara Swami Temple To Ambedkar Medical College, KHB Main Road From Dinnur Main Road Pushpanjali Theatre To Veeran Palya Railway Gate, Sultanapalya Main Road From Dinnur Main Road To Manorayanapalya Arch, Assaye Road Cross Road & 2nd Cross Promenade Road And Cross Road, Wheeler Road Cross Roads, Cleveland Town Road, Promenade Road From Neethaj To St . Johns Church Road & Surrounding area in ward no 69 Kavalbyarsandra, 70 Kushalnagar, 75 Pulikeshinagar (Govt Sl No. 58, 59, 60, 61, 62, 63, 64, 65, 66) Package No 01",real_procurement
+KPPP-679FE69583,GOODS,Supply of Insulated GOS Operating Handle/Rod as per tender specification,real_procurement
+KPPP-6F73D10471,SERVICES,"Engaging Personal Assistant, Graduate/Project assistant/Data Entry Operator, Office attenders Manpower services on outsource basis in BESCOM",real_procurement
+KPPP-4D808B38C7,SERVICES,Providing PMC Services including Supervision Quality control for Construction of Flood Protection Structures to Storm Water Drain including RCC Retaining walls Water retention Structures Nature Based Solutions Structures Culverts and Bridges Under Karnataka Water Security and Resilience Program KWSRP With Externally Funded Project World Bank ln Mahadevapura Package04 of Mahadevapura Zone,real_procurement
+KPPP-24A34C8D66,SERVICES,"Providing PMC Services including Supervision, Quality control for Construction of flood protection structures to Storm Water Drain including RCC Retaining walls, Water retention structures, Nature based solution structures/Bridges and culverts under Karnataka Water Security and Resilience Programme (KWSRP) with externally funded projects (World Bank) in Rajarajeshwari nagar zone Package-1",real_procurement
+KPPP-E330004024,SERVICES,"Providing PMC Services for Comprehensive Development works to roads drains footpath Repairs to Building and construction of culverts and Improvements of drains in Narayangowda Layout, BTM Ist stage Roopenanagara, Vishya Bank colony Puspa Layout HBCS Layout BTM 2nd Stage and Resurfacing to ORR from Jayadeva to Silk Board 31st Main Road and other Improvement works in Surrounding areas of Adugodi BTM Layout and Koramanagala Sub Division in BTM Layout Constituency (No of 09 Works) Package No 06
+
+Providing PMC Services including Supervision, Quality control for Comprehensive Development works to roads drains footpath Repairs to Building and construction of culverts and Improvements of drains in Narayangowda Layout, BTM Ist stage Roopenanagara, Vishya Bank colony Puspa Layout HBCS Layout BTM 2nd Stage and Resurfacing to ORR from Jayadeva to Silk Board 31st Main Road and other Improvement works in Surrounding areas of Adugodi BTM Layout and Koramanagala Sub Division in BTM Layout Constituency (No of 09 Works) Package No 06",real_procurement
+KPPP-BFCA9DDE14,SERVICES,"Providing PMC Services including Supervision, Quality control for Construction of Samudhaya and Additional Floor to Kempegowda Samudhaya Bhavana at ward No. 176 and 174 Ejipura School, RCC Box drain at Service Road from 5th Main Road to HSR Signal and Comprehensive development of Roads, drains, Culverts and other Improvements in BTM Layout Constituency (Package No. 04)",real_procurement
+KPPP-491A98B4EF,SERVICES,"Providing PMC Services for Comprehensive Development works to roads drains footpath Repairs to Building and construction of culverts in Madduramma colony repair works to AEE Office BTM Layout improvement works to Priyadarshini Park and other works in Balajinagara Ist ABCD cross, Venkateshwara Layout, Jogi colony in ward No 152 and Resurfacing to Adugodi Main road and 8th cross road BTM 1st Stage and other Improvement works in Surrounding areas of Adugodi, BTM Layout and Koramanagala Package No05
+
+Providing PMC Services including Supervision Quality control for Comprehensive Development works to roads drains footpath Repairs to Building and construction of culverts in Madduramma colony repair works to AEE Office BTM Layout improvement works to Priyadarshini Park and other works in Balajinagara Ist ABCD cross, Venkateshwara Layout, Jogi colony in ward No 152 and Resurfacing to Adugodi Main road and 8th cross road BTM 1st Stage and other Improvement works in Surrounding areas of Adugodi, BTM Layout and Koramanagala Sub Division in BTM Layout Constituency (No. of 7 Works) Package No 05",real_procurement
+KPPP-33F2F6219C,SERVICES,"Providing PMC Services for ComprehensiveDevelopmentworkstoroads,drains, footpath,RepairstoBuildingandconstructionofculvertsDevelopmentofBethanyground and BMonaandotherParksandPlaygroundsinBTMLayoutConstituencyandImprovementsofdrainsinVGSLayoutSTBed,AshwiniLayout,7thBlockKoramanagala,GrapeGarden,Nadugudde,Srinivagilu,Venkatapura,Jakkasandra,HSR5thSector,TeacherColonyandResurfacingto7thcrossEjipuraMainroad,andotherImprovementworksinAdugodi,BTMLayoutandKoramanagala Package No 07
+
+Providing PMC Services including Supervision, Quality control for Comprehensive Development works to roads drains footpath Repairs to Building and construction of culverts Development of Bethany ground and B Mona and other Parks and Play grounds in BTM Layout Constituency and Improvements of drains in VGS Layout ST Bed Ashwini Layout 7th Block Koramanagala Grape Garden, Nadugudde, Srinivagilu, Venkatapura, Jakkasandra, HSR 5th Sector, Teacher Colony and Resurfacing to 7th cross Ejipura Main road, and other Improvement works in Surrounding areas of Adugodi, BTM Layout and Koramanagala Sub Division in BTM Layout Constituency (No. of 7 Works) Package No 07",real_procurement
+KPPP-D01FC79CF9,SERVICES,"Providing PMC Services including Supervision, Quality control for Comprehensive Developments of Arterial & Sub Arterial raods darins and other allied works in K R Pura Division under GOK Grants Pacakge-2",real_procurement
+KPPP-534476DD5A,SERVICES,"Providing PMC Services including Supervision, Quality control for Comprehensive Developments of Arterial & Sub Arterial raods darins and other allied works in K R Pura Division under GOK Grants Pacakge-1",real_procurement
+KPPP-1FB6A2FE6B,SERVICES,"Providing PMC Services including Supervision, Quality control for Comprehensive Developments of Roads, drains and other allied works in K R Pura & Basavanapura works in K R Pura Assembly Constituency under GOK Grants, Go annexture Sl No 27, 28, 29, 30, 31 & 32 For the year 2025-26",real_procurement
+KPPP-DEF164154A,SERVICES,Deployment of Manpower for Project Management Consultants (PMC) and review of documents for the proposed 100 MLD STP and 25 MLD TTP at Byramangala,real_procurement
+KPPP-8B5ED5A82B,SERVICES,Providing Staff for Revenue & IT Work for Zone - 1 & Zone - 2 of Bengaluru North City Corporation,real_procurement
+KPPP-2A795B02E7,SERVICES,Operation and Maintenance of wet waste processing plant of 150 TPD Capacity located at Lingadheeranahalli (CALL-3),real_procurement
+KPPP-CBF5315BCF,GOODS,"Supply of 11KV 5KN Pin Insulators as per tender Specification, GTP and Drawings",real_procurement
+KPPP-5B41414608,GOODS,Short term re-Tender for the Supply of Combined vaccine 5 in 1 for stray dogs,real_procurement
+KPPP-3FCDA09486,GOODS,"Work of supply of chemical, consumables, glasswares and bacteriological items to CWTL, OMBR and JWTL water testing labouratories under EE QA division",real_procurement
+KPPP-1C6CA65820,GOODS,"Work of supply of Chemical, Glasswares, Consumables and Bacteriological items to newly setup Peenya Water Testing Laboratory under EE(QA) division
+
+Work of supply of Chemical, Glasswares, Consumables and Bacteriological items to newly setup Peenya Water Testing Laboratory under EE QA division",real_procurement
+KPPP-B38AFB02C8,GOODS,"Procurement of Pre-Stressed Tubular Spun Pole - 11 Mtr Long, 500 Kg WL",real_procurement
+KPPP-B1655A251F,GOODS,Supply of DPTC sets for 25/63/100/300 KVA 4/5 Star rated Transformers on 9mtr long 300Kg W/L PSCC Poles-GI,real_procurement
+KPPP-740FCD19C4,GOODS,Supply of Electrical safety Helmet with Induction sensor as per tender specification,real_procurement
+KPPP-AC1ECDEDB2,GOODS,Supply of FRP Telescopic Discharge Rod as per tender Specifications,real_procurement
+KPPP-7C9DD9E56B,GOODS,Work of supply of Chromogenic Coliform medium sterile membrane filter test kit at CWTL and OMBR Water Testing Laboratories under EE QA Division,real_procurement
+KPPP-61B137F612,GOODS,Work of supply of Chromogenic Coliform medium sterile membrane filter test kit at NABL Accrediated Jayanagar Water Testing Laboratory under EE QA Division,real_procurement
+KPPP-301D9AF44F,GOODS,"Supply of Calcium hypochlorite and sodium hypochlorite for the Installed dosing Calcium hypochlorite and sodium hypochlorite units at various locations
+
+Work of Supply of Calcium hypochlorite and sodium hypochlorite for the Installed dosing Calcium hypochlorite and sodium hypochlorite units at various locations of distribution network to ensure the residual chlorine of 0.2 ppm at the tail end of the consumer",real_procurement
+KPPP-91126E8198,GOODS,Supply of 5 Cum Capacity of Garbage Suction Machine for Bengaluru North City Corporation,real_procurement
+KPPP-6AAA228AAE,GOODS,"Request for Proposal for Procurement of Desktop for BDA
+
+Request for Proposal for Procurement of AIO Computers and Multifunction Printers for BDA",real_procurement
+KPPP-98AC54E6A9,GOODS,"Procurement of Anchor Rods using12mm rounds/Guy Rod-GI
+
+Procurement of Anchor Rods using 12mm rounds/Guy Rod-GI",real_procurement
+KPPP-12550FE4FD,GOODS,Procurement of Volvo Engine Spares,real_procurement
+KPPP-FF368A5223,GOODS,Supply of RCC/PSCC Pole Clamps - GI,real_procurement
+KPPP-9060F701AE,GOODS,Supply of HT ST Support 50x8 mm Flat - GI,real_procurement
+KPPP-FE10C4F448,GOODS,"Supply of 11 kV, Special 3 Pin Cross Arms - GI",real_procurement
+KPPP-C46D450755,GOODS,Supply of LT 2 Pin Cross Arms- GI,real_procurement
+KPPP-D9829876CB,GOODS,Supply of LT Four Pin Cross Arms- GI,real_procurement
+KPPP-9743E76FA3,GOODS,Procurement of Latest model of 6000Lts capacity SS-304 Water Tanker assembled on BS-6 Truck Chassis or the latest upgraded chassis as per norms in complete for North Zone,real_procurement
+KPPP-962B052B97,GOODS,Procurement of Latest model of 6000Lts capacity SS-304 Water Tanker assembled on BS-6 Truck Chassis or the latest upgraded chassis as per norms in complete for South Zone,real_procurement
+KPPP-6363677DDE,GOODS,Procurement of Latest model of 6000Lts capacity SS-304 Water Tanker assembled on BS-6 Truck Chassis or the latest upgraded chassis as per norms in complete for West Zone,real_procurement
+KPPP-1C5DC917A9,GOODS,Procurement of Latest model of 6000Lts capacity SS-304 Water Tanker assembled on BS 6 Truck Chassis or the latest upgraded chassis as per norms in complete for East Zone,real_procurement
+KPPP-B9FFCFD757,GOODS,"Supply of 11kV 45KN Polymeric Disc Insulator as per tender specification, GTP and Drawings.",real_procurement
+KPPP-F930B24A99,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Davanagere Circle LOT 2",real_procurement
+KPPP-D2BF8ABA4F,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Kolar Circle LOT 1",real_procurement
+KPPP-C6FCCD69DB,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Tumkur Circle - LOT 2",real_procurement
+KPPP-B4762FC961,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for BMAZ & Ramanagara Circle LOT 2",real_procurement
+KPPP-96F9EDB2A4,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Tumkur Circle LOT 1
+
+Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Tumkur Circle-LOT 1.",real_procurement
+KPPP-33953C9DEF,GOODS,"Design, Manufacturing and Supply of 25 kVA Star 1 (4 star) rated, 11kV/433V, 3Phase, 50 Cycle, Aluminium wound CRGO Core Distribution Transformers as per Tender Specification, GTP and Drawing - Bangalore Rural Circle",real_procurement
+KPPP-2E85B9FA2C,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Kolar Circle LOT 2",real_procurement
+KPPP-2C4033198E,GOODS,"Design, Manufacturing and Supply of 25 kVA Star 1 (4 star) rated, 11kV/433V, 3Phase, 50 Cycle, Aluminium wound CRGO Core Distribution Transformers as per Tender Specification, GTP and Drawing - Kolar Circle",real_procurement
+KPPP-2A64E927AB,GOODS,"Procurement of RCC Pole 9 Mtr Long, 145 Kg WL for BRAZ.
+
+Procurement of RCC Pole 9 Mtr Long, 145 Kg WL for BRAZ",real_procurement
+KPPP-13E97753CD,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Ramanagara Circle LOT 1",real_procurement
+KPPP-087809B109,GOODS,"Procurement of PSCC Pole 9 Mtr Long, 200 Kg WL for Davanagere Circle LOT 1",real_procurement
+KPPP-01D95FD757,GOODS,"Procurement of RCC Pole 9 Mtr Long, 145 Kg WL for CTAZ",real_procurement
+KPPP-6D57436BEA,GOODS,Procurement of Rabbit ACSR Conductor- BRC and Ramanagara Circle.,real_procurement
+KPPP-6495211C36,GOODS,Procurement of Rabbit ACSR Conductor - Tumkur Circle.,real_procurement
+KPPP-31634BD6C1,GOODS,Procurement of Rabbit ACSR Conductor - Davanagere Circle.,real_procurement
+KPPP-510A4A3048,GOODS,Short term Re-Tender For The Supply of Sewing machine,real_procurement
+KPPP-FEBC4C5BE8,GOODS,Short Term Tender for the supply of WALK-IN-COOLERS to Animal Husbandry BBMP for the year 2024-25,real_procurement
+KPPP-50DDCA6F17,GOODS,Supply of food and Snacks for BBMP Functions and Meetings,real_procurement
+KPPP-B74A5D6B1E,GOODS,Tender for the supply of Portable Health Laboratory with 70 plus parameters,real_procurement
+KPPP-A56A2E6561,GOODS,"Procurement of Wheel Bolts, Nuts and Axle Studs",real_procurement
+KPPP-4375516201,GOODS,Short Term Tender for the supply of Ice Lined Refrigerators to Six Zones of BBMP For the year 2024-25,real_procurement
+KPPP-4867A1F9CA,GOODS,"Procurement of 7Nos of BS-VI Chassis of Gross Vehicle Weight GVW not less than16 Ton south zone
+
+Procurement of 7Nos of BS-VI Chassis of Gross Vehicle Weight GVW not less than16 Ton suitable to mount 8000litres capacity Combination Machines Suction Cum jetting to carry 6000litres of water 2000litres of Sewage east zone",real_procurement
+KPPP-03A35E7FCE,GOODS,"Procurement of 7Nos of BS-VI Chassis of Gross Vehicle Weight GVW not less than16 Ton West zone
+
+Procurement of 7Nos of BS-VI Chassis of Gross Vehicle Weight GVW not less than16 Ton suitable to mount 8000litres capacity Combination Machines Suction Cum jetting to carry 6000litres of water 2000litres of Sewage",real_procurement
+KPPP-5B64CB877A,GOODS,Procurement of 500 MT of 900 Kg Capacity cylinder & 50 MT of 100 Kg capacity cylinders of Liquid Chlorine,real_procurement
+KPPP-BC7AD5A40C,GOODS,"Water Saving Aerator with Maximum flow rate of 3LPM
+
+procurement of 500000Nos of water saving with maximum flow rate of 3LPM",real_procurement
+KPPP-6D9463F9BF,GOODS,Work of procurement of Oil & Lubricants for operation and maintenance of pump house at T K Halli.,real_procurement
+KPPP-2B8A9DB6F9,GOODS,Tender for the Supply of Injection Ferric Carboxymaltose,real_procurement
+KPPP-292A591AE3,GOODS,"Supply of Vehicle Mounted Fully Automated HT and LT Underground Cable Fault Locating Equipment Suitable for Locating Fault upto 33 kV having capacity of 3000 Joules for BMAZ Area, BESCOM",real_procurement
+KPPP-19B5756EB6,GOODS,"Supply of Vehicle Mounted Fully Automatic HT and LT Underground Cable Fault Locating Equipment Suitable for Locating Fault upto 33 kV as per Tender Specifications having capacity of 2000 Joules for BRAZ & CTAZ Area, BESCOM",real_procurement
+KPPP-72CB34F7CE,GOODS,"Supply, installation and maintenance of Smart Hybrid Classroom Solutions at Various BBMP Schools",real_procurement
+KPPP-98AB45FBDC,GOODS,"Tender for the supply of furnitures, instruments and other items to 20 namma clinics of BBMP",real_procurement
+KPPP-0EDC52E6B5,GOODS,Short term reTender for the supply of chemicals to mosquito control activites in the Bommanahalli Zone of BBMP for the year 2024-2025,real_procurement
+KPPP-5E6985297D,GOODS,Providing and fixing of 27000Rmt of 19mm dia Thermoplastic Sewer hose as per specification for combined jetting/ suction machine.,real_procurement
+KPPP-00963ED57E,GOODS,"Procurement & Commissioning of CT & PT Test Bench
+
+Procurement & Commissioning of CT & PT Test Bench for MT Divisions BMASZ, BRAZ & CTAZ of BESCOM",real_procurement
+KPPP-3007AA1327,GOODS,"Supply of 16T GVW, BS-VI, 24ft Long Customised Body 6 Wheel Truck as per Tender Specification",real_procurement
+KPPP-5E0ED7A782,GOODS,Tender for the supply of water filter to namma clinics of BBMP.,real_procurement
+KPPP-20527CC74D,GOODS,"Tender for the supply of uniforms, personal protective items to namma clinics of BBMP",real_procurement
+KPPP-5BF9019647,GOODS,"Suction Cum Jetting Machines of 6000 litres capacity
+
+Procurement of 8Nos of Suction Cum Jetting Machines of 6000 litres capacity to carry 4000 litres of water and 2000 litres of sewage to be mounted on suitable BS VI chassis provided by Board including equipment maintenance for 5years plus one year Warranty period",real_procurement
+KPPP-4AA3EA71C8,GOODS,"procurement of 5 nos of suction cum Jetting machines of 8000 litres capacity
+
+procurement of 5 nos of suction cum Jetting machines of 8000 litres capacity to carry 6000 litres of water and 2000 litres of sewage to be mounted on suitable BS VI chassis provided by Board including equipment maintenance for 1 year Warranty period plus 5year",real_procurement
+KPPP-4F0CD902C4,GOODS,Tender for the Supply of Combined vaccine 5 in 1 for stray dogs,real_procurement
+KPPP-D04B7ECC2B,GOODS,"Design, Manufacturing, Testing and Supply of 25 kVA Star 1 4 star rated, 11kV/433V, 3Phase, 50 Cycle, Aluminium wound CRGO Core Distribution Transformers - Lot-4",real_procurement
+KPPP-B32DAD5676,GOODS,"Design, Manufacturing, Testing and Supply of 25 kVA Star 1 4 star rated, 11kV/433V, 3Phase, 50 Cycle, Aluminium wound CRGO Core Distribution Transformers - Lot-6",real_procurement
+KPPP-A941306BAF,GOODS,"Design, Manufacturing, Testing and Supply of 25 kVA Star 1 4 star rated, 11kV/433V, 3Phase, 50 Cycle, Aluminium wound CRGO Core Distribution Transformers - Lot-5",real_procurement
+KPPP-0A4372D5AE,GOODS,"Short term Tender for the supply of chemicals to mosquito control activites in the East zone of BBMP for the year 24-25
+
+short term Tender for the supply of chemicals to mosquito control activites in the East zone of BBMP for the year 24-25",real_procurement
+KPPP-E77CF5B436,GOODS,Tender for the supply of Glucometer with strips to namma clinics of BBMP,real_procurement
+KPPP-19A42ACA02,GOODS,Tender for the supply of Biomedical waste bins 3 numbers with trolley and Biomedical waste covers 288 per unit to namma clinics of BBMP,real_procurement
+KPPP-D1DAB3CCE5,GOODS,"Tender for the supply of Hba1c analyser with strips, and Glucometer with strips",real_procurement
+KPPP-85127C1E76,GOODS,Tender for the Supply of spectacles to Senior citizens of BBMP zone for the year 24-25,real_procurement
+KPPP-0B85A2B34D,GOODS,Tender for the Supply of spectacles to School children of BBMP zone for the year 24-25,real_procurement
+KPPP-E8C1C87428,GOODS,"Design, Manufacturing, Testing and Supply of 25 kVA Star 1 4 star rated, 11kV/433V, 3Phase, 50 Cycle, Aluminium wound CRGO Core Distribution Transformers - Lot-3",real_procurement
+KPPP-87B3BBE199,GOODS,"Design, Manufacturing, Testing and Supply of 25 kVA Star 1 4 star rated, 11kV/433V, 3Phase, 50 Cycle, Aluminium wound CRGO Core Distribution Transformers - Lot-1",real_procurement
+KPPP-4B7BD905BF,GOODS,"Design, Manufacturing, Testing and Supply of 25 kVA Star 1 4 star rated, 11kV/433V, 3Phase, 50 Cycle, Aluminium wound CRGO Core Distribution Transformers - Lot-2",real_procurement
+KPPP-C45B26FE40,GOODS,Safety-Belts,real_procurement
+KPPP-3487373F47,GOODS,"supply of 1000 nos of 600 mm clear dia composite FRP/GRP Manhole Cover with suitable frame, testing standards conforming to BS EN 124 1994 call-2",real_procurement
+KPPP-74939E8D37,GOODS,"Water Saving Aerator with Maximum flow rate of 3LPM
+
+procurement of 500000Nos of water saving with maximum flow rate of 3LPM",real_procurement
+KPPP-8A11DD7335,GOODS,Procurement of Latest model of 6000Lts capacity SS-304 Water Tanker assembled on BS-6 Truck Chassis or the latest - upgraded chassis as per norms in complete.,real_procurement
+KPPP-5471FAB433,GOODS,Work of Procurement of 2 Nos of Vehicle for collection of water samples in the city distribution network,real_procurement
+KPPP-8DA5DB93B6,GOODS,"Safety-Shoes with two pair of socks
+
+Supply of electrical safety shoes with two pair of socks",real_procurement
+KPPP-F3AFCAF9DE,GOODS,Procurement of Tabs,real_procurement
+KPPP-333DC730BF,GOODS,Procurement of Photo Copier Paper.,real_procurement
+EPROC-743283300C,GOODS,SUPPLY OF DRUGS TO 243 NAMMA CLINICS OF BBMP,real_procurement
+EPROC-E2ADA5E069,GOODS,TENDER FOR THE SUPPLY OF FURNITURES TO 243 NAMMA CLINICS OF BBMP,real_procurement
+EPROC-9AD0A4E522,GOODS,TENDER FOR THE SUPPLY OF EQUIPMENTS AND INSTRUMENTS TO 243 NAMMA CLINICS OF BBMP,real_procurement
+EPROC-F5C075440C,GOODS,"Procurement of New 16T GVW BS-VI Trucks
+
+Procurement of New 16T GVW BS-VI Trucks as per BESCOM Standards",real_procurement
+EPROC-9CA0DDC5CC,GOODS,PROCUREMENT OF G.I BOLTS & NUTS OF VARIOUS SIZES,real_procurement
+EPROC-6A7EBEAC27,GOODS,"PROCUREMENT OF RCC POLE CLAMPS (GI), PSCC 140/200/300 Kg WL POLE CLAMPS (GI)",real_procurement
+EPROC-FAE7AFB797,GOODS,Procurement of New Insulating Oil Uninhibited (U) Type-II Transformer Oil,real_procurement
+EPROC-BBA45335A5,GOODS,Procurement of Cutting Pliers and Screw Drivers,real_procurement
+EPROC-B182B91D02,GOODS,Procurement of Underground Cable Route Tracer Equipments,real_procurement
+EPROC-D8DB1C32C9,GOODS,"Supply of Stationary items to Offices under the Joint Commissioner Bruhat Bengaluru Mahanagara Palike East Zone
+
+Supply of Stationary items to Offices under the Joint Commissioner east zone offices",real_procurement
+EPROC-40CE896BD5,GOODS,"Procurement of LT Aerial Bunched Cable of Size 3x95+1x70+1x16 Sq.mm
+
+The Scope of the contract will include the following: a) Complete Design, manufacture, testing at factory and supply of LT Aerial Bunched Cable of size 3x95+1x70+1x16 Sq.mm. as per tender technical specification. b) Conducting of Reliability tests, performance and guarantee tests at manufacturer end. c) Packing, preservation, transportation from the manufacturer's works to the consignee stores. d) Delivery including loading & unloading of materials at Consignee Stores",real_procurement
+EPROC-F78B144F04,GOODS,Procurement of ACSR RABBIT CONDUCTOR,real_procurement

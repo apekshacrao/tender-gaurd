@@ -1,0 +1,3 @@
+tender_id,title,category,department,currency,estimated_value,published_date,scenario_note,data_source
+SYNTH-TND-001,Simulated Urban Road Resurfacing Demo,WORKS,Demo Public Works,INR,5000000.00,2025-01-10,Simulated tight-bid cluster demo,synthetic_demo
+SYNTH-TND-002,Simulated Campus IT Hardware Demo,GOODS,Demo Education Dept,INR,2000000.00,2025-02-15,Simulated repeated bidder demo,synthetic_demo

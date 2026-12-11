@@ -39,10 +39,12 @@ from app.modules.tender.ai.similarity import (
     check_document_similarity,
     evaluate_document_similarity,
 )
+from app.modules.tender.config import get_tender_settings
 from app.modules.tender.document_parser import (
     extract_text_from_bytes,
     validate_tender_document,
 )
+from app.modules.tender.historical.historical_repository import clear_historical_repository_cache
 from app.modules.tender.models import Tender, TenderAnalysis, TenderDocument
 from app.modules.tender.router import router as tender_router
 from app.shared.exceptions import BadRequestException, register_exception_handlers
@@ -85,6 +87,12 @@ def tender_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[
     Base.metadata.create_all(bind=engine)
 
     monkeypatch.setattr(settings, "STORAGE_PATH", str(tmp_path / "storage"))
+    monkeypatch.setattr(
+        "app.modules.tender.historical.historical_repository.resolve_raw_data_dir",
+        lambda raw_dir=None: (tmp_path / "empty_historical") if raw_dir is None else Path(raw_dir),
+    )
+    clear_historical_repository_cache()
+    get_tender_settings.cache_clear()
 
     test_app = FastAPI()
     register_exception_handlers(test_app)
