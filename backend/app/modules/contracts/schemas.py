@@ -1,7 +1,7 @@
 # Owner: Apeksha | Module: Contracts
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
+from typing import Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -66,7 +66,24 @@ class ContractChangeCreateRequest(BaseModel):
         decimal_places=2,
     )
     new_end_date: Optional[datetime] = None
+    requested_by: Optional[str] = Field(default=None, max_length=150)
     approved_by: Optional[str] = Field(default=None, max_length=150)
+    supporting_doc_name: Optional[str] = Field(default=None, max_length=255)
+    supporting_doc_checksum: Optional[str] = Field(default=None, max_length=64)
+
+
+class ContractChangeDecisionRequest(BaseModel):
+    """Reviewer decision on a pending contract change request."""
+
+    decision: Literal[
+        "approved",
+        "rejected",
+        "clarification_requested",
+        "returned_for_revision",
+        "escalated",
+    ]
+    reason: str = Field(..., min_length=3, max_length=1000)
+    decided_by: Optional[str] = Field(default=None, max_length=150)
 
 
 class ContractChangeResponse(BaseModel):
@@ -77,12 +94,35 @@ class ContractChangeResponse(BaseModel):
     change_type: str
     description: str
     cost_delta: Decimal = Field(..., max_digits=14, decimal_places=2)
+    proposed_revised_value: Optional[Decimal] = Field(default=None, max_digits=14, decimal_places=2)
+    variation_pct: Optional[Decimal] = Field(default=None, max_digits=8, decimal_places=2)
     new_end_date: Optional[datetime] = None
+    approval_status: str = "pending"
+    requested_by: Optional[str] = None
     approved_by: Optional[str] = None
+    decision_reason: Optional[str] = None
+    decided_at: Optional[datetime] = None
+    supporting_doc_name: Optional[str] = None
+    supporting_doc_checksum: Optional[str] = None
     risk_flagged: bool
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ContractPerformanceReportResponse(BaseModel):
+    """Structured financial oversight and performance report for an awarded contract."""
+
+    contract: ContractResponse
+    original_value: Decimal = Field(..., decimal_places=2)
+    current_approved_value: Decimal = Field(..., decimal_places=2)
+    cumulative_approved_variation: Decimal = Field(..., decimal_places=2)
+    cumulative_variation_pct: Decimal = Field(..., decimal_places=2)
+    approved_changes: list[ContractChangeResponse] = Field(default_factory=list)
+    pending_changes: list[ContractChangeResponse] = Field(default_factory=list)
+    rejected_changes: list[ContractChangeResponse] = Field(default_factory=list)
+    deadline_extensions_count: int = 0
+    oversight_alerts: list[str] = Field(default_factory=list)
 
 
 class ContractAnalysisResponse(BaseModel):

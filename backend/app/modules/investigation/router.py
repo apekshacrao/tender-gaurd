@@ -2,9 +2,17 @@
 from typing import Any, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status as http_status
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status as http_status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
+from app.auth.models import User
+from app.core.dependencies import (
+    ROLE_ANALYST,
+    ROLE_SUPERVISOR,
+    ROLE_VIGILANCE_OFFICER,
+    require_roles,
+)
 from app.database.session import get_db
 from app.modules.investigation.schemas import (
     BidderAlertPayload,
@@ -114,6 +122,44 @@ def add_evidence(
         data=EvidenceOut.model_validate(evidence),
         message="Evidence attached to case",
     )
+
+
+@router.post(
+    "/cases/{case_id}/evidence/upload",
+    response_model=APIResponse[EvidenceOut],
+    status_code=http_status.HTTP_201_CREATED,
+)
+async def upload_case_evidence(
+    case_id: UUID,
+    file: UploadFile = File(...),
+    evidence_type: str = Form(default="document"),
+    description: str = Form(default=""),
+    source_reference: Optional[str] = Form(default=None),
+    linked_finding: Optional[str] = Form(default=None),
+    db: Session = Depends(get_db),
+) -> APIResponse[EvidenceOut]:
+    evidence = await InvestigationService(db).attach_evidence_file(
+        case_id,
+        file=file,
+        evidence_type=evidence_type,
+        description=description,
+        source_reference=source_reference,
+        linked_finding=linked_finding,
+    )
+    return APIResponse.ok(
+        data=EvidenceOut.model_validate(evidence),
+        message="Evidence file uploaded to case",
+    )
+
+
+@router.get("/cases/{case_id}/evidence/{evidence_id}/download")
+def download_case_evidence(
+    case_id: UUID,
+    evidence_id: UUID,
+    db: Session = Depends(get_db),
+) -> FileResponse:
+    path, file_name, media_type = InvestigationService(db).get_evidence_file(case_id, evidence_id)
+    return FileResponse(path=path, filename=file_name, media_type=media_type)
 
 
 @router.patch(

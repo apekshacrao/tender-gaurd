@@ -37,16 +37,21 @@ class ContractAlertPayload(BaseModel):
 
 
 class CaseCreateRequest(BaseModel):
-    source_module: Literal["bidder", "contracts"]
+    source_module: Literal["bidder", "contracts", "tender"]
     source_alert_id: UUID
     tender_id: UUID
     case_title: str
+    description: Optional[str] = None
     priority: Literal["low", "medium", "high", "critical"] = "high"
+    due_date: Optional[datetime] = None
     initial_evidence: list[SupportingEvidencePayload] = Field(default_factory=list)
 
 
 class CaseAssignRequest(BaseModel):
     officer_id: UUID
+    assigned_by: Optional[UUID] = None
+    priority: Optional[Literal["low", "medium", "high", "critical"]] = None
+    due_date: Optional[datetime] = None
     remarks: Optional[str] = "Assigned for vigilance review"
 
 
@@ -54,6 +59,7 @@ class EvidenceCreateRequest(BaseModel):
     evidence_type: str
     description: str
     source_reference: Optional[str] = None
+    linked_finding: Optional[str] = None
     verification_status: VerificationStatus = VerificationStatus.UNVERIFIED
 
 
@@ -81,6 +87,12 @@ class EvidenceOut(BaseModel):
     evidence_type: str
     description: str
     source_reference: Optional[str] = None
+    linked_finding: Optional[str] = None
+    file_name: Optional[str] = None
+    mime_type: Optional[str] = None
+    file_size_bytes: Optional[int] = None
+    checksum_sha256: Optional[str] = None
+    uploaded_by: Optional[UUID] = None
     verification_status: VerificationStatus
     added_at: datetime
 
@@ -91,6 +103,9 @@ class AssignmentOut(BaseModel):
     id: UUID
     case_id: UUID
     officer_id: UUID
+    assigned_by: Optional[UUID] = None
+    reason: Optional[str] = None
+    due_date: Optional[datetime] = None
     assigned_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -109,12 +124,16 @@ class LogOut(BaseModel):
 
 class CaseOut(BaseModel):
     id: UUID
+    case_number: str
     source_module: str
     source_alert_id: UUID
     tender_id: UUID
     case_title: str
+    description: Optional[str] = None
     priority: str
     assigned_to: Optional[UUID] = None
+    due_date: Optional[datetime] = None
+    disposition_reason: Optional[str] = None
     case_status: InvestigationStatus
     created_at: datetime
     updated_at: datetime

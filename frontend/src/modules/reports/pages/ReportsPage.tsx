@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
@@ -14,18 +15,27 @@ import { DataState } from "../../../shared/components/DataState";
 import { DataTable, type DataTableColumn } from "../../../shared/components/DataTable";
 import { Button } from "../../../shared/components/ui/button";
 import { useReducedMotion } from "../../../shared/hooks/useReducedMotion";
+import { apiClient } from "../../../shared/api/client";
 import type {
+  AuditEventDTO,
   ContractDTO,
   DataStatisticsDTO,
   DatasetStatDTO,
   IntelligenceOverviewDTO,
   InvestigationCaseDTO,
+  PaginatedResponse,
   ProcurementHealthDTO,
 } from "../../../shared/types/contracts";
 import { formatCount, formatDate, formatINR, formatPercent } from "../../../shared/utils/formatters";
 import { reportsService } from "../services/reportsService";
 
-type ReportType = "intelligence_summary" | "contract_health" | "case_dossier";
+type ReportType = "intelligence_summary" | "contract_health" | "case_dossier" | "central_audit";
+
+function formatDatasetLabel(raw: string): string {
+  const spaced = raw.replace(/_/g, " ").trim();
+  if (!spaced) return raw;
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
 
 export const ReportsPage: React.FC = () => {
   const reducedMotion = useReducedMotion();
@@ -43,13 +53,14 @@ export const ReportsPage: React.FC = () => {
   const [contracts, setContracts] = useState<ContractDTO[]>([]);
   const [cases, setCases] = useState<InvestigationCaseDTO[]>([]);
   const [dossier, setDossier] = useState<Record<string, unknown> | null>(null);
+  const [auditEvents, setAuditEvents] = useState<AuditEventDTO[]>([]);
 
-  const [exportStatus, setExportStatus] = useState<"idle" | "checking" | "unsupported">("idle");
+  const [exportNote, setExportNote] = useState<string | null>(null);
 
   const loadPreview = useCallback(async () => {
     setLoading(true);
     setError(null);
-    setExportStatus("idle");
+    setExportNote(null);
     try {
       if (reportType === "intelligence_summary") {
         const [intel, stats] = await Promise.all([
@@ -65,6 +76,11 @@ export const ReportsPage: React.FC = () => {
         ]);
         setContractHealth(health);
         setContracts(list.items);
+      } else if (reportType === "central_audit") {
+        const auditRes = await apiClient.get<PaginatedResponse<AuditEventDTO>>(
+          "/audit/events?page=1&page_size=50"
+        );
+        setAuditEvents(auditRes.items);
       } else {
         const caseRes = await reportsService.listCases();
         setCases(caseRes.items);
@@ -88,11 +104,81 @@ export const ReportsPage: React.FC = () => {
     loadPreview();
   }, [loadPreview]);
 
-  const handleRequestExport = () => {
-    setExportStatus("checking");
-    window.setTimeout(() => {
-      setExportStatus("unsupported");
-    }, 200);
+  const triggerDownload = (filename: string, mimeType: string, content: string) => {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportJson = () => {
+    const payload =
+      reportType === "intelligence_summary"
+        ? { intelOverview, datasets: nonZeroDatasets }
+        : reportType === "contract_health"
+          ? { contractHealth, contracts: filteredContracts }
+          : reportType === "central_audit"
+            ? { auditEvents }
+            : { dossier };
+    const filename = `tenderguard-${reportType}-${new Date().toISOString().slice(0, 10)}.json`;
+    triggerDownload(filename, "application/json;charset=utf-8", JSON.stringify(payload, null, 2));
+    setExportNote(`Downloaded ${filename} from live preview data.`);
+  };
+
+  const handleExportCsv = () => {
+    const escapeCsv = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    let csv = "";
+    if (reportType === "intelligence_summary") {
+      csv = ["Dataset,Layer,Record Count,Available"]
+        .concat(
+          nonZeroDatasets.map((d) =>
+            [escapeCsv(formatDatasetLabel(d.name)), escapeCsv(d.layer), d.record_count, d.available].join(",")
+          )
+        )
+        .join("\n");
+    } else if (reportType === "contract_health") {
+      csv = ["Contract Number,Title,Original Value,Current Value,Health Score,Status,Start Date"]
+        .concat(
+          filteredContracts.map((c) =>
+            [
+              escapeCsv(c.contract_number),
+              escapeCsv(c.title),
+              c.original_value,
+              c.current_value,
+              c.health_score,
+              escapeCsv(c.status),
+              escapeCsv(c.start_date),
+            ].join(",")
+          )
+        )
+        .join("\n");
+    } else if (reportType === "central_audit") {
+      csv = ["Timestamp,Action,Entity Type,Entity ID,Previous State,New State,Reason"]
+        .concat(
+          auditEvents.map((ev) =>
+            [
+              escapeCsv(ev.created_at),
+              escapeCsv(ev.action),
+              escapeCsv(ev.entity_type),
+              escapeCsv(ev.entity_id),
+              escapeCsv(ev.previous_state ?? ""),
+              escapeCsv(ev.new_state ?? ""),
+              escapeCsv(ev.reason ?? ""),
+            ].join(",")
+          )
+        )
+        .join("\n");
+    } else {
+      csv = ["Case Dossier Field,Value"]
+        .concat(Object.entries(dossier ?? {}).map(([k, v]) => `${escapeCsv(k)},${escapeCsv(JSON.stringify(v))}`))
+        .join("\n");
+    }
+    const filename = `tenderguard-${reportType}-${new Date().toISOString().slice(0, 10)}.csv`;
+    triggerDownload(filename, "text/csv;charset=utf-8", csv);
+    setExportNote(`Downloaded ${filename} from live preview data.`);
   };
 
   const filteredContracts = contracts.filter((c) => {
@@ -104,20 +190,32 @@ export const ReportsPage: React.FC = () => {
 
   const resolutionChartData = intelOverview
     ? [
-        { name: "Resolved", count: intelOverview.entity_resolution_breakdown.resolved ?? 0 },
+        {
+          name: "Resolved",
+          count: intelOverview.entity_resolution_breakdown.resolved ?? 0,
+          plotCount: Math.max(1, intelOverview.entity_resolution_breakdown.resolved ?? 0),
+        },
         {
           name: "Needs review",
           count: intelOverview.entity_resolution_breakdown.needs_review ?? 0,
+          plotCount: Math.max(1, intelOverview.entity_resolution_breakdown.needs_review ?? 0),
         },
         {
           name: "Unresolved",
           count: intelOverview.entity_resolution_breakdown.unresolved ?? 0,
+          plotCount: Math.max(1, intelOverview.entity_resolution_breakdown.unresolved ?? 0),
         },
       ]
     : [];
 
+  const nonZeroDatasets = (dataStats?.datasets ?? []).filter((d) => d.record_count > 0);
+
   const datasetColumns: DataTableColumn<DatasetStatDTO>[] = [
-    { key: "name", header: "Dataset", render: (row) => <span className="font-medium text-ink">{row.name}</span> },
+    {
+      key: "name",
+      header: "Dataset",
+      render: (row) => <span className="font-medium text-ink">{formatDatasetLabel(row.name)}</span>,
+    },
     { key: "layer", header: "Layer", render: (row) => row.layer },
     {
       key: "records",
@@ -169,6 +267,7 @@ export const ReportsPage: React.FC = () => {
               <option value="intelligence_summary">Dataset & bidder intelligence summary</option>
               <option value="contract_health">Post-award contract health summary</option>
               <option value="case_dossier">Investigation case vigilance dossier</option>
+              <option value="central_audit">Central procurement audit trail</option>
             </select>
           </label>
 
@@ -214,21 +313,17 @@ export const ReportsPage: React.FC = () => {
           <Button variant="secondary" loading={loading} onClick={loadPreview}>
             Preview report
           </Button>
-          <Button
-            variant="primary"
-            loading={exportStatus === "checking"}
-            onClick={handleRequestExport}
-          >
-            Export report
+          <Button variant="primary" disabled={loading} onClick={handleExportCsv}>
+            Export CSV
+          </Button>
+          <Button variant="secondary" disabled={loading} onClick={handleExportJson}>
+            Export JSON
           </Button>
         </div>
 
-        {exportStatus === "unsupported" && (
-          <div role="status" className="border-t-2 border-b border-review bg-paper p-4 text-sm text-ink">
-            <p className="font-medium">Backend export endpoint not available yet</p>
-            <p className="mt-1 text-slate">
-              Server-side PDF or CSV export (<code>POST /api/v1/reports/export</code>) is not implemented in the backend yet. No download was generated.
-            </p>
+        {exportNote && (
+          <div role="status" className="border-t-2 border-b border-teal bg-paper p-3 text-sm text-ink">
+            {exportNote}
           </div>
         )}
       </section>
@@ -269,17 +364,23 @@ export const ReportsPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="h-56 w-full border border-line bg-panel p-4">
+            <div className="h-64 w-full border border-line bg-panel p-4">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={resolutionChartData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
+                <BarChart data={resolutionChartData} margin={{ top: 26, right: 20, left: 20, bottom: 5 }}>
                   <XAxis dataKey="name" stroke="var(--slate)" tick={{ fill: "var(--ink)", fontSize: 13 }} />
                   <YAxis
+                    scale="log"
+                    domain={[1, "auto"]}
+                    allowDataOverflow
                     stroke="var(--slate)"
                     tick={{ fill: "var(--slate)", fontSize: 12 }}
                     tickFormatter={(v: number) => formatCount(v)}
                   />
                   <RechartsTooltip
-                    formatter={(value: number) => [formatCount(value), "Records"]}
+                    formatter={(_value: number, _name: string, props: { payload?: { count?: number } }) => [
+                      formatCount(props?.payload?.count ?? 0),
+                      "Records",
+                    ]}
                     contentStyle={{
                       backgroundColor: "var(--panel)",
                       borderColor: "var(--ink)",
@@ -288,10 +389,16 @@ export const ReportsPage: React.FC = () => {
                     }}
                   />
                   <Bar
-                    dataKey="count"
+                    dataKey="plotCount"
                     animationDuration={400}
                     isAnimationActive={!reducedMotion}
                   >
+                    <LabelList
+                      dataKey="count"
+                      position="top"
+                      formatter={(value: number) => formatCount(value)}
+                      style={{ fill: "var(--ink)", fontSize: 12, fontWeight: 500 }}
+                    />
                     {resolutionChartData.map((item) => (
                       <Cell
                         key={item.name}
@@ -309,7 +416,7 @@ export const ReportsPage: React.FC = () => {
               </ResponsiveContainer>
             </div>
 
-            <DataTable columns={datasetColumns} rows={dataStats.datasets} />
+            <DataTable columns={datasetColumns} rows={nonZeroDatasets} />
           </div>
         )}
 
@@ -371,6 +478,33 @@ export const ReportsPage: React.FC = () => {
             <pre className="overflow-x-auto border border-line bg-panel p-4 text-xs text-ink">
               {JSON.stringify(dossier, null, 2)}
             </pre>
+          </div>
+        )}
+
+        {reportType === "central_audit" && (
+          <div className="border-t-2 border-ink pt-4 space-y-3">
+            <h2 className="font-serif text-xl font-medium text-ink">
+              Central procurement audit trail ({auditEvents.length})
+            </h2>
+            {auditEvents.length === 0 ? (
+              <p className="text-sm text-slate">No audit events recorded yet.</p>
+            ) : (
+              <ul className="divide-y divide-line border-t border-b border-line bg-panel">
+                {auditEvents.map((ev) => (
+                  <li key={ev.id} className="p-3 text-sm space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium text-ink">{ev.action.replace(/_/g, " ")}</span>
+                      <span className="text-xs text-slate">{formatDate(ev.created_at)}</span>
+                    </div>
+                    <div className="text-xs text-slate">
+                      {ev.entity_type} · <span className="font-mono">{ev.entity_id}</span>
+                      {ev.new_state ? ` · State: ${ev.previous_state ?? "—"} → ${ev.new_state}` : ""}
+                    </div>
+                    {ev.reason && <p className="text-xs text-ink">{ev.reason}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </DataState>

@@ -4,26 +4,36 @@
 @tailwind utilities;
 
 :root {
-  --paper: #DCE3E4;
-  --ink: #14202B;
-  --slate: #4A5B68;
-  --line: #A9B8BE;
-  --teal: #1F7A7A;
-  --alert: #D8432F;
-  --review: #C58B12;
-  --panel: #EEF2F2;
+  --paper: #F4F7FA;
+  --ink: #0F172A;
+  --slate: #475569;
+  --line: #CBD5E1;
+  --teal: #0D9488;
+  --alert: #DC2626;
+  --review: #D97706;
+  --panel: #F8FAFC;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
 body {
   background-color: var(--paper);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.12) 0px, transparent 48%),
+    radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.10) 0px, transparent 48%),
+    radial-gradient(at 50% 100%, rgba(217, 119, 6, 0.05) 0px, transparent 50%);
+  background-attachment: fixed;
   color: var(--ink);
-  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -31,9 +41,9 @@ h2,
 h3,
 h4,
 .font-heading {
-  font-family: "Spectral", Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .tabular-nums {
@@ -66,7 +76,7 @@ h4,
 }
 
 .tg-page-enter {
-  animation: tg-page-enter 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: tg-page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* High-severity dot: pulse once on first render only */
@@ -109,21 +119,101 @@ h4,
   animation: tg-motif-drift 6s ease-in-out infinite;
 }
 
-/* Skeleton shimmer using theme colours only */
-@keyframes tg-skeleton-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
+/* Skeleton shimmer using theme colours */
+@keyframes tg-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
   }
-  50% {
-    opacity: 0.9;
+  100% {
+    background-position: -200% 0;
   }
 }
 
 .tg-skeleton {
-  background-color: var(--panel);
+  background: linear-gradient(
+    90deg,
+    var(--panel) 20%,
+    rgba(255, 255, 255, 0.75) 50%,
+    var(--panel) 80%
+  );
+  background-size: 200% 100%;
   border: 1px solid var(--line);
-  animation: tg-skeleton-pulse 1.4s ease-in-out infinite;
+  animation: tg-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+/* Elevated institutional surfaces & lively micro-interactions */
+.tg-surface {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(13, 148, 136, 0.18);
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.tg-border-teal {
+  border-color: rgba(13, 148, 136, 0.38);
+  background: linear-gradient(180deg, rgba(13, 148, 136, 0.08) 0%, #FFFFFF 48%);
+}
+
+.tg-border-review {
+  border-color: rgba(217, 119, 6, 0.40);
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.08) 0%, #FFFFFF 48%);
+}
+
+.tg-border-ink {
+  border-color: rgba(37, 99, 235, 0.35);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.07) 0%, #FFFFFF 48%);
+}
+
+.tg-border-alert {
+  border-color: rgba(220, 38, 38, 0.38);
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.08) 0%, #FFFFFF 48%);
+}
+
+.tg-card-interactive {
+  will-change: transform, box-shadow;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+.tg-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(13, 148, 136, 0.55);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07), 0 16px 32px rgba(13, 148, 136, 0.08);
+}
+
+.tg-card-interactive:active {
+  transform: translateY(0) scale(0.99);
+}
+
+@keyframes tg-live-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.tg-live-dot {
+  position: relative;
+  display: inline-flex;
+  height: 8px;
+  width: 8px;
+  border-radius: 9999px;
+  background-color: var(--teal);
+}
+
+.tg-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: var(--teal);
+  animation: tg-live-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /* Focus visible rule */

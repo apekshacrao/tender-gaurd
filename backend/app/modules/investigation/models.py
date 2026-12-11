@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, Enum as SQLEnum, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, DateTime, Enum as SQLEnum, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID as PostgreSQLUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -19,7 +19,7 @@ class InvestigationCase(Base):
     __tablename__ = "investigation_cases"
     __table_args__ = (
         CheckConstraint(
-            "source_module IN ('bidder', 'contracts')",
+            "source_module IN ('bidder', 'contracts', 'tender')",
             name="ck_investigation_cases_source_module",
         ),
         CheckConstraint(
@@ -30,6 +30,9 @@ class InvestigationCase(Base):
 
     id: Mapped[UUID] = mapped_column(
         PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    case_number: Mapped[str] = mapped_column(
+        String(64), unique=True, index=True, nullable=False, default=lambda: f"CASE-{uuid.uuid4().hex[:8].upper()}"
     )
     source_module: Mapped[str] = mapped_column(String(50), nullable=False)
     source_alert_id: Mapped[UUID] = mapped_column(
@@ -42,10 +45,13 @@ class InvestigationCase(Base):
         index=True,
     )
     case_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     priority: Mapped[str] = mapped_column(String(20), nullable=False, default="high")
     assigned_to: Mapped[UUID | None] = mapped_column(
         PostgreSQLUUID(as_uuid=True), ForeignKey("users.id"), nullable=True
     )
+    due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    disposition_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     case_status: Mapped[InvestigationStatus] = mapped_column(
         SQLEnum(
             InvestigationStatus,
@@ -88,6 +94,15 @@ class Evidence(Base):
     evidence_type: Mapped[str] = mapped_column(String(80), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     source_reference: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    linked_finding: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    file_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    file_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    mime_type: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    file_size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    checksum_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    uploaded_by: Mapped[UUID | None] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
     verification_status: Mapped[VerificationStatus] = mapped_column(
         SQLEnum(
             VerificationStatus,
@@ -119,6 +134,11 @@ class CaseAssignment(Base):
     officer_id: Mapped[UUID] = mapped_column(
         PostgreSQLUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
     )
+    assigned_by: Mapped[UUID | None] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     assigned_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utc_now, nullable=False
     )

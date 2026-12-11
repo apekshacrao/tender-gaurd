@@ -16,8 +16,9 @@ export default {
       current: "currentColor",
     },
     fontFamily: {
-      serif: ['"Spectral"', "Georgia", "serif"],
-      sans: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
+      serif: ['"Plus Jakarta Sans"', '"Inter"', "system-ui", "sans-serif"],
+      sans: ['"Inter"', "system-ui", "-apple-system", "sans-serif"],
+      mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
     },
     extend: {},
   },

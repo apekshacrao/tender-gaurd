@@ -1,5 +1,6 @@
 // Owner: Vishal | Module: Bidder
 import React, { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DataState } from "../../../shared/components/DataState";
 import { DataTable, type DataTableColumn } from "../../../shared/components/DataTable";
@@ -81,11 +82,21 @@ export const BidderAnalysisPage: React.FC = () => {
         <div>
           <h1 className="font-serif text-3xl font-medium text-ink">Bidder network</h1>
           <p className="mt-2 text-base text-slate">
-            See repeat pairings, shared awarding organisations, and winner rotation across observed tenders.
+            Inspect NetworkX repeat pairings, shared awarding organisations, and winner-rotation warning signals for human review.
           </p>
         </div>
         <Button asChild variant="primary">
-          <Link to="/cases">Work alerts into cases</Link>
+          <Link
+            to={
+              selectedBidder
+                ? `/cases?create=1&source=bidder&title=${encodeURIComponent(
+                    `Bidder alert review: ${selectedBidder.bidder_display_name || selectedBidder.bidder_id}`
+                  )}`
+                : "/cases?create=1&source=bidder"
+            }
+          >
+            Create investigation case
+          </Link>
         </Button>
       </header>
 
@@ -99,7 +110,7 @@ export const BidderAnalysisPage: React.FC = () => {
           <input
             value={draftQuery}
             onChange={(e) => setDraftQuery(e.target.value)}
-            placeholder="e.g. Bharat Heavy Electricals"
+            placeholder="e.g. Pyrotech Electronics or U31909DL2004PTC..."
             className="mt-1 w-full border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
           />
         </label>
@@ -112,6 +123,7 @@ export const BidderAnalysisPage: React.FC = () => {
             max={1000}
             value={minAwards}
             onChange={(e) => setMinAwards(Math.max(0, Number(e.target.value) || 0))}
+            placeholder="e.g. 5"
             className="mt-1 w-full border border-ink bg-paper px-3 py-2 text-sm text-ink tabular-nums tg-focus-ring"
           />
         </label>
@@ -130,6 +142,17 @@ export const BidderAnalysisPage: React.FC = () => {
 
         <Button type="submit" variant="secondary" loading={loadingList}>
           Apply filters
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            const target = "PYROTECH ELECTRONICS PRIVATE LIMITED";
+            setDraftQuery(target);
+            setSearchQuery(target);
+          }}
+        >
+          Focus: PYROTECH ELECTRONICS PRIVATE LIMITED
         </Button>
       </form>
 
@@ -185,12 +208,50 @@ export const BidderAnalysisPage: React.FC = () => {
             </div>
 
             {loadingDetail ? (
-              <div className="space-y-2">
+              <div className="space-y-3" aria-busy="true">
+                <div className="flex items-center gap-2 text-sm text-slate">
+                  <Loader2 className="h-4 w-4 animate-spin text-teal" aria-hidden="true" />
+                  <span>Loading company intelligence...</span>
+                </div>
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-16 w-full" />
               </div>
             ) : (
               <>
+                {(() => {
+                  const deg = relationships?.graph_degree ?? 0;
+                  const rot = relationships?.org_rotation_partner_count ?? 0;
+                  const obsCount = relationships?.observations.length ?? 0;
+                  const rawScore = Math.min(100, deg * 8 + rot * 14 + obsCount * 10 + (awards.length > 10 ? 15 : 0));
+                  const tier =
+                    rawScore >= 75
+                      ? { label: "High", cls: "bg-[#FEE2E2] text-alert border-alert/30" }
+                      : rawScore >= 50
+                        ? { label: "Elevated", cls: "bg-[#FEF3C7] text-review border-review/30" }
+                        : rawScore >= 25
+                          ? { label: "Moderate", cls: "bg-[#DBEAFE] text-[#2563EB] border-[#2563EB]/30" }
+                          : { label: "Low", cls: "bg-[#CCFBF1] text-teal border-teal/30" };
+                  return (
+                    <div className="rounded-[8px] border border-teal/30 bg-[#FFFFFF] p-3.5 shadow-sm space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate">
+                          Detective Dossier · Review Priority
+                        </span>
+                        <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums ${tier.cls}`}>
+                          {rawScore}/100 · {tier.label}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-ink">
+                        <strong>Look at this company first, and here is why:</strong>{" "}
+                        {obsCount > 0 || rot > 0
+                          ? `Exhibits ${obsCount} structural signal(s), ${rot} rotation partner(s), and graph degree ${deg} across ${awards.length} observed award(s).`
+                          : `Currently shows ${deg} graph connection(s) across ${awards.length} observed award(s); continue routine monitoring.`}
+                      </p>
+                    </div>
+                  );
+                })()}
+
                 <div className="space-y-2">
                   <h3 className="font-serif text-base font-medium text-ink">
                     Observed shared tenders & awards ({awards.length})
@@ -223,11 +284,11 @@ export const BidderAnalysisPage: React.FC = () => {
 
                 <div className="space-y-2">
                   <h3 className="font-serif text-base font-medium text-ink">
-                    Relationship signals ({relationships?.observations.length ?? 0})
+                    Warning signals & alerts for review ({relationships?.observations.length ?? 0})
                   </h3>
                   {!relationships || relationships.observations.length === 0 ? (
                     <p className="text-sm text-slate">
-                      No structural relationship signals recorded for this bidder.
+                      No structural warning signals recorded for this bidder.
                     </p>
                   ) : (
                     <ul className="space-y-2 max-h-48 overflow-y-auto">

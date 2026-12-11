@@ -2,10 +2,16 @@
 
 export enum TenderPublicationStatus {
   DRAFT = "draft",
+  ANALYSIS_PENDING = "analysis_pending",
   UNDER_REVIEW = "under_review",
+  REVISION_REQUESTED = "revision_requested",
+  RESUBMITTED = "resubmitted",
+  ESCALATED = "escalated",
+  APPROVED_FOR_PUBLICATION = "approved_for_publication",
   PUBLISHED = "published",
   BIDDING_CLOSED = "bidding_closed",
   AWARDED = "awarded",
+  REJECTED = "rejected",
   CANCELLED = "cancelled",
 }
 
@@ -31,6 +37,7 @@ export enum InvestigationStatus {
   ASSIGNED = "assigned",
   INVESTIGATING = "investigating",
   PENDING_INFORMATION = "pending_information",
+  ESCALATED = "escalated",
   CLOSED = "closed",
   DISMISSED = "dismissed",
 }

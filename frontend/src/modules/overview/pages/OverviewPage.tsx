@@ -1,10 +1,20 @@
 // Owner: Shared | Module: Overview
 import React, { useCallback, useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Database,
+  FileSearch,
+  FolderKanban,
+  Loader2,
+  Upload,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Bar,
   BarChart,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
@@ -16,6 +26,7 @@ import { DataTable, type DataTableColumn } from "../../../shared/components/Data
 import { ReactBitsMotif } from "../../../shared/components/ReactBitsMotif";
 import { SeverityDot } from "../../../shared/components/SeverityDot";
 import { Button } from "../../../shared/components/ui/button";
+import { Skeleton } from "../../../shared/components/ui/skeleton";
 import { useReducedMotion } from "../../../shared/hooks/useReducedMotion";
 import { formatCount, formatINR } from "../../../shared/utils/formatters";
 import {
@@ -23,13 +34,6 @@ import {
   type OverviewFinding,
   type OverviewPayload,
 } from "../services/overviewService";
-
-const LIFECYCLE_STAGES = [
-  { label: "Tender review", path: "/tenders" },
-  { label: "Bidder network", path: "/bidders" },
-  { label: "Cases", path: "/cases" },
-  { label: "Contracts", path: "/contracts" },
-];
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
@@ -89,59 +93,152 @@ export const OverviewPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-10">
-      {/* Header & single animated hero motif */}
-      <header className="border-b-2 border-ink pb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-serif text-3xl font-medium text-ink">Overview</h1>
-          <p className="mt-2 text-base text-slate">
-            See where procurement integrity attention is needed today and open the highest-priority finding.
+    <div className="space-y-8">
+      {/* Command Hero Banner */}
+      <header className="tg-surface border-teal/30 bg-gradient-to-r from-[#EBF8F6] via-[#FFFFFF] to-[#EFF5FF] p-6 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="space-y-2 max-w-2xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal/30 bg-[#EBF5F5] px-3 py-1 text-xs font-medium text-teal">
+            <span className="tg-live-dot" aria-hidden="true" />
+            Preventive Vigilance Command Center
+          </div>
+          <h1 className="font-serif text-3xl font-medium text-ink">
+            Procurement Integrity Overview
+          </h1>
+          <p className="text-sm sm:text-base text-slate">
+            Monitor pre-bid restrictive clauses, bidder collusion networks, open vigilance cases, and post-award contract escalations in one unified workspace.
           </p>
         </div>
-        <ReactBitsMotif />
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <ReactBitsMotif />
+          <Button asChild variant="primary">
+            <Link to="/tenders?upload=1">
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              Upload tender PDF / CSV
+            </Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link to="/bidders">Inspect bidder network</Link>
+          </Button>
+        </div>
       </header>
 
-      {/* Procurement lifecycle strip */}
-      <nav aria-label="Procurement lifecycle stages" className="border-b border-line pb-4">
-        <ol className="flex flex-wrap items-center gap-3 text-sm">
-          {LIFECYCLE_STAGES.map((stage, idx) => (
-            <li key={stage.path} className="flex items-center gap-3">
-              <Link
-                to={stage.path}
-                className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap border border-line bg-panel px-[20px] py-[12px] text-ink hover:border-ink transition-colors duration-[180ms] tg-focus-ring"
-              >
-                {stage.label}
-              </Link>
-              {idx < LIFECYCLE_STAGES.length - 1 && (
-                <span aria-hidden="true" className="text-slate">
-                  →
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-      </nav>
+      {/* Four live intelligence KPI figures */}
+      <section aria-label="Key oversight indicators" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="tg-surface tg-border-teal tg-card-interactive border-l-4 border-l-teal p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate">
+              Bidder rows analyzed
+            </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#CCFBF1] text-teal">
+              <Database className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-2 font-serif text-3xl font-medium text-ink tabular-nums">
+            {loading ? <Skeleton className="mt-1 h-9 w-32" /> : <CountUpValue value={data?.datasetRows ?? 0} />}
+          </div>
+          <div className="mt-1 text-xs text-slate">Historical procurement corpus</div>
+        </div>
 
-      {/* Three KPI figures */}
-      <section aria-label="Key oversight indicators" className="grid grid-cols-1 gap-6 sm:grid-cols-3 border-b border-line pb-8">
-        <div className="border-t-2 border-ink pt-3">
-          <div className="text-sm text-slate">Monitored tenders</div>
-          <div className="mt-1 font-serif text-3xl font-medium text-ink tabular-nums">
-            {loading ? "—" : <CountUpValue value={data?.monitoredTenders ?? 0} />}
+        <div className="tg-surface tg-border-review tg-card-interactive border-l-4 border-l-review p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate">
+              Profiles needing review
+            </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#FEF3C7] text-review">
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-        </div>
-        <div className="border-t-2 border-ink pt-3">
-          <div className="text-sm text-slate">Awaiting review</div>
-          <div className="mt-1 font-serif text-3xl font-medium text-review tabular-nums">
-            {loading ? "—" : <CountUpValue value={data?.awaitingReview ?? 0} />}
+          <div className="mt-2 font-serif text-3xl font-medium text-review tabular-nums">
+            {loading ? <Skeleton className="mt-1 h-9 w-24" /> : <CountUpValue value={data?.profilesNeedingReview ?? 0} />}
           </div>
+          <div className="mt-1 text-xs text-slate">Entity resolution queue</div>
         </div>
-        <div className="border-t-2 border-ink pt-3">
-          <div className="text-sm text-slate">Open cases</div>
-          <div className="mt-1 font-serif text-3xl font-medium text-alert tabular-nums">
-            {loading ? "—" : <CountUpValue value={data?.openCases ?? 0} />}
+
+        <div className="tg-surface tg-border-ink tg-card-interactive border-l-4 border-l-[#2563EB] p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate">
+              Monitored tenders
+            </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#DBEAFE] text-[#2563EB]">
+              <FileSearch className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
+          <div className="mt-2 font-serif text-3xl font-medium text-ink tabular-nums">
+            {loading ? <Skeleton className="mt-1 h-9 w-20" /> : <CountUpValue value={data?.monitoredTenders ?? 0} />}
+          </div>
+          <div className="mt-1 text-xs text-slate">Active pre-bid screenings</div>
         </div>
+
+        <div className="tg-surface tg-border-alert tg-card-interactive border-l-4 border-l-alert p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate">
+              Open investigation cases
+            </span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#FEE2E2] text-alert">
+              <FolderKanban className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <div
+            className={`mt-2 font-serif text-3xl font-medium tabular-nums ${
+              (data?.openCases ?? 0) > 0 ? "text-alert" : "text-ink"
+            }`}
+          >
+            {loading ? <Skeleton className="mt-1 h-9 w-20" /> : <CountUpValue value={data?.openCases ?? 0} />}
+          </div>
+          <div className="mt-1 text-xs text-slate">Escalated vigilance dossiers</div>
+        </div>
+      </section>
+
+      {/* Officer Work Queue */}
+      <section aria-label="Officer work queue" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Link
+          to="/tenders"
+          className="group tg-surface tg-border-teal tg-card-interactive p-4 tg-focus-ring"
+        >
+          <div className="flex items-center justify-between text-xs uppercase tracking-wider text-slate">
+            <span>Work queue · Tenders</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-slate/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal" />
+          </div>
+          <div className="mt-1.5 font-serif text-lg font-medium text-ink">
+            {loading ? "Loading..." : `${formatCount(data?.awaitingReview ?? 0)} awaiting review`}
+          </div>
+          <div className="mt-1 text-xs text-teal font-medium">Open Tender review →</div>
+        </Link>
+        <Link
+          to="/cases"
+          className="group tg-surface tg-border-alert tg-card-interactive p-4 tg-focus-ring"
+        >
+          <div className="flex items-center justify-between text-xs uppercase tracking-wider text-slate">
+            <span>Work queue · Cases</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-slate/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal" />
+          </div>
+          <div className="mt-1.5 font-serif text-lg font-medium text-ink">
+            {loading ? "Loading..." : `${formatCount(data?.openCases ?? 0)} open investigations`}
+          </div>
+          <div className="mt-1 text-xs text-teal font-medium">Open Investigation workbench →</div>
+        </Link>
+        <Link
+          to="/contracts"
+          className="group tg-surface tg-border-review tg-card-interactive p-4 tg-focus-ring"
+        >
+          <div className="flex items-center justify-between text-xs uppercase tracking-wider text-slate">
+            <span>Work queue · Contracts</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-slate/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal" />
+          </div>
+          <div className="mt-1.5 font-serif text-lg font-medium text-ink">Variation approvals</div>
+          <div className="mt-1 text-xs text-teal font-medium">Open Contract oversight →</div>
+        </Link>
+        <Link
+          to="/reports"
+          className="group tg-surface tg-border-ink tg-card-interactive p-4 tg-focus-ring"
+        >
+          <div className="flex items-center justify-between text-xs uppercase tracking-wider text-slate">
+            <span>Work queue · Audit</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-slate/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal" />
+          </div>
+          <div className="mt-1.5 font-serif text-lg font-medium text-ink">Central audit trail</div>
+          <div className="mt-1 text-xs text-teal font-medium">View audit events →</div>
+        </Link>
       </section>
 
       {/* Ranked priority findings table */}
@@ -160,14 +257,14 @@ export const OverviewPage: React.FC = () => {
           error={error}
           isEmpty={!loading && !error && (data?.findings.length ?? 0) === 0}
           onRetry={loadOverview}
-          emptyMessage="No operational tenders, alerts, open cases, or flagged contracts are recorded yet."
+          emptyMessage="No uploaded tenders or open investigation cases yet. Upload a tender PDF/CSV to run pre-bid clause analysis, or inspect historical bidder patterns."
           emptyAction={
             <div className="flex flex-wrap gap-3">
               <Button asChild variant="primary">
-                <Link to="/tenders">Register a tender</Link>
+                <Link to="/tenders?upload=1">Upload tender PDF / CSV</Link>
               </Button>
               <Button asChild variant="secondary">
-                <Link to="/bidders">Explore bidder network</Link>
+                <Link to="/bidders">Inspect bidder network</Link>
               </Button>
             </div>
           }
@@ -181,6 +278,15 @@ export const OverviewPage: React.FC = () => {
       </section>
 
       {/* Grouped count chart from /api/v1/intelligence/overview */}
+      {loading && (
+        <section className="border-t-2 border-ink pt-6 space-y-4" aria-busy="true">
+          <div className="flex items-center gap-2 text-sm text-slate">
+            <Loader2 className="h-4 w-4 animate-spin text-teal" aria-hidden="true" />
+            <span>Loading distribution chart...</span>
+          </div>
+          <Skeleton className="h-64 w-full" />
+        </section>
+      )}
       {!loading && !error && data && data.resolutionBreakdown.length > 0 && (
         <section className="border-t-2 border-ink pt-6 space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -200,11 +306,11 @@ export const OverviewPage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="h-56 w-full border border-line bg-panel p-4">
+          <div className="tg-surface h-72 w-full p-5">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data.resolutionBreakdown}
-                margin={{ top: 10, right: 20, left: 20, bottom: 5 }}
+                margin={{ top: 26, right: 20, left: 20, bottom: 5 }}
               >
                 <XAxis
                   dataKey="category"
@@ -212,24 +318,38 @@ export const OverviewPage: React.FC = () => {
                   tick={{ fill: "var(--ink)", fontSize: 13 }}
                 />
                 <YAxis
+                  scale="log"
+                  domain={[1, "auto"]}
+                  allowDataOverflow
                   stroke="var(--slate)"
                   tick={{ fill: "var(--slate)", fontSize: 12 }}
                   tickFormatter={(v: number) => formatCount(v)}
                 />
                 <RechartsTooltip
-                  formatter={(value: number) => [formatCount(value), "Profiles"]}
+                  formatter={(_value: number, _name: string, props: { payload?: { count?: number } }) => [
+                    formatCount(props?.payload?.count ?? 0),
+                    "Profiles",
+                  ]}
                   contentStyle={{
-                    backgroundColor: "var(--panel)",
-                    borderColor: "var(--ink)",
-                    borderRadius: 0,
+                    backgroundColor: "#FFFFFF",
+                    borderColor: "var(--line)",
+                    borderRadius: 8,
+                    boxShadow: "0 8px 20px rgba(20,32,43,0.08)",
                     color: "var(--ink)",
                   }}
                 />
                 <Bar
-                  dataKey="count"
+                  dataKey="plotCount"
+                  radius={[6, 6, 0, 0]}
                   animationDuration={400}
                   isAnimationActive={!reducedMotion}
                 >
+                  <LabelList
+                    dataKey="count"
+                    position="top"
+                    formatter={(value: number) => formatCount(value)}
+                    style={{ fill: "var(--ink)", fontSize: 12, fontWeight: 500 }}
+                  />
                   {data.resolutionBreakdown.map((entry) => (
                     <Cell
                       key={entry.category}

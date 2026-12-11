@@ -21,12 +21,13 @@ export interface OverviewFinding {
 }
 
 export interface OverviewPayload {
+  datasetRows: number;
+  profilesNeedingReview: number;
   monitoredTenders: number;
   awaitingReview: number;
   openCases: number;
   findings: OverviewFinding[];
-  resolutionBreakdown: Array<{ category: string; count: number }>;
-  datasetRows: number;
+  resolutionBreakdown: Array<{ category: string; count: number; plotCount: number }>;
 }
 
 export const overviewService = {
@@ -117,18 +118,31 @@ export const overviewService = {
 
     const breakdown = intelRes.entity_resolution_breakdown || {};
     const resolutionBreakdown = [
-      { category: "Resolved", count: breakdown.resolved ?? 0 },
-      { category: "Needs review", count: breakdown.needs_review ?? 0 },
-      { category: "Unresolved", count: breakdown.unresolved ?? 0 },
+      {
+        category: "Resolved",
+        count: breakdown.resolved ?? 0,
+        plotCount: Math.max(1, breakdown.resolved ?? 0),
+      },
+      {
+        category: "Needs review",
+        count: breakdown.needs_review ?? 0,
+        plotCount: Math.max(1, breakdown.needs_review ?? 0),
+      },
+      {
+        category: "Unresolved",
+        count: breakdown.unresolved ?? 0,
+        plotCount: Math.max(1, breakdown.unresolved ?? 0),
+      },
     ];
 
     return {
+      datasetRows: intelRes.dataset_rows ?? 0,
+      profilesNeedingReview: breakdown.needs_review ?? 0,
       monitoredTenders: tendersRes.total,
       awaitingReview: awaitingTenders.length,
       openCases: openCasesList.length,
       findings,
       resolutionBreakdown,
-      datasetRows: intelRes.dataset_rows ?? 0,
     };
   },
 };

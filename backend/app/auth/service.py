@@ -10,12 +10,18 @@ from app.auth.schemas import (
     UserRegisterRequest,
     UserResponse,
 )
+from app.core.dependencies import SELF_REGISTRATION_ROLES
 from app.core.security import (
     create_access_token,
     get_password_hash,
     verify_password,
 )
-from app.shared.exceptions import ConflictException, NotFoundException, UnauthorizedException
+from app.shared.exceptions import (
+    ConflictException,
+    ForbiddenException,
+    NotFoundException,
+    UnauthorizedException,
+)
 
 
 class AuthService:
@@ -25,7 +31,13 @@ class AuthService:
         self.repo = AuthRepository(db)
 
     def register(self, payload: UserRegisterRequest) -> UserResponse:
-        """Register a new user after ensuring email uniqueness."""
+        """Register a new user after ensuring email uniqueness and safe role assignment."""
+        requested_role = payload.role.strip().lower()
+        if requested_role not in SELF_REGISTRATION_ROLES:
+            raise ForbiddenException(
+                "Self-registration is restricted to standard analyst or procurement_officer roles",
+                details={"allowed_roles": sorted(SELF_REGISTRATION_ROLES)},
+            )
         existing = self.repo.get_by_email(payload.email)
         if existing:
             raise ConflictException(f"User with email {payload.email} already exists")
@@ -34,7 +46,7 @@ class AuthService:
             email=payload.email,
             full_name=payload.full_name,
             hashed_password=hashed_password,
-            role=payload.role,
+            role=requested_role,
         )
         return UserResponse.model_validate(user)
 
@@ -43,6 +55,8 @@ class AuthService:
         user = self.repo.get_by_email(payload.email)
         if not user or not verify_password(payload.password, user.hashed_password):
             raise UnauthorizedException("Invalid email or password")
+        if not user.is_active:
+            raise UnauthorizedException("User account is inactive")
         token = create_access_token(
             subject=str(user.id),
             extra_claims={"role": user.role, "email": user.email},

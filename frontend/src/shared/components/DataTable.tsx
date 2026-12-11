@@ -1,6 +1,6 @@
 // Owner: Shared | Module: Frontend Components
 import React from "react";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowUpDown, ChevronRight } from "lucide-react";
 import { cn } from "../../lib/utils";
 import {
   Table,
@@ -54,7 +54,7 @@ export function DataTable<T>({
                     type="button"
                     onClick={() => onSort(col.key)}
                     className={cn(
-                      "inline-flex min-h-[32px] items-center gap-1.5 font-medium text-ink hover:text-teal tg-focus-ring",
+                      "inline-flex min-h-[32px] items-center gap-1.5 font-semibold text-slate hover:text-teal tg-focus-ring",
                       col.align === "right" && "ml-auto"
                     )}
                   >
@@ -73,12 +73,13 @@ export function DataTable<T>({
               </TableHead>
             );
           })}
+          {onRowClick && <TableHead className="w-8" aria-label="Open details" />}
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.length === 0 ? (
-          <TableRow className="hover:bg-paper">
-            <TableCell colSpan={columns.length} className="py-8 text-center text-slate">
+          <TableRow className="hover:bg-[#FFFFFF]">
+            <TableCell colSpan={columns.length + (onRowClick ? 1 : 0)} className="py-10 text-center text-slate">
               {emptyMessage}
             </TableCell>
           </TableRow>
@@ -100,7 +101,7 @@ export function DataTable<T>({
               }
               className={cn(
                 onRowClick &&
-                  "cursor-pointer tg-focus-ring"
+                  "group cursor-pointer transition-colors duration-150 hover:bg-panel/80 tg-focus-ring"
               )}
             >
               {columns.map((col) => (
@@ -111,6 +112,14 @@ export function DataTable<T>({
                   {col.render(row)}
                 </TableCell>
               ))}
+              {onRowClick && (
+                <TableCell className="w-8 text-right">
+                  <ChevronRight
+                    className="ml-auto h-4 w-4 text-slate/50 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-teal"
+                    aria-hidden="true"
+                  />
+                </TableCell>
+              )}
             </TableRow>
           ))
         )}

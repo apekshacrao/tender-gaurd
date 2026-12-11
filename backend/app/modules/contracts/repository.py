@@ -64,6 +64,13 @@ class ContractsRepository:
         self.db.refresh(change)
         return change
 
+    def get_change_by_id(self, contract_id: UUID, change_id: UUID) -> Optional[ContractChange]:
+        return (
+            self.db.query(ContractChange)
+            .filter(ContractChange.id == change_id, ContractChange.contract_id == contract_id)
+            .first()
+        )
+
     def list_changes(self, contract_id: UUID) -> list[ContractChange]:
         return (
             self.db.query(ContractChange)

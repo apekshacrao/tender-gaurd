@@ -2,6 +2,7 @@
 import React from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { BidderAnalysisPage } from "../modules/bidder";
+import { LoginPage } from "../modules/auth/pages/LoginPage";
 import { ContractMonitorPage } from "../modules/contracts";
 import { InvestigationDashboardPage } from "../modules/investigation";
 import { OverviewPage } from "../modules/overview";
@@ -14,6 +15,7 @@ export const AppRoutes: React.FC = () => {
     <Routes>
       <Route element={<DashboardLayout />}>
         <Route path="/" element={<OverviewPage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/tenders" element={<TenderListPage />} />
         <Route path="/bidders" element={<BidderAnalysisPage />} />
         <Route path="/network" element={<Navigate to="/bidders" replace />} />

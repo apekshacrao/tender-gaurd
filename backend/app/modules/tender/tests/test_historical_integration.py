@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil
 from typing import Generator
+from uuid import uuid4
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -12,8 +13,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 import app.auth.models  # noqa: F401
+from app.auth.models import User
 from app.api.deps import get_db
 from app.core.config import settings
+from app.core.security import create_access_token
 from app.database.base import Base
 from app.modules.tender.config import TenderModuleSettings, get_tender_settings
 from app.modules.tender.historical.historical_repository import (
@@ -62,6 +65,18 @@ def api_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Tes
     clear_historical_repository_cache()
     get_tender_settings.cache_clear()
 
+    with TestingSessionLocal() as db:
+        officer = User(
+            id=uuid4(),
+            email="tender.hist@example.test",
+            full_name="Tender Hist Officer",
+            hashed_password="not-a-real-password",
+            role="procurement_officer",
+        )
+        db.add(officer)
+        db.commit()
+        token = create_access_token(subject=str(officer.id), extra_claims={"role": officer.role})
+
     test_app = FastAPI()
     register_exception_handlers(test_app)
     test_app.include_router(tender_router, prefix="/api/v1/tenders")
@@ -75,7 +90,7 @@ def api_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Tes
 
     test_app.dependency_overrides[get_db] = override_get_db
 
-    with TestClient(test_app) as client:
+    with TestClient(test_app, headers={"Authorization": f"Bearer {token}"}) as client:
         yield client
 
     get_tender_settings.cache_clear()
