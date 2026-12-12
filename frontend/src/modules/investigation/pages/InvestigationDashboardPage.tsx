@@ -1,7 +1,7 @@
 // Owner: Sushanth | Module: Investigation
 import React, { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../shared/auth/AuthContext";
 import { apiClient } from "../../../shared/api/client";
 import { DataState } from "../../../shared/components/DataState";
@@ -37,6 +37,7 @@ import { investigationService } from "../services/investigationService";
 
 export const InvestigationDashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { cases, loading, error, reload } = useInvestigationCases();
   const [selectedCase, setSelectedCase] = useState<InvestigationCaseDTO | null>(null);
@@ -111,6 +112,11 @@ export const InvestigationDashboardPage: React.FC = () => {
   const [officerIdInput, setOfficerIdInput] = useState<string>(user?.id ?? DEMO_OFFICER_UUID);
   const [assignRemarks, setAssignRemarks] = useState("");
   const [assigning, setAssigning] = useState(false);
+  const [assignSuccessInfo, setAssignSuccessInfo] = useState<{
+    officerId: string;
+    caseTitle: string;
+    tenderId: string;
+  } | null>(null);
 
   // Add evidence form
   const [evidenceType, setEvidenceType] = useState("document_analysis");
@@ -174,8 +180,15 @@ export const InvestigationDashboardPage: React.FC = () => {
         officer_id: officerIdInput.trim(),
         remarks: assignRemarks || undefined,
       });
+      const assignedSummary = {
+        officerId: officerIdInput.trim(),
+        caseTitle: selectedCase.case_title,
+        tenderId: selectedCase.tender_id,
+      };
       setAssignRemarks("");
-      await refreshSelected(selectedCase.id);
+      setSelectedCase(null);
+      reload();
+      setAssignSuccessInfo(assignedSummary);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to assign officer");
     } finally {
@@ -790,6 +803,48 @@ export const InvestigationDashboardPage: React.FC = () => {
           )}
         </SheetContent>
       </Sheet>
+
+      {/* Officer Assigned Successfully Pop-up -> Redirect to Contracts */}
+      <Dialog
+        open={Boolean(assignSuccessInfo)}
+        onOpenChange={(open) => {
+          if (!open && assignSuccessInfo) {
+            const tid = assignSuccessInfo.tenderId;
+            setAssignSuccessInfo(null);
+            navigate(`/contracts?tender_id=${encodeURIComponent(tid)}&auto_award=1`);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-teal">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              Officer Assigned Successfully
+            </DialogTitle>
+            <DialogDescription>
+              Officer <span className="font-mono text-ink">{assignSuccessInfo?.officerId}</span> has been assigned to{" "}
+              <strong>“{assignSuccessInfo?.caseTitle}”</strong> and logged in the audit trail.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-3 rounded-[8px] border border-teal/30 bg-[#F0FDFA] p-3.5 text-sm text-ink">
+            Proceeding to <strong>Contract Intelligence</strong> to award the contract to the verified genuine bidder
+            and monitor post-award budget & deadline compliance.
+          </div>
+          <DialogFooter>
+            <Button
+              variant="primary"
+              onClick={() => {
+                if (!assignSuccessInfo) return;
+                const tid = assignSuccessInfo.tenderId;
+                setAssignSuccessInfo(null);
+                navigate(`/contracts?tender_id=${encodeURIComponent(tid)}&auto_award=1`);
+              }}
+            >
+              Open Contract Section →
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Confirmation Dialog for closing a case */}
       <Dialog open={closeDialogOpen} onOpenChange={setCloseDialogOpen}>

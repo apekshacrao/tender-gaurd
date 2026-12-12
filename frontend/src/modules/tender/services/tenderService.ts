@@ -1,6 +1,7 @@
 // Owner: Chinmay | Module: Tender
 import { apiClient } from "../../../shared/api/client";
 import type {
+  LiveBiddingStateDTO,
   PaginatedResponse,
   TenderAnalysisDTO,
   TenderDocumentDTO,
@@ -38,6 +39,12 @@ export const tenderService = {
   },
   ingestWorkflow: (formData: FormData) =>
     apiClient.post<TenderWorkflowIngestDTO>("/tenders/ingest-workflow", formData),
+  getLiveBidding: (tenderId: string) =>
+    apiClient.get<LiveBiddingStateDTO>(`/tenders/${tenderId}/live-bidding`),
+  tickLiveBidding: (tenderId: string, payload?: { company_name?: string; bid_amount?: number }) =>
+    apiClient.post<LiveBiddingStateDTO>(`/tenders/${tenderId}/live-bidding/tick`, payload ?? {}),
+  finalizeLiveBidding: (tenderId: string) =>
+    apiClient.post<LiveBiddingStateDTO>(`/tenders/${tenderId}/live-bidding/finalize`, {}),
   getReview: (tenderId: string) =>
     apiClient.get<TenderPublicationReviewDTO>(`/tenders/${tenderId}/review`),
   decideFinding: (

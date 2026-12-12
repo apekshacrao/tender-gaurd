@@ -25,11 +25,17 @@ import type {
   InvestigationCaseDTO,
   PaginatedResponse,
   ProcurementHealthDTO,
+  TenderDTO,
 } from "../../../shared/types/contracts";
 import { formatCount, formatDate, formatINR, formatPercent } from "../../../shared/utils/formatters";
 import { reportsService } from "../services/reportsService";
 
-type ReportType = "intelligence_summary" | "contract_health" | "case_dossier" | "central_audit";
+type ReportType =
+  | "official_tender_pdf"
+  | "intelligence_summary"
+  | "contract_health"
+  | "case_dossier"
+  | "central_audit";
 
 function formatDatasetLabel(raw: string): string {
   const spaced = raw.replace(/_/g, " ").trim();
@@ -39,10 +45,15 @@ function formatDatasetLabel(raw: string): string {
 
 export const ReportsPage: React.FC = () => {
   const reducedMotion = useReducedMotion();
-  const [reportType, setReportType] = useState<ReportType>("intelligence_summary");
+  const [reportType, setReportType] = useState<ReportType>("official_tender_pdf");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [selectedCaseId, setSelectedCaseId] = useState("");
+  const [tendersList, setTendersList] = useState<TenderDTO[]>([]);
+  const [selectedTenderId, setSelectedTenderId] = useState("");
+  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
+  const [pdfFilename, setPdfFilename] = useState("tenderguard-report.pdf");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +73,33 @@ export const ReportsPage: React.FC = () => {
     setError(null);
     setExportNote(null);
     try {
-      if (reportType === "intelligence_summary") {
+      if (reportType === "official_tender_pdf") {
+        let tid = selectedTenderId;
+        if (tendersList.length === 0) {
+          const tRes = await apiClient.get<PaginatedResponse<TenderDTO>>("/tenders/?page=1&page_size=50");
+          setTendersList(tRes.items);
+          tid = tid || tRes.items[0]?.id || "";
+          if (tid) setSelectedTenderId(tid);
+        }
+        if (tid) {
+          const apiBase = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
+          const resp = await fetch(`${apiBase}/tenders/${encodeURIComponent(tid)}/report/pdf?disposition=inline`);
+          if (!resp.ok) {
+            throw new Error(`PDF generation failed (HTTP ${resp.status})`);
+          }
+          const blob = await resp.blob();
+          const matchedTender = tendersList.find((t) => t.id === tid);
+          setPdfFilename(`${matchedTender?.reference_code ?? tid}-tenderguard-report.pdf`);
+          setPdfBlob(blob);
+          setPdfPreviewUrl((prev) => {
+            if (prev) URL.revokeObjectURL(prev);
+            return URL.createObjectURL(blob);
+          });
+        } else {
+          setPdfBlob(null);
+          setPdfPreviewUrl(null);
+        }
+      } else if (reportType === "intelligence_summary") {
         const [intel, stats] = await Promise.all([
           reportsService.getIntelligenceOverview(),
           reportsService.getDataStatistics(),
@@ -98,11 +135,38 @@ export const ReportsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [reportType, selectedCaseId]);
+  }, [reportType, selectedCaseId, selectedTenderId, tendersList]);
 
   useEffect(() => {
     loadPreview();
   }, [loadPreview]);
+
+  const handleDownloadPdf = async () => {
+    let blobToSave = pdfBlob;
+    let nameToSave = pdfFilename;
+    if (!blobToSave && selectedTenderId) {
+      const apiBase = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
+      const resp = await fetch(`${apiBase}/tenders/${encodeURIComponent(selectedTenderId)}/report/pdf?disposition=inline`);
+      if (!resp.ok) {
+        setError(`PDF download failed (HTTP ${resp.status})`);
+        return;
+      }
+      blobToSave = await resp.blob();
+      setPdfBlob(blobToSave);
+      setPdfPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blobToSave!);
+      });
+    }
+    if (!blobToSave) return;
+    const url = URL.createObjectURL(blobToSave);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nameToSave;
+    a.click();
+    URL.revokeObjectURL(url);
+    setExportNote(`Downloaded ${nameToSave} (${blobToSave.size.toLocaleString()} bytes) — identical to previewed PDF.`);
+  };
 
   const triggerDownload = (filename: string, mimeType: string, content: string) => {
     const blob = new Blob([content], { type: mimeType });
@@ -237,7 +301,8 @@ export const ReportsPage: React.FC = () => {
   const isEmptyPreview =
     !loading &&
     !error &&
-    ((reportType === "contract_health" && filteredContracts.length === 0 && (contractHealth?.total_contracts ?? 0) === 0) ||
+    ((reportType === "official_tender_pdf" && !pdfPreviewUrl) ||
+      (reportType === "contract_health" && filteredContracts.length === 0 && (contractHealth?.total_contracts ?? 0) === 0) ||
       (reportType === "case_dossier" && cases.length === 0));
 
   return (
@@ -264,7 +329,8 @@ export const ReportsPage: React.FC = () => {
               onChange={(e) => setReportType(e.target.value as ReportType)}
               className="mt-1 w-full border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
             >
-              <option value="intelligence_summary">Dataset & bidder intelligence summary</option>
+              <option value="official_tender_pdf">Official Procurement Vigilance Report (A4 PDF)</option>
+              <option value="intelligence_summary">Dataset &amp; bidder intelligence summary</option>
               <option value="contract_health">Post-award contract health summary</option>
               <option value="case_dossier">Investigation case vigilance dossier</option>
               <option value="central_audit">Central procurement audit trail</option>
@@ -292,6 +358,23 @@ export const ReportsPage: React.FC = () => {
           </label>
         </div>
 
+        {reportType === "official_tender_pdf" && tendersList.length > 0 && (
+          <label className="block text-sm text-ink max-w-xl">
+            Select tender for consolidated A4 PDF report
+            <select
+              value={selectedTenderId}
+              onChange={(e) => setSelectedTenderId(e.target.value)}
+              className="mt-1 w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+            >
+              {tendersList.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.reference_code} — {t.title} ({t.department})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
         {reportType === "case_dossier" && cases.length > 0 && (
           <label className="block text-sm text-ink max-w-md">
             Select investigation case
@@ -311,14 +394,22 @@ export const ReportsPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <Button variant="secondary" loading={loading} onClick={loadPreview}>
-            Preview report
+            Preview Report
           </Button>
-          <Button variant="primary" disabled={loading} onClick={handleExportCsv}>
-            Export CSV
-          </Button>
-          <Button variant="secondary" disabled={loading} onClick={handleExportJson}>
-            Export JSON
-          </Button>
+          {reportType === "official_tender_pdf" ? (
+            <Button variant="primary" disabled={loading || !selectedTenderId} onClick={handleDownloadPdf}>
+              Download PDF
+            </Button>
+          ) : (
+            <>
+              <Button variant="primary" disabled={loading} onClick={handleExportCsv}>
+                Export CSV
+              </Button>
+              <Button variant="secondary" disabled={loading} onClick={handleExportJson}>
+                Export JSON
+              </Button>
+            </>
+          )}
         </div>
 
         {exportNote && (
@@ -335,18 +426,50 @@ export const ReportsPage: React.FC = () => {
         isEmpty={isEmptyPreview}
         onRetry={loadPreview}
         emptyMessage={
-          reportType === "case_dossier"
-            ? "No investigation cases exist to generate a dossier preview."
-            : "No contracts match the selected date range."
+          reportType === "official_tender_pdf"
+            ? "No tenders exist yet to generate an A4 PDF report."
+            : reportType === "case_dossier"
+              ? "No investigation cases exist to generate a dossier preview."
+              : "No contracts match the selected date range."
         }
         emptyAction={
           <Button asChild variant="secondary">
-            <Link to={reportType === "case_dossier" ? "/cases" : "/contracts"}>
-              {reportType === "case_dossier" ? "Open cases" : "Open contracts"}
+            <Link
+              to={
+                reportType === "official_tender_pdf"
+                  ? "/tenders"
+                  : reportType === "case_dossier"
+                    ? "/cases"
+                    : "/contracts"
+              }
+            >
+              {reportType === "official_tender_pdf"
+                ? "Open tenders"
+                : reportType === "case_dossier"
+                  ? "Open cases"
+                  : "Open contracts"}
             </Link>
           </Button>
         }
       >
+        {reportType === "official_tender_pdf" && pdfPreviewUrl && (
+          <div className="tg-surface p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-sm font-semibold text-ink">
+                Inline A4 PDF Preview — {pdfFilename}
+              </div>
+              <span className="text-xs text-slate">
+                Identical bytes used for both Preview and Download
+              </span>
+            </div>
+            <iframe
+              src={pdfPreviewUrl}
+              title="TenderGuard Official Procurement Vigilance Report (A4 PDF)"
+              className="h-[780px] w-full rounded-[8px] border border-line bg-[#FFFFFF]"
+            />
+          </div>
+        )}
+
         {reportType === "intelligence_summary" && intelOverview && dataStats && (
           <div className="space-y-6">
             <div className="border-t-2 border-ink pt-4 flex flex-wrap justify-between gap-4">

@@ -47,10 +47,11 @@ from app.modules.tender.models import (
 )
 from app.modules.tender.repository import TenderRepository
 from app.modules.tender.schemas import (
-    CandidateRecommendationItem,
-    ExtractedBidRoundItem,
+    AwarenessNoticeItem,
     ExtractedBidderItem,
-    FlaggedCompanyItem,
+    FilteredFakeCompanyItem,
+    LiveBiddingStateResponse,
+    SharedIPClusterItem,
     TenderAnalysisResponse,
     TenderApprovalHistoryResponse,
     TenderCreateRequest,
@@ -63,7 +64,12 @@ from app.modules.tender.schemas import (
     TenderStatusUpdateRequest,
     TenderWorkflowIngestResponse,
 )
-from app.modules.tender.workflow_ingestor import run_dual_file_extraction
+from app.modules.tender.live_bidding import (
+    build_initial_live_state,
+    finalize_bidding_report,
+    simulate_or_record_live_bid,
+)
+from app.modules.tender.workflow_ingestor import run_single_file_prebid_analysis
 from app.shared.audit import record_audit_event
 from app.shared.enums import TenderPublicationStatus
 from app.shared.exceptions import (
@@ -201,6 +207,23 @@ class TenderService:
         tender = self.repo.get_by_id(tender_id)
         if not tender:
             raise NotFoundException(f"Tender {tender_id} not found")
+
+        latest_analysis = self.repo.get_latest_analysis(tender_id)
+        if latest_analysis and isinstance(latest_analysis.report_snapshot, dict):
+            prebid = latest_analysis.report_snapshot.get("prebid_workflow") or {}
+            start_raw = prebid.get("bidding_start_at")
+            if start_raw:
+                from datetime import datetime, timezone
+                try:
+                    start_dt = datetime.fromisoformat(str(start_raw).replace("Z", "+00:00"))
+                    if start_dt.tzinfo is None:
+                        start_dt = start_dt.replace(tzinfo=timezone.utc)
+                    if datetime.now(timezone.utc) >= start_dt:
+                        raise ForbiddenException(
+                            "Bidding start time has been reached; tender document uploads are frozen."
+                        )
+                except ValueError:
+                    pass
 
         existing_docs = self.repo.list_documents(tender_id)
         prev_doc = existing_docs[-1] if existing_docs else None
@@ -881,28 +904,24 @@ class TenderService:
     async def ingest_workflow(
         self,
         tender_file: UploadFile,
-        bidding_file: Optional[UploadFile] = None,
         *,
         reference_code: Optional[str] = None,
         title: Optional[str] = None,
         department: Optional[str] = None,
         estimated_value: Optional[Any] = None,
         description: Optional[str] = None,
+        bidding_start_at: Optional[str] = None,
+        bidding_duration_minutes: Optional[int] = None,
     ) -> TenderWorkflowIngestResponse:
-        """Ingest 1st (tender+bidder) & optional 2nd (post-bidding round) PDF/DOCX/CSV files end-to-end."""
+        """Ingest 1 PDF/DOCX/CSV with tender + bidder + IP details, run pre-bid filtration & awareness, and schedule live bidding."""
+        from datetime import datetime, timezone
         from decimal import Decimal
+        from sqlalchemy.orm.attributes import flag_modified
 
         tender_filename = tender_file.filename or "tender_upload.pdf"
         tender_bytes = await tender_file.read()
         if not tender_bytes:
             raise BadRequestException("Uploaded tender file is empty")
-
-        bidding_filename: Optional[str] = None
-        bidding_bytes: Optional[bytes] = None
-        if bidding_file is not None and bidding_file.filename:
-            bidding_bytes = await bidding_file.read()
-            if bidding_bytes:
-                bidding_filename = bidding_file.filename
 
         override_budget = None
         if estimated_value is not None and str(estimated_value).strip():
@@ -911,19 +930,22 @@ class TenderService:
             except Exception:
                 override_budget = None
 
-        extracted = run_dual_file_extraction(
-            tender_filename=tender_filename,
-            tender_bytes=tender_bytes,
-            bidding_filename=bidding_filename,
-            bidding_bytes=bidding_bytes,
-            override_ref=reference_code,
-            override_title=title,
-            override_dept=department,
-            override_budget=override_budget,
-            override_desc=description,
+        import anyio
+
+        extracted = await anyio.to_thread.run_sync(
+            lambda: run_single_file_prebid_analysis(
+                tender_filename=tender_filename,
+                tender_bytes=tender_bytes,
+                override_ref=reference_code,
+                override_title=title,
+                override_dept=department,
+                override_budget=override_budget,
+                override_desc=description,
+                override_start_at=bidding_start_at,
+                override_duration_minutes=bidding_duration_minutes,
+            )
         )
 
-        # Ensure reference_code uniqueness if re-uploading same file
         existing_ref = self.repo.get_by_reference(extracted.reference_code)
         final_ref = (
             f"{extracted.reference_code}-{str(generate_uuid())[:6].upper()}"
@@ -941,7 +963,6 @@ class TenderService:
             )
         )
 
-        # Persist 1st document
         storage_dir = ensure_storage_subdir("tenders", str(tender_resp.id))
         doc_uuid = generate_uuid()
         stored_name = f"{doc_uuid}_{safe_filename(tender_filename)}"
@@ -960,85 +981,250 @@ class TenderService:
             )
         )
 
-        # Persist 2nd document if uploaded
-        if bidding_filename and bidding_bytes:
-            bid_doc_uuid = generate_uuid()
-            bid_stored = storage_dir / f"{bid_doc_uuid}_{safe_filename(bidding_filename)}"
-            bid_stored.write_bytes(bidding_bytes)
-            self.repo.create_document(
-                TenderDocument(
-                    id=bid_doc_uuid,
-                    tender_id=tender_resp.id,
-                    file_name=bidding_filename,
-                    file_path=str(bid_stored),
-                    file_size_bytes=len(bidding_bytes),
-                    mime_type=(bidding_file.content_type if bidding_file else None) or "application/octet-stream",
-                    extracted_text=extracted.bidding_text,
-                    checksum_sha256=compute_sha256(bidding_bytes),
-                )
-            )
-
-        # Run standard Tender Intelligence clause/price/similarity analysis
         analysis_resp = self.analyze_tender(tender_resp.id)
 
-        # Persist extracted companies, bids, and bidder alerts for downstream modules
+        prebid_payload = {
+            "legitimacy_engine": extracted.legitimacy_engine,
+            "bidding_start_at": extracted.bidding_start_at.isoformat(),
+            "bidding_duration_minutes": extracted.bidding_duration_minutes,
+            "extracted_bidders": [b.__dict__ for b in extracted.bidders],
+            "eligible_bidders": [b.__dict__ for b in extracted.eligible_bidders],
+            "shared_ip_clusters": [c.__dict__ for c in extracted.shared_ip_clusters],
+            "filtered_fake_companies": [f.__dict__ for f in extracted.filtered_fake_companies],
+            "awareness_notices": [n.__dict__ for n in extracted.awareness_notices],
+        }
+        live_payload = build_initial_live_state(prebid_payload, float(extracted.estimated_value))
+
+        latest_analysis = self.repo.get_latest_analysis(tender_resp.id)
+        if latest_analysis:
+            snap = dict(latest_analysis.report_snapshot or {})
+            snap["prebid_workflow"] = prebid_payload
+            snap["live_bidding"] = live_payload
+            latest_analysis.report_snapshot = snap
+            flag_modified(latest_analysis, "report_snapshot")
+            self.repo.db.add(latest_analysis)
+            self.repo.db.commit()
+
+        # Persist eligible companies to PostgreSQL in a single batch (do NOT create BidderAlerts yet)
+        try:
+            from app.modules.bidder.models import Company
+
+            reg_pairs = [
+                (
+                    b,
+                    (b.registration_number or f"REG-{abs(hash(b.company_name.lower())) % 900000 + 100000}")[:100],
+                )
+                for b in extracted.eligible_bidders
+            ]
+            all_regs = [reg for _, reg in reg_pairs]
+            existing_regs = {
+                row.registration_number
+                for row in self.repo.db.query(Company.registration_number)
+                .filter(Company.registration_number.in_(all_regs))
+                .all()
+            } if all_regs else set()
+
+            new_companies = []
+            seen_regs = set(existing_regs)
+            for b, reg_no in reg_pairs:
+                if reg_no in seen_regs:
+                    continue
+                seen_regs.add(reg_no)
+                new_companies.append(
+                    Company(
+                        name=b.company_name[:255],
+                        registration_number=reg_no,
+                        director_names=[b.owner_name] if b.owner_name else [],
+                    )
+                )
+            if new_companies:
+                self.repo.db.add_all(new_companies)
+            self.repo.db.commit()
+        except Exception:
+            self.repo.db.rollback()
+
+        upload_frozen = datetime.now(timezone.utc) >= extracted.bidding_start_at
+
+        return TenderWorkflowIngestResponse(
+            tender=tender_resp,
+            analysis=analysis_resp,
+            legitimacy_engine=extracted.legitimacy_engine,
+            bidding_start_at=extracted.bidding_start_at,
+            bidding_duration_minutes=extracted.bidding_duration_minutes,
+            upload_frozen=upload_frozen,
+            extracted_bidders=[ExtractedBidderItem(**b.__dict__) for b in extracted.bidders],
+            eligible_bidders=[ExtractedBidderItem(**b.__dict__) for b in extracted.eligible_bidders],
+            shared_ip_clusters=[SharedIPClusterItem(**c.__dict__) for c in extracted.shared_ip_clusters],
+            filtered_fake_companies=[FilteredFakeCompanyItem(**f.__dict__) for f in extracted.filtered_fake_companies],
+            awareness_notices=[AwarenessNoticeItem(**n.__dict__) for n in extracted.awareness_notices],
+        )
+
+    def _resolve_bidding_state(self, tender_id: UUID) -> tuple[Tender, TenderAnalysis, dict[str, Any], dict[str, Any]]:
+        tender = self.repo.get_by_id(tender_id)
+        if not tender:
+            raise NotFoundException(f"Tender {tender_id} not found")
+        analysis = self.repo.get_latest_analysis(tender_id)
+        if not analysis:
+            self.analyze_tender(tender_id)
+            analysis = self.repo.get_latest_analysis(tender_id)
+        assert analysis is not None
+        snap = dict(analysis.report_snapshot or {})
+        prebid = snap.get("prebid_workflow") or {
+            "legitimacy_engine": "deterministic_fallback",
+            "bidding_start_at": utc_now().isoformat(),
+            "bidding_duration_minutes": 5,
+            "extracted_bidders": [],
+            "eligible_bidders": [],
+            "shared_ip_clusters": [],
+            "filtered_fake_companies": [],
+            "awareness_notices": [],
+        }
+        live = snap.get("live_bidding") or build_initial_live_state(prebid, float(tender.estimated_budget))
+        return tender, analysis, prebid, live
+
+    def _compute_timing(self, prebid: dict[str, Any], live: dict[str, Any]) -> tuple[str, bool, int, int, str, int]:
+        from datetime import datetime, timedelta, timezone
+
+        start_raw = str(prebid.get("bidding_start_at") or utc_now().isoformat())
+        duration_mins = int(prebid.get("bidding_duration_minutes") or 5)
+        try:
+            start_dt = datetime.fromisoformat(start_raw.replace("Z", "+00:00"))
+            if start_dt.tzinfo is None:
+                start_dt = start_dt.replace(tzinfo=timezone.utc)
+        except ValueError:
+            start_dt = datetime.now(timezone.utc)
+
+        end_dt = start_dt + timedelta(minutes=duration_mins)
+        now_dt = datetime.now(timezone.utc)
+
+        seconds_until_start = max(0, int((start_dt - now_dt).total_seconds()))
+        seconds_remaining = max(0, int((end_dt - now_dt).total_seconds()))
+        upload_frozen = now_dt >= start_dt
+
+        if live.get("status") == "ended" or now_dt >= end_dt:
+            status_str = "ended"
+        elif now_dt >= start_dt or live.get("status") == "live":
+            status_str = "live"
+        else:
+            status_str = "scheduled"
+        return status_str, upload_frozen, seconds_until_start, seconds_remaining, start_dt.isoformat(), duration_mins
+
+    def get_live_bidding_state(self, tender_id: UUID) -> LiveBiddingStateResponse:
+        """Return pre-bid filtration, time-lock state, live bidding sequence, leader anomaly graph, and final report."""
+        tender, _, prebid, live = self._resolve_bidding_state(tender_id)
+        status_str, upload_frozen, sec_start, sec_rem, start_iso, dur_mins = self._compute_timing(prebid, live)
+        return LiveBiddingStateResponse(
+            tender=TenderResponse.model_validate(tender),
+            status=status_str,
+            upload_frozen=upload_frozen,
+            bidding_start_at=start_iso,
+            bidding_duration_minutes=dur_mins,
+            seconds_until_start=sec_start,
+            seconds_remaining=sec_rem,
+            prebid=prebid,
+            live=live,
+        )
+
+    def record_live_bidding_tick(
+        self,
+        tender_id: UUID,
+        *,
+        company_name: Optional[str] = None,
+        bid_amount: Optional[float] = None,
+    ) -> LiveBiddingStateResponse:
+        """Advance one GeM-style live bid tick and evaluate leader anomaly graph."""
+        from sqlalchemy.orm.attributes import flag_modified
+
+        tender, analysis, prebid, live = self._resolve_bidding_state(tender_id)
+        if live.get("status") == "ended":
+            raise BadRequestException("Bidding has already ended for this tender.")
+
+        updated_live = simulate_or_record_live_bid(
+            prebid,
+            live,
+            company_name=company_name,
+            bid_amount=bid_amount,
+        )
+        snap = dict(analysis.report_snapshot or {})
+        snap["prebid_workflow"] = prebid
+        snap["live_bidding"] = updated_live
+        analysis.report_snapshot = snap
+        flag_modified(analysis, "report_snapshot")
+        self.repo.db.add(analysis)
+        self.repo.db.commit()
+
+        _, upload_frozen, sec_start, sec_rem, start_iso, dur_mins = self._compute_timing(prebid, updated_live)
+        return LiveBiddingStateResponse(
+            tender=TenderResponse.model_validate(tender),
+            status="live",
+            upload_frozen=upload_frozen,
+            bidding_start_at=start_iso,
+            bidding_duration_minutes=dur_mins,
+            seconds_until_start=sec_start,
+            seconds_remaining=sec_rem,
+            prebid=prebid,
+            live=updated_live,
+        )
+
+    def finalize_live_bidding(self, tender_id: UUID) -> LiveBiddingStateResponse:
+        """Finalize bidding, generate post-bidding report with proofs, and persist BidderAlerts for flagged companies."""
+        from decimal import Decimal
+        from sqlalchemy.orm.attributes import flag_modified
+
+        tender, analysis, prebid, live = self._resolve_bidding_state(tender_id)
+        report = finalize_bidding_report(prebid, live)
+
+        snap = dict(analysis.report_snapshot or {})
+        snap["prebid_workflow"] = prebid
+        snap["live_bidding"] = live
+        analysis.report_snapshot = snap
+        flag_modified(analysis, "report_snapshot")
+        self.repo.db.add(analysis)
+        self.repo.db.commit()
+
+        # Persist final BidderAlerts & Bids in batch for suspicious companies observed during bidding
         try:
             from app.modules.bidder.models import Bid, BidderAlert, BidderAlertCompany, Company
 
-            company_map: dict[str, Company] = {}
-            for b in extracted.bidders:
-                reg_no = b.registration_number or f"REG-{abs(hash(b.company_name.lower())) % 900000 + 100000}"
-                comp = (
-                    self.repo.db.query(Company)
-                    .filter(Company.registration_number == reg_no)
-                    .first()
+            all_names = list({
+                *(item["company_name"] for item in live.get("leaderboard", [])),
+                *(susp["company_name"] for susp in report.get("all_suspicious_companies", [])),
+            })
+            comp_by_name = {
+                c.name: c
+                for c in (
+                    self.repo.db.query(Company).filter(Company.name.in_(all_names)).all()
+                    if all_names
+                    else []
                 )
-                if not comp:
-                    comp = Company(
-                        name=b.company_name[:255],
-                        registration_number=reg_no[:100],
-                        director_names=[b.owner_name] if b.owner_name else [],
-                    )
-                    self.repo.db.add(comp)
-                    self.repo.db.flush()
-                company_map[b.company_name.lower()] = comp
+            }
 
-            for r in extracted.bid_rounds:
-                comp = company_map.get(r.company_name.lower())
-                if not comp:
-                    reg_no = f"REG-{abs(hash(r.company_name.lower())) % 900000 + 100000}"
-                    comp = (
-                        self.repo.db.query(Company)
-                        .filter(Company.registration_number == reg_no)
-                        .first()
-                    )
-                    if not comp:
-                        comp = Company(
-                            name=r.company_name[:255],
-                            registration_number=reg_no[:100],
-                            director_names=[],
+            new_bids = []
+            for item in live.get("leaderboard", []):
+                comp = comp_by_name.get(item["company_name"])
+                if comp:
+                    new_bids.append(
+                        Bid(
+                            tender_id=tender.id,
+                            company_id=comp.id,
+                            bid_amount=Decimal(str(round(item["latest_bid"], 2))),
+                            currency="INR",
                         )
-                        self.repo.db.add(comp)
-                        self.repo.db.flush()
-                    company_map[r.company_name.lower()] = comp
-                self.repo.db.add(
-                    Bid(
-                        tender_id=tender_resp.id,
-                        company_id=comp.id,
-                        bid_amount=Decimal(str(round(r.bid_amount, 2))),
-                        currency="INR",
                     )
-                )
+            if new_bids:
+                self.repo.db.add_all(new_bids)
 
-            for flag in extracted.flagged_companies:
-                comp = company_map.get(flag.company_name.lower())
+            for susp in report.get("all_suspicious_companies", []):
+                cname = susp["company_name"]
+                comp = comp_by_name.get(cname)
+                proofs = list(susp.get("past_ml_proof", [])) + list(susp.get("live_bidding_proof", []))
                 alert_row = BidderAlert(
-                    tender_id=tender_resp.id,
-                    alert_type=flag.pattern_type,
-                    severity=flag.severity,
-                    risk_score=85.0 if flag.severity == "high" else 65.0,
-                    summary=f"{flag.company_name}: {flag.reason}",
-                    details={"company_name": flag.company_name, "pattern_type": flag.pattern_type, "evidence": flag.evidence},
+                    tender_id=tender.id,
+                    alert_type="live_bidding_anomaly",
+                    severity="high",
+                    risk_score=85.0,
+                    summary=f"{cname}: " + ("; ".join(proofs[:2]) or "Suspicious bidding activity"),
+                    details=susp,
                 )
                 self.repo.db.add(alert_row)
                 self.repo.db.flush()
@@ -1054,16 +1240,15 @@ class TenderService:
         except Exception:
             self.repo.db.rollback()
 
-        return TenderWorkflowIngestResponse(
-            tender=tender_resp,
-            analysis=analysis_resp,
-            legitimacy_engine=extracted.legitimacy_engine,
-            extracted_bidders=[ExtractedBidderItem(**b.__dict__) for b in extracted.bidders],
-            bidding_rounds=[ExtractedBidRoundItem(**r.__dict__) for r in extracted.bid_rounds],
-            flagged_companies=[FlaggedCompanyItem(**f.__dict__) for f in extracted.flagged_companies],
-            candidate_recommendation=(
-                CandidateRecommendationItem(**extracted.candidate_recommendation.__dict__)
-                if extracted.candidate_recommendation
-                else None
-            ),
+        _, upload_frozen, sec_start, sec_rem, start_iso, dur_mins = self._compute_timing(prebid, live)
+        return LiveBiddingStateResponse(
+            tender=TenderResponse.model_validate(tender),
+            status="ended",
+            upload_frozen=True,
+            bidding_start_at=start_iso,
+            bidding_duration_minutes=dur_mins,
+            seconds_until_start=0,
+            seconds_remaining=0,
+            prebid=prebid,
+            live=live,
         )

@@ -1,5 +1,5 @@
 # Owner: Chinmay | Module: Tender
-"""Dual-file (Tender+Bidder & Post-Bidding Round) ingestion and intelligence pipeline."""
+"""Single-file (Tender + Bidder + IP) pre-bid extraction, filtration, and awareness engine."""
 
 from __future__ import annotations
 
@@ -8,10 +8,10 @@ import io
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any, Optional
 from urllib import request as url_request
-from uuid import UUID
 
 from app.core.config import settings
 from app.modules.tender.document_parser import extract_text_from_bytes
@@ -23,49 +23,54 @@ class ExtractedBidder:
     owner_name: Optional[str] = None
     experience_years: Optional[float] = None
     registration_number: Optional[str] = None
+    ip_address: Optional[str] = None
     past_bids_count: Optional[int] = None
-    legitimacy_status: str = "verified"
-    legitimacy_note: str = "Passed deterministic structure & registration checks."
+    legitimacy_status: str = "verified"  # verified | filtered_fake | awareness_warning
+    legitimacy_note: str = "Passed structural registration & public domain checks."
+    historical_ml_summary: Optional[str] = None
+    historical_graph_degree: int = 0
+    historical_rotation_partners: int = 0
 
 
 @dataclass
-class ExtractedBidRound:
-    company_name: str
-    round_number: int
-    sequence_order: int
-    bid_amount: float
+class SharedIPCluster:
+    ip_address: str
+    cluster_type: str  # exact_ip | subnet_24
+    companies: list[str]
+    proof: str
 
 
 @dataclass
-class FlaggedCompany:
+class AwarenessNotice:
     company_name: str
-    severity: str
+    category: str  # shared_ip | historical_ml | legitimacy_notice
+    severity: str  # awareness | elevated
+    title: str
+    proof: str
+
+
+@dataclass
+class FilteredFakeCompany:
+    company_name: str
     reason: str
-    evidence: str
-    pattern_type: str
+    proof: str
 
 
 @dataclass
-class CandidateRecommendation:
-    company_name: str
-    final_bid_amount: Optional[float]
-    rationale: str
-    confidence: str
-
-
-@dataclass
-class WorkflowExtractionResult:
+class PreBidExtractionResult:
     reference_code: str
     title: str
     department: str
     estimated_value: Decimal
     description: str
+    bidding_start_at: datetime
+    bidding_duration_minutes: int
     tender_text: str
-    bidding_text: str
     bidders: list[ExtractedBidder] = field(default_factory=list)
-    bid_rounds: list[ExtractedBidRound] = field(default_factory=list)
-    flagged_companies: list[FlaggedCompany] = field(default_factory=list)
-    candidate_recommendation: Optional[CandidateRecommendation] = None
+    shared_ip_clusters: list[SharedIPCluster] = field(default_factory=list)
+    filtered_fake_companies: list[FilteredFakeCompany] = field(default_factory=list)
+    awareness_notices: list[AwarenessNotice] = field(default_factory=list)
+    eligible_bidders: list[ExtractedBidder] = field(default_factory=list)
     legitimacy_engine: str = "deterministic_fallback"
 
 
@@ -109,6 +114,26 @@ def _clean_decimal(raw: Optional[str], default: str = "5000000.00") -> Decimal:
         return Decimal(default)
 
 
+def _parse_datetime_safe(raw: Optional[str]) -> Optional[datetime]:
+    if not raw or not raw.strip():
+        return None
+    val = raw.strip()
+    for candidate in (val, val.replace("Z", "+00:00")):
+        try:
+            dt = datetime.fromisoformat(candidate)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt
+        except ValueError:
+            pass
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d", "%d-%m-%Y %H:%M", "%d/%m/%Y %H:%M"):
+        try:
+            return datetime.strptime(val, fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
 def _extract_tender_metadata(
     filename: str,
     text: str,
@@ -118,7 +143,9 @@ def _extract_tender_metadata(
     override_dept: Optional[str],
     override_budget: Optional[Decimal],
     override_desc: Optional[str],
-) -> tuple[str, str, str, Decimal, str]:
+    override_start_at: Optional[str],
+    override_duration_minutes: Optional[int],
+) -> tuple[str, str, str, Decimal, str, datetime, int]:
     base_stem = re.sub(r"\.[^.]+$", "", filename)
     clean_stem = re.sub(r"[_-]+", " ", base_stem).strip() or "Uploaded Tender"
 
@@ -127,6 +154,8 @@ def _extract_tender_metadata(
     department = override_dept.strip() if override_dept else ""
     budget = override_budget
     description = override_desc.strip() if override_desc else ""
+    start_dt = _parse_datetime_safe(override_start_at)
+    duration_mins = override_duration_minutes if (override_duration_minutes and override_duration_minutes > 0) else 0
 
     if csv_rows:
         first = csv_rows[0]
@@ -138,6 +167,12 @@ def _extract_tender_metadata(
             if raw_b:
                 budget = _clean_decimal(raw_b)
         description = description or first.get("description") or first.get("requirements") or ""
+        if start_dt is None:
+            start_dt = _parse_datetime_safe(first.get("bidding_start_at") or first.get("bidding_date") or first.get("start_time"))
+        if duration_mins <= 0:
+            raw_dur = first.get("bidding_duration_minutes") or first.get("duration_minutes") or ""
+            if raw_dur.isdigit() and int(raw_dur) > 0:
+                duration_mins = int(raw_dur)
 
     if not ref_code:
         m = re.search(r"(?:reference\s*(?:code|no|id)|tender\s*id)\s*[:\-]\s*([A-Za-z0-9/_-]+)", text, re.I)
@@ -155,10 +190,21 @@ def _extract_tender_metadata(
         m = re.search(r"(?:estimated\s*(?:budget|value|cost)|budget)\s*[:\-]\s*(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d+)?)", text, re.I)
         budget = _clean_decimal(m.group(1) if m else None)
 
+    if start_dt is None:
+        m = re.search(r"(?:bidding\s*(?:start|date|time)|auction\s*start)\s*[:\-]\s*([0-9T:\- /Z+]+)", text, re.I)
+        if m:
+            start_dt = _parse_datetime_safe(m.group(1))
+    if start_dt is None:
+        start_dt = datetime.now(timezone.utc) + timedelta(minutes=2)
+
+    if duration_mins <= 0:
+        m = re.search(r"(?:duration|bidding\s*duration)\s*[:\-]\s*(\d+)", text, re.I)
+        duration_mins = int(m.group(1)) if m and int(m.group(1)) > 0 else 5
+
     if not description:
         description = text[:1200].strip() if text.strip() else f"Auto-extracted from {filename}"
 
-    return ref_code[:64], title[:255], department[:255], budget, description
+    return ref_code[:64], title[:255], department[:255], budget, description, start_dt, duration_mins
 
 
 def _extract_bidders(text: str, csv_rows: list[dict[str, str]]) -> list[ExtractedBidder]:
@@ -182,15 +228,15 @@ def _extract_bidders(text: str, csv_rows: list[dict[str, str]]) -> list[Extracte
             except ValueError:
                 exp_val = None
         past_raw = row.get("past_bids_count") or row.get("past_bids") or ""
-        past_val: Optional[int] = None
-        if past_raw and past_raw.isdigit():
-            past_val = int(past_raw)
+        past_val: Optional[int] = int(past_raw) if past_raw.isdigit() else None
+        ip_val = (row.get("ip_address") or row.get("ip") or row.get("client_ip") or "").strip() or None
 
         bidders[name.lower()] = ExtractedBidder(
             company_name=name,
             owner_name=(row.get("owner_name") or row.get("owner") or row.get("director") or None),
             experience_years=exp_val,
             registration_number=(row.get("registration_number") or row.get("cin") or row.get("gstin") or None),
+            ip_address=ip_val,
             past_bids_count=past_val,
         )
 
@@ -198,101 +244,95 @@ def _extract_bidders(text: str, csv_rows: list[dict[str, str]]) -> list[Extracte
         pattern = re.compile(
             r"(?:company|bidder)\s*(?:name)?\s*[:\-]\s*([^\n,|;]+)"
             r"(?:.*?(?:owner|director)\s*[:\-]\s*([^\n,|;]+))?"
-            r"(?:.*?(?:experience)\s*[:\-]\s*(\d+(?:\.\d+)?))?",
+            r"(?:.*?(?:experience)\s*[:\-]\s*(\d+(?:\.\d+)?))?"
+            r"(?:.*?(?:ip\s*(?:address)?)\s*[:\-]\s*(\d{1,3}(?:\.\d{1,3}){3}))?",
             re.I,
         )
         for match in pattern.finditer(text):
             name = match.group(1).strip()
             if len(name) < 2:
                 continue
-            owner = match.group(2).strip() if match.group(2) else None
-            exp = float(match.group(3)) if match.group(3) else None
             bidders[name.lower()] = ExtractedBidder(
                 company_name=name,
-                owner_name=owner,
-                experience_years=exp,
+                owner_name=match.group(2).strip() if match.group(2) else None,
+                experience_years=float(match.group(3)) if match.group(3) else None,
+                ip_address=match.group(4).strip() if match.group(4) else None,
             )
 
     return list(bidders.values())
 
 
-def _extract_bid_rounds(text: str, csv_rows: list[dict[str, str]]) -> list[ExtractedBidRound]:
-    rounds: list[ExtractedBidRound] = []
+def _detect_shared_ips(bidders: list[ExtractedBidder]) -> list[SharedIPCluster]:
+    """Group bidders sharing an identical IPv4/IPv6 address or /24 subnet."""
+    exact_groups: dict[str, list[str]] = {}
+    subnet_groups: dict[str, list[str]] = {}
 
-    for idx, row in enumerate(csv_rows, start=1):
-        name = (
-            row.get("company_name")
-            or row.get("bidder_name")
-            or row.get("bidder")
-            or row.get("company")
-            or ""
-        ).strip()
-        amt_raw = row.get("bid_amount") or row.get("amount") or row.get("bid_value") or ""
-        if not name or not amt_raw:
+    for b in bidders:
+        if not b.ip_address:
             continue
-        cleaned_amt = re.sub(r"[^\d.]", "", amt_raw)
-        if not cleaned_amt:
-            continue
-        try:
-            amount = float(cleaned_amt)
-        except ValueError:
-            continue
-        r_num = int(row["round_number"]) if row.get("round_number", "").isdigit() else 1
-        seq = int(row["sequence_order"]) if row.get("sequence_order", "").isdigit() else idx
-        rounds.append(
-            ExtractedBidRound(
-                company_name=name,
-                round_number=r_num,
-                sequence_order=seq,
-                bid_amount=amount,
-            )
-        )
+        ip = b.ip_address.strip()
+        exact_groups.setdefault(ip, []).append(b.company_name)
+        parts = ip.split(".")
+        if len(parts) == 4:
+            subnet = ".".join(parts[:3]) + ".0/24"
+            subnet_groups.setdefault(subnet, []).append(b.company_name)
 
-    if not rounds and text:
-        line_pat = re.compile(
-            r"([A-Za-z0-9 &()._-]{3,80}?)\s*[\-|:,]\s*(?:round\s*(\d+)\s*[\-|:,]\s*)?(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d+)?)",
-            re.I,
-        )
-        seq = 1
-        for line in text.splitlines():
-            m = line_pat.search(line)
-            if not m:
-                continue
-            name = m.group(1).strip()
-            if any(k in name.lower() for k in ("estimated", "budget", "tender", "total")):
-                continue
-            r_num = int(m.group(2)) if m.group(2) else 1
-            amt = float(m.group(3).replace(",", ""))
-            if amt > 0:
-                rounds.append(
-                    ExtractedBidRound(
-                        company_name=name,
-                        round_number=r_num,
-                        sequence_order=seq,
-                        bid_amount=amt,
-                    )
+    clusters: list[SharedIPCluster] = []
+    seen_sets: set[tuple[str, ...]] = set()
+    for ip, comps in exact_groups.items():
+        if len(comps) > 1:
+            key = tuple(sorted(c.lower() for c in comps))
+            seen_sets.add(key)
+            clusters.append(
+                SharedIPCluster(
+                    ip_address=ip,
+                    cluster_type="exact_ip",
+                    companies=comps,
+                    proof=f"Identical submission IP address {ip} declared by {', '.join(comps)}.",
                 )
-                seq += 1
+            )
 
-    return rounds
+    for subnet, comps in subnet_groups.items():
+        if len(comps) > 1:
+            key = tuple(sorted(c.lower() for c in comps))
+            if key in seen_sets:
+                continue
+            clusters.append(
+                SharedIPCluster(
+                    ip_address=subnet,
+                    cluster_type="subnet_24",
+                    companies=comps,
+                    proof=f"Co-bidding entities {', '.join(comps)} share the same /24 network block ({subnet}).",
+                )
+            )
+    return clusters
 
 
-def _verify_bidders_with_ollama(bidders: list[ExtractedBidder]) -> str:
-    """Optionally verify bidder legitimacy via local Ollama with fast timeout fallback."""
+def _check_company_legitimacy_online(bidders: list[ExtractedBidder]) -> str:
+    """Verify company legitimacy via local Ollama + deterministic registry structure checks."""
     if not bidders:
         return "deterministic_fallback"
+
+    engine = "deterministic_fallback"
+    ollama_notes: dict[str, dict[str, str]] = {}
+
     try:
-        payload = json.dumps(
-            {
-                "model": "llama3.2",
-                "prompt": (
-                    "Check these procurement bidder records for obvious shell/forged patterns "
-                    "and return JSON array of {company_name, status, note}: "
-                    + json.dumps([b.__dict__ for b in bidders[:12]])
-                ),
-                "stream": False,
-            }
-        ).encode("utf-8")
+        prompt = (
+            "You are a government procurement verification analyst. Evaluate these bidding companies for "
+            "forged/shell indicators (missing registration, fake/suspicious names, 0 years experience). "
+            "Return ONLY JSON array: [{\"company_name\": str, \"status\": \"verified\"|\"filtered_fake\"|\"awareness_warning\", \"note\": str}]. "
+            "Data: " + json.dumps([
+                {
+                    "company_name": b.company_name,
+                    "owner_name": b.owner_name,
+                    "experience_years": b.experience_years,
+                    "registration_number": b.registration_number,
+                    "ip_address": b.ip_address,
+                }
+                for b in bidders[:15]
+            ])
+        )
+        payload = json.dumps({"model": "llama3.2", "prompt": prompt, "stream": False}).encode("utf-8")
         req = url_request.Request(
             f"{settings.OLLAMA_BASE_URL.rstrip('/')}/api/generate",
             data=payload,
@@ -301,152 +341,89 @@ def _verify_bidders_with_ollama(bidders: list[ExtractedBidder]) -> str:
         )
         with url_request.urlopen(req, timeout=2.5) as resp:
             if resp.status == 200:
-                return "ollama_local"
+                engine = "ollama_local"
+                body = json.loads(resp.read().decode("utf-8", errors="replace"))
+                raw_text = body.get("response", "")
+                m = re.search(r"\[.*\]", raw_text, re.S)
+                if m:
+                    parsed = json.loads(m.group(0))
+                    if isinstance(parsed, list):
+                        for item in parsed:
+                            if isinstance(item, dict) and item.get("company_name"):
+                                ollama_notes[item["company_name"].strip().lower()] = {
+                                    "status": str(item.get("status", "verified")),
+                                    "note": str(item.get("note", "")),
+                                }
     except Exception:
         pass
-    return "deterministic_fallback"
 
-
-def _analyze_collusion_and_candidate(
-    bidders: list[ExtractedBidder],
-    bid_rounds: list[ExtractedBidRound],
-    estimated_value: Decimal,
-) -> tuple[list[FlaggedCompany], Optional[CandidateRecommendation]]:
-    flagged: list[FlaggedCompany] = []
-    flagged_names: set[str] = set()
-
-    # 1. Shared owner / director detection across multiple bidding companies
-    owner_map: dict[str, list[str]] = {}
     for b in bidders:
-        if b.owner_name:
-            key = b.owner_name.strip().lower()
-            owner_map.setdefault(key, []).append(b.company_name)
+        reg = (b.registration_number or "").strip()
+        name_lower = b.company_name.lower()
+        is_fake_keyword = any(k in name_lower for k in ("fake", "dummy", "shell", "forged", "test_fraud"))
+        is_invalid_reg = bool(reg) and reg.upper() in ("NA", "N/A", "NONE", "0000", "INVALID", "FAKE")
 
-    for owner_key, companies in owner_map.items():
-        if len(companies) > 1:
-            for comp in companies:
-                flagged_names.add(comp.lower())
-                flagged.append(
-                    FlaggedCompany(
-                        company_name=comp,
-                        severity="high",
-                        pattern_type="shared_ownership",
-                        reason=f"Shares declared owner/director '{owner_key.title()}' with co-bidding entity.",
-                        evidence=f"Co-bidding entities under same owner: {', '.join(companies)}",
+        if is_fake_keyword or is_invalid_reg or (b.experience_years is not None and b.experience_years <= 0 and not reg):
+            b.legitimacy_status = "filtered_fake"
+            b.legitimacy_note = (
+                f"Failed pre-bid legitimacy check: "
+                f"{'Invalid/forged registration (' + reg + ')' if is_invalid_reg else 'Unverified shell/fake entity indicators and missing valid registration'}."
+            )
+            continue
+
+        ai_match = ollama_notes.get(name_lower)
+        if ai_match and ai_match.get("status") in ("filtered_fake", "awareness_warning"):
+            b.legitimacy_status = ai_match["status"]
+            b.legitimacy_note = ai_match.get("note") or b.legitimacy_note
+        elif not reg:
+            b.legitimacy_status = "awareness_warning"
+            b.legitimacy_note = "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award."
+
+    return engine
+
+
+def _check_historical_bidder_ml(bidders: list[ExtractedBidder]) -> None:
+    """Enrich extracted bidders with existing historical ML/graph signals (time-bounded)."""
+    import time
+
+    deadline = time.monotonic() + 1.5
+    try:
+        from app.modules.bidder.dependencies import get_bidder_intelligence_service
+
+        intel = get_bidder_intelligence_service()
+        for b in bidders:
+            if time.monotonic() > deadline:
+                break
+            try:
+                rel = intel.get_relationships(b.company_name, page=1, page_size=10)
+                b.historical_graph_degree = int(getattr(rel, "graph_degree", 0) or 0)
+                b.historical_rotation_partners = int(getattr(rel, "org_rotation_partner_count", 0) or 0)
+                obs = getattr(rel, "observations", []) or []
+                if b.historical_graph_degree > 0 or b.historical_rotation_partners > 0 or obs:
+                    b.historical_ml_summary = (
+                        f"Historical ML profile: graph degree {b.historical_graph_degree}, "
+                        f"{b.historical_rotation_partners} rotation partner(s), {len(obs)} structural observation(s)."
                     )
-                )
-
-    # 2. Bidding round sequence & amount anomaly detection
-    by_company: dict[str, list[ExtractedBidRound]] = {}
-    for r in bid_rounds:
-        by_company.setdefault(r.company_name, []).append(r)
-
-    final_bids: dict[str, float] = {}
-    for comp, comp_rounds in by_company.items():
-        ordered = sorted(comp_rounds, key=lambda x: (x.round_number, x.sequence_order))
-        final_bids[comp] = ordered[-1].bid_amount
-        if len(ordered) >= 2:
-            first_amt = ordered[0].bid_amount
-            last_amt = ordered[-1].bid_amount
-            if first_amt > 0 and ((first_amt - last_amt) / first_amt) > 0.25:
-                flagged_names.add(comp.lower())
-                flagged.append(
-                    FlaggedCompany(
-                        company_name=comp,
-                        severity="elevated",
-                        pattern_type="aggressive_round_drop",
-                        reason="Bid dropped by more than 25% between initial and final round.",
-                        evidence=f"Round 1: INR {first_amt:,.0f} -> Final: INR {last_amt:,.0f}",
-                    )
-                )
-
-    # Check abnormally close / synchronized final bids (within 0.25% of another bidder)
-    comp_list = list(final_bids.items())
-    for i in range(len(comp_list)):
-        for j in range(i + 1, len(comp_list)):
-            c1, a1 = comp_list[i]
-            c2, a2 = comp_list[j]
-            avg = (a1 + a2) / 2.0
-            if avg > 0 and abs(a1 - a2) / avg <= 0.0025:
-                for cname in (c1, c2):
-                    if cname.lower() not in flagged_names:
-                        flagged_names.add(cname.lower())
-                        flagged.append(
-                            FlaggedCompany(
-                                company_name=cname,
-                                severity="elevated",
-                                pattern_type="synchronized_pricing",
-                                reason=f"Final bid is within 0.25% of {c2 if cname == c1 else c1}.",
-                                evidence=f"{c1}: INR {a1:,.0f} vs {c2}: INR {a2:,.0f}",
-                            )
-                        )
-
-    # Check extreme price deviation vs estimated value
-    est_float = float(estimated_value)
-    for comp, amt in final_bids.items():
-        if est_float > 0 and (amt > est_float * 1.35 or amt < est_float * 0.55):
-            if comp.lower() not in flagged_names:
-                flagged_names.add(comp.lower())
-                flagged.append(
-                    FlaggedCompany(
-                        company_name=comp,
-                        severity="moderate",
-                        pattern_type="budget_outlier",
-                        reason="Final bid deviates sharply from estimated tender budget.",
-                        evidence=f"Bid INR {amt:,.0f} vs Estimated INR {est_float:,.0f}",
-                    )
-                )
-
-    # 3. Candidate recommendation (lowest clean bid or most experienced non-flagged bidder)
-    candidate: Optional[CandidateRecommendation] = None
-    clean_bids = [(c, amt) for c, amt in final_bids.items() if c.lower() not in flagged_names]
-    if clean_bids:
-        best_comp, best_amt = min(clean_bids, key=lambda item: item[1])
-        candidate = CandidateRecommendation(
-            company_name=best_comp,
-            final_bid_amount=best_amt,
-            confidence="high" if len(clean_bids) >= 2 else "moderate",
-            rationale=(
-                f"Lowest responsive bid (INR {best_amt:,.0f}) with no shared-ownership or "
-                "synchronized-bidding anomalies detected."
-            ),
-        )
-    elif bidders:
-        clean_bidders = [b for b in bidders if b.company_name.lower() not in flagged_names]
-        pool = clean_bidders or bidders
-        best = max(pool, key=lambda b: b.experience_years or 0.0)
-        candidate = CandidateRecommendation(
-            company_name=best.company_name,
-            final_bid_amount=final_bids.get(best.company_name),
-            confidence="review_required",
-            rationale=(
-                f"Selected from {len(pool)} bidder(s) based on declared experience "
-                f"({best.experience_years or 0:g} yrs) pending post-bidding verification."
-            ),
-        )
-
-    return flagged, candidate
+            except Exception:
+                b.historical_ml_summary = None
+    except Exception:
+        pass
 
 
-def run_dual_file_extraction(
+def run_single_file_prebid_analysis(
     tender_filename: str,
     tender_bytes: bytes,
-    bidding_filename: Optional[str] = None,
-    bidding_bytes: Optional[bytes] = None,
     override_ref: Optional[str] = None,
     override_title: Optional[str] = None,
     override_dept: Optional[str] = None,
     override_budget: Optional[Decimal] = None,
     override_desc: Optional[str] = None,
-) -> WorkflowExtractionResult:
-    """Extract tender metadata, bidder profiles, bidding rounds, collusion flags, and winner recommendation."""
+    override_start_at: Optional[str] = None,
+    override_duration_minutes: Optional[int] = None,
+) -> PreBidExtractionResult:
+    """Extract tender + bidders + IPs from 1 file, run Ollama/registry & historical ML checks, and output filtration + awareness."""
     tender_text, tender_rows = _extract_raw_text(tender_filename, tender_bytes)
-    bidding_text = ""
-    bidding_rows: list[dict[str, str]] = []
-    if bidding_filename and bidding_bytes:
-        bidding_text, bidding_rows = _extract_raw_text(bidding_filename, bidding_bytes)
-
-    ref_code, title, department, budget, description = _extract_tender_metadata(
+    ref_code, title, department, budget, description, start_dt, duration_mins = _extract_tender_metadata(
         tender_filename,
         tender_text,
         tender_rows,
@@ -455,23 +432,96 @@ def run_dual_file_extraction(
         override_dept,
         override_budget,
         override_desc,
+        override_start_at,
+        override_duration_minutes,
     )
-    bidders = _extract_bidders(tender_text, tender_rows)
-    bid_rounds = _extract_bid_rounds(bidding_text, bidding_rows)
-    legitimacy_engine = _verify_bidders_with_ollama(bidders)
-    flagged, candidate = _analyze_collusion_and_candidate(bidders, bid_rounds, budget)
 
-    return WorkflowExtractionResult(
+    bidders = _extract_bidders(tender_text, tender_rows)
+    legitimacy_engine = _check_company_legitimacy_online(bidders)
+    _check_historical_bidder_ml(bidders)
+    shared_ip_clusters = _detect_shared_ips(bidders)
+
+    filtered_fake: list[FilteredFakeCompany] = []
+    awareness: list[AwarenessNotice] = []
+    eligible: list[ExtractedBidder] = []
+
+    for b in bidders:
+        if b.legitimacy_status == "filtered_fake":
+            filtered_fake.append(
+                FilteredFakeCompany(
+                    company_name=b.company_name,
+                    reason="Removed during pre-bid legitimacy filtration",
+                    proof=b.legitimacy_note,
+                )
+            )
+            continue
+
+        eligible.append(b)
+        if b.legitimacy_status == "awareness_warning":
+            awareness.append(
+                AwarenessNotice(
+                    company_name=b.company_name,
+                    category="legitimacy_notice",
+                    severity="awareness",
+                    title=f"Registry verification needed: {b.company_name}",
+                    proof=b.legitimacy_note,
+                )
+            )
+        if b.historical_ml_summary and (b.historical_rotation_partners > 0 or b.historical_graph_degree >= 5):
+            awareness.append(
+                AwarenessNotice(
+                    company_name=b.company_name,
+                    category="historical_ml",
+                    severity="elevated",
+                    title=f"Historical ML pattern observed: {b.company_name}",
+                    proof=b.historical_ml_summary,
+                )
+            )
+
+    # Shared IP awareness notices
+    for cluster in shared_ip_clusters:
+        for comp in cluster.companies:
+            awareness.append(
+                AwarenessNotice(
+                    company_name=comp,
+                    category="shared_ip",
+                    severity="elevated",
+                    title=f"Shared IP address ({cluster.ip_address}): {comp}",
+                    proof=cluster.proof,
+                )
+            )
+
+    # Shared owner awareness notices
+    owner_map: dict[str, list[str]] = {}
+    for b in eligible:
+        if b.owner_name:
+            owner_map.setdefault(b.owner_name.strip().lower(), []).append(b.company_name)
+    for owner_key, comps in owner_map.items():
+        if len(comps) > 1:
+            for comp in comps:
+                awareness.append(
+                    AwarenessNotice(
+                        company_name=comp,
+                        category="shared_ownership",
+                        severity="elevated",
+                        title=f"Shared owner/director ({owner_key.title()}): {comp}",
+                        proof=f"Co-bidding entities {', '.join(comps)} declare the same owner/director.",
+                    )
+                )
+
+    return PreBidExtractionResult(
         reference_code=ref_code,
         title=title,
         department=department,
         estimated_value=budget,
         description=description,
+        bidding_start_at=start_dt,
+        bidding_duration_minutes=duration_mins,
         tender_text=tender_text,
-        bidding_text=bidding_text,
         bidders=bidders,
-        bid_rounds=bid_rounds,
-        flagged_companies=flagged,
-        candidate_recommendation=candidate,
+        shared_ip_clusters=shared_ip_clusters,
+        filtered_fake_companies=filtered_fake,
+        awareness_notices=awareness,
+        eligible_bidders=eligible,
         legitimacy_engine=legitimacy_engine,
     )

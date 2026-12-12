@@ -1,7 +1,7 @@
 // Owner: Apeksha | Module: Contracts
 import React, { useEffect, useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { AlertTriangle, Loader2, ShieldCheck } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
 import { apiClient } from "../../../shared/api/client";
 import { CountUpValue } from "../../../shared/components/CountUpValue";
 import { DataState } from "../../../shared/components/DataState";
@@ -31,6 +31,7 @@ import type {
   ContractChangeDTO,
   ContractDTO,
   ContractPerformanceReportDTO,
+  LiveBiddingStateDTO,
   PaginatedResponse,
   TenderDTO,
 } from "../../../shared/types/contracts";
@@ -56,9 +57,11 @@ export const ContractMonitorPage: React.FC = () => {
   const [analyzing, setAnalyzing] = useState(false);
 
   // Register awarded contract form
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showCreate, setShowCreate] = useState(false);
   const [creatingContract, setCreatingContract] = useState(false);
   const [createContractError, setCreateContractError] = useState<string | null>(null);
+  const [autoAwardBanner, setAutoAwardBanner] = useState<string | null>(null);
   const [availableTenders, setAvailableTenders] = useState<TenderDTO[]>([]);
   const [availableCompanies, setAvailableCompanies] = useState<CompanyDTO[]>([]);
   const [contractNumber, setContractNumber] = useState("");
@@ -66,12 +69,65 @@ export const ContractMonitorPage: React.FC = () => {
   const [contractTenderId, setContractTenderId] = useState("");
   const [contractCompanyId, setContractCompanyId] = useState("");
   const [contractOriginalValue, setContractOriginalValue] = useState("");
+  const [contractExpectedEndDate, setContractExpectedEndDate] = useState(() => {
+    const d = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+    return d.toISOString().slice(0, 10);
+  });
+
+  useEffect(() => {
+    const tid = searchParams.get("tender_id");
+    const autoAward = searchParams.get("auto_award") === "1";
+    if (!tid || !autoAward) return;
+
+    setShowCreate(true);
+    Promise.allSettled([
+      apiClient.get<LiveBiddingStateDTO>(`/tenders/${encodeURIComponent(tid)}/live-bidding`),
+      apiClient.get<PaginatedResponse<TenderDTO>>("/tenders/?page=1&page_size=100"),
+      apiClient.get<PaginatedResponse<CompanyDTO>>("/bidders/companies?page=1&page_size=100"),
+    ]).then(([liveRes, tRes, cRes]) => {
+      if (tRes.status === "fulfilled") setAvailableTenders(tRes.value.items);
+      const companiesList = cRes.status === "fulfilled" ? cRes.value.items : [];
+      setAvailableCompanies(companiesList);
+
+      if (liveRes.status === "fulfilled") {
+        const liveData = liveRes.value;
+        const rep = liveData.live.final_report;
+        setContractTenderId(liveData.tender.id);
+        setContractTitle(liveData.tender.title);
+        setContractNumber(`CTR-${liveData.tender.reference_code}-${Date.now().toString().slice(-4)}`);
+
+        const chosen =
+          rep?.winner_status === "flagged_winner" && rep.next_legit_candidate
+            ? rep.next_legit_candidate
+            : rep?.winner ?? rep?.leaderboard?.[0] ?? null;
+
+        if (chosen) {
+          setContractOriginalValue(String(Math.round(chosen.latest_bid)));
+          const matchedComp = companiesList.find(
+            (c) => c.name.toLowerCase() === chosen.company_name.toLowerCase()
+          );
+          if (matchedComp) {
+            setContractCompanyId(matchedComp.id);
+          }
+          if (rep?.winner_status === "flagged_winner" && rep.next_legit_candidate) {
+            setAutoAwardBanner(
+              `L1 Winner (${rep.winner?.company_name}) was flagged by TenderGuard. Automatically selected next genuine bidder: ${chosen.company_name} (${formatINR(chosen.latest_bid)}).`
+            );
+          } else {
+            setAutoAwardBanner(
+              `Selected verified L1 winning bidder from live auction: ${chosen.company_name} (${formatINR(chosen.latest_bid)}).`
+            );
+          }
+        }
+      }
+    });
+  }, [searchParams]);
 
   useEffect(() => {
     if (!showCreate) return;
     Promise.allSettled([
-      apiClient.get<PaginatedResponse<TenderDTO>>("/tenders/?page=1&page_size=50"),
-      apiClient.get<PaginatedResponse<CompanyDTO>>("/bidders/companies?page=1&page_size=50"),
+      apiClient.get<PaginatedResponse<TenderDTO>>("/tenders/?page=1&page_size=100"),
+      apiClient.get<PaginatedResponse<CompanyDTO>>("/bidders/companies?page=1&page_size=100"),
     ]).then(([tRes, cRes]) => {
       if (tRes.status === "fulfilled") {
         setAvailableTenders(tRes.value.items);
@@ -100,11 +156,16 @@ export const ContractMonitorPage: React.FC = () => {
         title: contractTitle.trim(),
         original_value: Number(contractOriginalValue),
         currency: "INR",
+        expected_end_date: contractExpectedEndDate ? `${contractExpectedEndDate}T00:00:00Z` : undefined,
       });
       setContractNumber("");
       setContractTitle("");
       setContractOriginalValue("");
+      setAutoAwardBanner(null);
       setShowCreate(false);
+      if (searchParams.get("auto_award")) {
+        setSearchParams({}, { replace: true });
+      }
       reload();
     } catch (err) {
       setCreateContractError(err instanceof Error ? err.message : "Failed to register contract");
@@ -187,7 +248,10 @@ export const ContractMonitorPage: React.FC = () => {
       ]);
       setHistory(items);
       setPerfReport(report);
-      setSelected({ ...selected, current_value: report.current_approved_value });
+      const orig = Number(selected.original_value);
+      const curr = Number(report.current_approved_value);
+      const nextPct = orig > 0 ? ((curr - orig) / orig) * 100 : 0;
+      setSelected({ ...selected, current_value: report.current_approved_value, pctChange: nextPct });
       reload();
     } catch (err) {
       setChangeError(err instanceof Error ? err.message : "Failed to record decision");
@@ -331,6 +395,12 @@ export const ContractMonitorPage: React.FC = () => {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreateContract} className="mt-4 space-y-4">
+            {autoAwardBanner && (
+              <div className="flex items-start gap-2.5 rounded-[6px] border border-teal/40 bg-[#F0FDFA] p-3 text-xs text-ink">
+                <ShieldCheck className="h-4 w-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{autoAwardBanner}</span>
+              </div>
+            )}
             {createContractError && (
               <p role="alert" className="rounded-[4px] border border-alert bg-[#FFF5F5] p-3 text-sm text-alert">
                 {createContractError}
@@ -407,7 +477,7 @@ export const ContractMonitorPage: React.FC = () => {
                   />
                 )}
               </label>
-              <label className="block text-sm font-medium text-ink sm:col-span-2">
+              <label className="block text-sm font-medium text-ink">
                 Original value (INR)
                 <input
                   required
@@ -417,6 +487,15 @@ export const ContractMonitorPage: React.FC = () => {
                   value={contractOriginalValue}
                   onChange={(e) => setContractOriginalValue(e.target.value)}
                   placeholder="e.g. 2500000 (₹25,00,000)"
+                  className="mt-1 w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+                />
+              </label>
+              <label className="block text-sm font-medium text-ink">
+                Expected completion date
+                <input
+                  type="date"
+                  value={contractExpectedEndDate}
+                  onChange={(e) => setContractExpectedEndDate(e.target.value)}
                   className="mt-1 w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
                 />
               </label>
@@ -539,6 +618,30 @@ export const ContractMonitorPage: React.FC = () => {
                 </TabsList>
 
                 <TabsContent value="oversight" className="mt-4 space-y-4">
+                  {((analysis && (analysis.findings.length > 0 || analysis.cost_overrun_pct > 15)) ||
+                    (perfReport && (perfReport.oversight_alerts.length > 0 || perfReport.deadline_extensions_count > 0)) ||
+                    selected.pctChange > 15) && (
+                    <div className="rounded-[8px] border-2 border-alert bg-[#FEF2F2] p-4 space-y-2">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-alert">
+                        <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                        Post-Award Authority Alert — Budget / Deadline Risk Detected
+                      </div>
+                      <p className="text-xs text-ink">
+                        Post-award monitoring detected budget escalation ({formatPercent(selected.pctChange, true)}) or{" "}
+                        {perfReport?.deadline_extensions_count ?? 0} deadline extension(s). Escalate with all collected proofs.
+                      </p>
+                      <Button asChild variant="destructive">
+                        <Link
+                          to={`/cases?create=1&source=contracts&tender_id=${encodeURIComponent(
+                            selected.tender_id
+                          )}&title=${encodeURIComponent(`Post-award escalation: ${selected.title}`)}`}
+                        >
+                          Alert Authorities (Create Case)
+                        </Link>
+                      </Button>
+                    </div>
+                  )}
+
                   {analysis && (
                     <div className="rounded-[6px] border border-line bg-[#FFFFFF] p-4 space-y-2">
                       <div className="text-sm font-semibold text-ink tabular-nums">

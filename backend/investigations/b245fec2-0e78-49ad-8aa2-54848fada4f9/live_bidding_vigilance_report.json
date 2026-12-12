@@ -1,0 +1,2807 @@
+{
+  "tender_id": "b245fec2-0e78-49ad-8aa2-54848fada4f9",
+  "prebid_workflow": {
+    "legitimacy_engine": "deterministic_fallback",
+    "bidding_start_at": "2026-12-12T01:11:26.895277+00:00",
+    "bidding_duration_minutes": 5,
+    "extracted_bidders": [
+      {
+        "company_name": "Apex Infra Solutions",
+        "owner_name": "Rajesh Kumar",
+        "experience_years": 8.0,
+        "registration_number": "U45200KA2018PTC112001",
+        "ip_address": "103.42.88.14",
+        "past_bids_count": 19,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Vertex Civil Works",
+        "owner_name": "Rajesh Kumar",
+        "experience_years": 5.0,
+        "registration_number": "U45200KA2020PTC112002",
+        "ip_address": "103.42.88.14",
+        "past_bids_count": 14,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Horizon Grid Systems",
+        "owner_name": "Rajesh Kumar",
+        "experience_years": 6.0,
+        "registration_number": "U31909KA2019PTC112003",
+        "ip_address": "103.42.88.14",
+        "past_bids_count": 11,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Deccan Pole & Cable Co",
+        "owner_name": "Vikram Deshmukh",
+        "experience_years": 9.0,
+        "registration_number": "U31300MH2016PTC224001",
+        "ip_address": "182.74.19.205",
+        "past_bids_count": 22,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Sahyadri Electricals Pvt Ltd",
+        "owner_name": "Vikram Deshmukh",
+        "experience_years": 7.0,
+        "registration_number": "U31100MH2017PTC224002",
+        "ip_address": "182.74.19.205",
+        "past_bids_count": 16,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Western Powerline Infra",
+        "owner_name": "Vikram Deshmukh",
+        "experience_years": 4.0,
+        "registration_number": "U45309MH2021PTC224003",
+        "ip_address": "182.74.19.205",
+        "past_bids_count": 9,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Kaveri Luminaires Ltd",
+        "owner_name": "Suresh Iyer",
+        "experience_years": 11.0,
+        "registration_number": "U31500TN2015PTC331001",
+        "ip_address": "49.205.61.88",
+        "past_bids_count": 27,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Cauvery Urban Tech",
+        "owner_name": "Suresh Iyer",
+        "experience_years": 6.0,
+        "registration_number": "U31900TN2019PTC331002",
+        "ip_address": "49.205.61.88",
+        "past_bids_count": 15,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Southern Mast & Grid",
+        "owner_name": "Suresh Iyer",
+        "experience_years": 7.0,
+        "registration_number": "U31909TN2020PTC331003",
+        "ip_address": "49.205.61.88",
+        "past_bids_count": 12,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Narmada Subnet Builders",
+        "owner_name": "Anil Patidar",
+        "experience_years": 7.0,
+        "registration_number": "U45201MP2017PTC441001",
+        "ip_address": "117.211.45.10",
+        "past_bids_count": 12,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Malwa Highway Contractors",
+        "owner_name": "Rohan Patidar",
+        "experience_years": 5.0,
+        "registration_number": "U45201MP2019PTC441002",
+        "ip_address": "117.211.45.11",
+        "past_bids_count": 10,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Indore Smart Poles Pvt Ltd",
+        "owner_name": "Deepak Joshi",
+        "experience_years": 8.0,
+        "registration_number": "U31909MP2018PTC441003",
+        "ip_address": "117.211.45.12",
+        "past_bids_count": 18,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Vindhya Grid Engineering",
+        "owner_name": "Manish Tiwari",
+        "experience_years": 6.0,
+        "registration_number": "U45300MP2020PTC441004",
+        "ip_address": "117.211.45.13",
+        "past_bids_count": 8,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Bansal Infra Ring Pvt Ltd",
+        "owner_name": "Mahesh Bansal",
+        "experience_years": 9.0,
+        "registration_number": "U45200DL2016PTC551001",
+        "ip_address": "14.139.101.20",
+        "past_bids_count": 17,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Bansal Civic Projects",
+        "owner_name": "Mahesh Bansal",
+        "experience_years": 6.0,
+        "registration_number": "U45200DL2018PTC551002",
+        "ip_address": "106.51.102.21",
+        "past_bids_count": 13,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Bansal Urban Lighting",
+        "owner_name": "Mahesh Bansal",
+        "experience_years": 4.0,
+        "registration_number": "U31900DL2020PTC551003",
+        "ip_address": "59.144.103.22",
+        "past_bids_count": 9,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Unregistered Metro Works",
+        "owner_name": "Kiran Rao",
+        "experience_years": 4.0,
+        "registration_number": null,
+        "ip_address": "14.139.82.19",
+        "past_bids_count": 3,
+        "legitimacy_status": "awareness_warning",
+        "legitimacy_note": "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Coastal Tech Unlisted",
+        "owner_name": "Prakash Shetty",
+        "experience_years": 3.0,
+        "registration_number": null,
+        "ip_address": "106.51.74.22",
+        "past_bids_count": 2,
+        "legitimacy_status": "awareness_warning",
+        "legitimacy_note": "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Rapid Pole Assemblers",
+        "owner_name": "Nikhil Verma",
+        "experience_years": 5.0,
+        "registration_number": null,
+        "ip_address": "59.144.28.61",
+        "past_bids_count": 4,
+        "legitimacy_status": "awareness_warning",
+        "legitimacy_note": "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Fake Shell Corp",
+        "owner_name": "Unknown",
+        "experience_years": 0.0,
+        "registration_number": "FAKE",
+        "ip_address": "192.168.1.99",
+        "past_bids_count": 0,
+        "legitimacy_status": "filtered_fake",
+        "legitimacy_note": "Failed pre-bid legitimacy check: Invalid/forged registration (FAKE).",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Dummy Infra Ventures",
+        "owner_name": "Anonymous",
+        "experience_years": 0.0,
+        "registration_number": "NA",
+        "ip_address": "192.168.1.100",
+        "past_bids_count": 0,
+        "legitimacy_status": "filtered_fake",
+        "legitimacy_note": "Failed pre-bid legitimacy check: Invalid/forged registration (NA).",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Shell Bid Associates",
+        "owner_name": "No Director",
+        "experience_years": 0.0,
+        "registration_number": "0000",
+        "ip_address": "192.168.1.101",
+        "past_bids_count": 1,
+        "legitimacy_status": "filtered_fake",
+        "legitimacy_note": "Failed pre-bid legitimacy check: Invalid/forged registration (0000).",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Forged Traders India",
+        "owner_name": "Unverified",
+        "experience_years": 1.0,
+        "registration_number": "INVALID",
+        "ip_address": "192.168.1.102",
+        "past_bids_count": 0,
+        "legitimacy_status": "filtered_fake",
+        "legitimacy_note": "Failed pre-bid legitimacy check: Invalid/forged registration (INVALID).",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Ghost Supply Syndicate",
+        "owner_name": "Unknown",
+        "experience_years": 0.0,
+        "registration_number": "NONE",
+        "ip_address": "192.168.1.103",
+        "past_bids_count": 0,
+        "legitimacy_status": "filtered_fake",
+        "legitimacy_note": "Failed pre-bid legitimacy check: Invalid/forged registration (NONE).",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Test_Fraud Enterprises",
+        "owner_name": "Dummy Owner",
+        "experience_years": 0.0,
+        "registration_number": null,
+        "ip_address": "192.168.1.104",
+        "past_bids_count": 0,
+        "legitimacy_status": "filtered_fake",
+        "legitimacy_note": "Failed pre-bid legitimacy check: Unverified shell/fake entity indicators and missing valid registration.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "PYROTECH ELECTRONICS PRIVATE LIMITED",
+        "owner_name": "R.K. Singhal",
+        "experience_years": 22.0,
+        "registration_number": "U31909RJ1995PTC010200",
+        "ip_address": "115.96.44.12",
+        "past_bids_count": 48,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "BHARAT HEAVY ELECTRICALS LIMITED",
+        "owner_name": "K.S. Murthy",
+        "experience_years": 30.0,
+        "registration_number": "L74899DL1964GOI004281",
+        "ip_address": "164.100.52.10",
+        "past_bids_count": 64,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Surya Engineering Ltd",
+        "owner_name": "Meera Nair",
+        "experience_years": 14.0,
+        "registration_number": "U31100KL2010PLC025401",
+        "ip_address": "49.36.120.55",
+        "past_bids_count": 21,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Bharat Luminaires Corp",
+        "owner_name": "Arvind Kulkarni",
+        "experience_years": 16.0,
+        "registration_number": "U31500MH2008PLC182301",
+        "ip_address": "203.192.210.14",
+        "past_bids_count": 29,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Vanguard Civic Infra Pvt Ltd",
+        "owner_name": "Sanjay Menon",
+        "experience_years": 12.0,
+        "registration_number": "U45200KA2012PTC065412",
+        "ip_address": "157.48.91.33",
+        "past_bids_count": 17,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Indus Solar & Poles Ltd",
+        "owner_name": "Neha Kapoor",
+        "experience_years": 10.0,
+        "registration_number": "U40106DL2014PLC268901",
+        "ip_address": "103.21.124.71",
+        "past_bids_count": 13,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Ganga Highway Electrification",
+        "owner_name": "Rameshwar Prasad",
+        "experience_years": 19.0,
+        "registration_number": "U45300UP2005PLC030112",
+        "ip_address": "59.177.84.202",
+        "past_bids_count": 34,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Navaratna Smart Grid Pvt Ltd",
+        "owner_name": "Priya Venkatesh",
+        "experience_years": 11.0,
+        "registration_number": "U31909TN2013PTC091455",
+        "ip_address": "106.208.133.49",
+        "past_bids_count": 15,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Eastern Corridor Power Ltd",
+        "owner_name": "Subhashish Roy",
+        "experience_years": 15.0,
+        "registration_number": "U40101WB2009PLC135790",
+        "ip_address": "115.187.40.82",
+        "past_bids_count": 24,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Aravalli Infrastructure Works",
+        "owner_name": "Mahendra Singh",
+        "experience_years": 13.0,
+        "registration_number": "U45201RJ2011PTC035821",
+        "ip_address": "49.44.112.67",
+        "past_bids_count": 19,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Godavari Engineering Solutions",
+        "owner_name": "Lakshmi Narayanan",
+        "experience_years": 9.0,
+        "registration_number": "U74999AP2015PTC097234",
+        "ip_address": "183.82.104.19",
+        "past_bids_count": 11,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Himalaya Civic Systems Pvt Ltd",
+        "owner_name": "Devendra Negi",
+        "experience_years": 8.0,
+        "registration_number": "U45203UK2016PTC007120",
+        "ip_address": "103.85.12.90",
+        "past_bids_count": 9,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Pragati LED & Mast Mfg Co",
+        "owner_name": "Shalini Gupta",
+        "experience_years": 17.0,
+        "registration_number": "U31501GJ2007PLC050912",
+        "ip_address": "122.170.55.140",
+        "past_bids_count": 26,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Shatabdi Urban Utilities Ltd",
+        "owner_name": "Harish Chandra",
+        "experience_years": 20.0,
+        "registration_number": "U45100HR2004PLC035421",
+        "ip_address": "182.68.31.115",
+        "past_bids_count": 31,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Zenith Optic & Pole Tech",
+        "owner_name": "Kavita Sharma",
+        "experience_years": 7.0,
+        "registration_number": "U31900PB2017PTC046781",
+        "ip_address": "117.240.18.29",
+        "past_bids_count": 8,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Chambal Transmission Works",
+        "owner_name": "Gopal Krishan",
+        "experience_years": 14.0,
+        "registration_number": "U40109MP2010PTC023456",
+        "ip_address": "14.98.66.173",
+        "past_bids_count": 20,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Brahmaputra Civic Infra",
+        "owner_name": "Ananya Baruah",
+        "experience_years": 10.0,
+        "registration_number": "U45200AS2014PTC011890",
+        "ip_address": "103.55.72.41",
+        "past_bids_count": 12,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Konkan Marine & Highway Tech",
+        "owner_name": "Siddharth Naik",
+        "experience_years": 12.0,
+        "registration_number": "U45209GA2012PTC006912",
+        "ip_address": "45.115.88.23",
+        "past_bids_count": 16,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Mahanadi Power & Lighting",
+        "owner_name": "Bikram Das",
+        "experience_years": 11.0,
+        "registration_number": "U31200OR2013PTC016789",
+        "ip_address": "117.202.93.54",
+        "past_bids_count": 14,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Satpura Engineering Syndicate",
+        "owner_name": "Vivek Chaturvedi",
+        "experience_years": 9.0,
+        "registration_number": "U45200CG2015PTC008345",
+        "ip_address": "59.95.120.77",
+        "past_bids_count": 10,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Nilgiri Green Energy Systems",
+        "owner_name": "Karthik Subramanian",
+        "experience_years": 13.0,
+        "registration_number": "U40100TN2011PTC080412",
+        "ip_address": "106.193.44.88",
+        "past_bids_count": 18,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Kalinga Smart Highways Pvt Ltd",
+        "owner_name": "Smita Patnaik",
+        "experience_years": 8.0,
+        "registration_number": "U45309OR2016PTC025901",
+        "ip_address": "103.225.19.63",
+        "past_bids_count": 9,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Triveni Public Infrastructure",
+        "owner_name": "Ashok Agarwal",
+        "experience_years": 18.0,
+        "registration_number": "U45201UP2006PLC031888",
+        "ip_address": "122.164.81.25",
+        "past_bids_count": 28,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Vellore Precision Electricals",
+        "owner_name": "Senthil Nathan",
+        "experience_years": 15.0,
+        "registration_number": "U31101TN2009PTC072345",
+        "ip_address": "49.37.211.98",
+        "past_bids_count": 23,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Panchsheel Road & Light Corp",
+        "owner_name": "Nitin Gadkari Jr",
+        "experience_years": 11.0,
+        "registration_number": "U45200MH2013PTC245678",
+        "ip_address": "103.92.14.51",
+        "past_bids_count": 13,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      }
+    ],
+    "eligible_bidders": [
+      {
+        "company_name": "Apex Infra Solutions",
+        "owner_name": "Rajesh Kumar",
+        "experience_years": 8.0,
+        "registration_number": "U45200KA2018PTC112001",
+        "ip_address": "103.42.88.14",
+        "past_bids_count": 19,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Vertex Civil Works",
+        "owner_name": "Rajesh Kumar",
+        "experience_years": 5.0,
+        "registration_number": "U45200KA2020PTC112002",
+        "ip_address": "103.42.88.14",
+        "past_bids_count": 14,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Horizon Grid Systems",
+        "owner_name": "Rajesh Kumar",
+        "experience_years": 6.0,
+        "registration_number": "U31909KA2019PTC112003",
+        "ip_address": "103.42.88.14",
+        "past_bids_count": 11,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Deccan Pole & Cable Co",
+        "owner_name": "Vikram Deshmukh",
+        "experience_years": 9.0,
+        "registration_number": "U31300MH2016PTC224001",
+        "ip_address": "182.74.19.205",
+        "past_bids_count": 22,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Sahyadri Electricals Pvt Ltd",
+        "owner_name": "Vikram Deshmukh",
+        "experience_years": 7.0,
+        "registration_number": "U31100MH2017PTC224002",
+        "ip_address": "182.74.19.205",
+        "past_bids_count": 16,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Western Powerline Infra",
+        "owner_name": "Vikram Deshmukh",
+        "experience_years": 4.0,
+        "registration_number": "U45309MH2021PTC224003",
+        "ip_address": "182.74.19.205",
+        "past_bids_count": 9,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Kaveri Luminaires Ltd",
+        "owner_name": "Suresh Iyer",
+        "experience_years": 11.0,
+        "registration_number": "U31500TN2015PTC331001",
+        "ip_address": "49.205.61.88",
+        "past_bids_count": 27,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Cauvery Urban Tech",
+        "owner_name": "Suresh Iyer",
+        "experience_years": 6.0,
+        "registration_number": "U31900TN2019PTC331002",
+        "ip_address": "49.205.61.88",
+        "past_bids_count": 15,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Southern Mast & Grid",
+        "owner_name": "Suresh Iyer",
+        "experience_years": 7.0,
+        "registration_number": "U31909TN2020PTC331003",
+        "ip_address": "49.205.61.88",
+        "past_bids_count": 12,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Narmada Subnet Builders",
+        "owner_name": "Anil Patidar",
+        "experience_years": 7.0,
+        "registration_number": "U45201MP2017PTC441001",
+        "ip_address": "117.211.45.10",
+        "past_bids_count": 12,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Malwa Highway Contractors",
+        "owner_name": "Rohan Patidar",
+        "experience_years": 5.0,
+        "registration_number": "U45201MP2019PTC441002",
+        "ip_address": "117.211.45.11",
+        "past_bids_count": 10,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Indore Smart Poles Pvt Ltd",
+        "owner_name": "Deepak Joshi",
+        "experience_years": 8.0,
+        "registration_number": "U31909MP2018PTC441003",
+        "ip_address": "117.211.45.12",
+        "past_bids_count": 18,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Vindhya Grid Engineering",
+        "owner_name": "Manish Tiwari",
+        "experience_years": 6.0,
+        "registration_number": "U45300MP2020PTC441004",
+        "ip_address": "117.211.45.13",
+        "past_bids_count": 8,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Bansal Infra Ring Pvt Ltd",
+        "owner_name": "Mahesh Bansal",
+        "experience_years": 9.0,
+        "registration_number": "U45200DL2016PTC551001",
+        "ip_address": "14.139.101.20",
+        "past_bids_count": 17,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Bansal Civic Projects",
+        "owner_name": "Mahesh Bansal",
+        "experience_years": 6.0,
+        "registration_number": "U45200DL2018PTC551002",
+        "ip_address": "106.51.102.21",
+        "past_bids_count": 13,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Bansal Urban Lighting",
+        "owner_name": "Mahesh Bansal",
+        "experience_years": 4.0,
+        "registration_number": "U31900DL2020PTC551003",
+        "ip_address": "59.144.103.22",
+        "past_bids_count": 9,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Unregistered Metro Works",
+        "owner_name": "Kiran Rao",
+        "experience_years": 4.0,
+        "registration_number": null,
+        "ip_address": "14.139.82.19",
+        "past_bids_count": 3,
+        "legitimacy_status": "awareness_warning",
+        "legitimacy_note": "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Coastal Tech Unlisted",
+        "owner_name": "Prakash Shetty",
+        "experience_years": 3.0,
+        "registration_number": null,
+        "ip_address": "106.51.74.22",
+        "past_bids_count": 2,
+        "legitimacy_status": "awareness_warning",
+        "legitimacy_note": "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Rapid Pole Assemblers",
+        "owner_name": "Nikhil Verma",
+        "experience_years": 5.0,
+        "registration_number": null,
+        "ip_address": "59.144.28.61",
+        "past_bids_count": 4,
+        "legitimacy_status": "awareness_warning",
+        "legitimacy_note": "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "PYROTECH ELECTRONICS PRIVATE LIMITED",
+        "owner_name": "R.K. Singhal",
+        "experience_years": 22.0,
+        "registration_number": "U31909RJ1995PTC010200",
+        "ip_address": "115.96.44.12",
+        "past_bids_count": 48,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "BHARAT HEAVY ELECTRICALS LIMITED",
+        "owner_name": "K.S. Murthy",
+        "experience_years": 30.0,
+        "registration_number": "L74899DL1964GOI004281",
+        "ip_address": "164.100.52.10",
+        "past_bids_count": 64,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Surya Engineering Ltd",
+        "owner_name": "Meera Nair",
+        "experience_years": 14.0,
+        "registration_number": "U31100KL2010PLC025401",
+        "ip_address": "49.36.120.55",
+        "past_bids_count": 21,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Bharat Luminaires Corp",
+        "owner_name": "Arvind Kulkarni",
+        "experience_years": 16.0,
+        "registration_number": "U31500MH2008PLC182301",
+        "ip_address": "203.192.210.14",
+        "past_bids_count": 29,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Vanguard Civic Infra Pvt Ltd",
+        "owner_name": "Sanjay Menon",
+        "experience_years": 12.0,
+        "registration_number": "U45200KA2012PTC065412",
+        "ip_address": "157.48.91.33",
+        "past_bids_count": 17,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Indus Solar & Poles Ltd",
+        "owner_name": "Neha Kapoor",
+        "experience_years": 10.0,
+        "registration_number": "U40106DL2014PLC268901",
+        "ip_address": "103.21.124.71",
+        "past_bids_count": 13,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Ganga Highway Electrification",
+        "owner_name": "Rameshwar Prasad",
+        "experience_years": 19.0,
+        "registration_number": "U45300UP2005PLC030112",
+        "ip_address": "59.177.84.202",
+        "past_bids_count": 34,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Navaratna Smart Grid Pvt Ltd",
+        "owner_name": "Priya Venkatesh",
+        "experience_years": 11.0,
+        "registration_number": "U31909TN2013PTC091455",
+        "ip_address": "106.208.133.49",
+        "past_bids_count": 15,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Eastern Corridor Power Ltd",
+        "owner_name": "Subhashish Roy",
+        "experience_years": 15.0,
+        "registration_number": "U40101WB2009PLC135790",
+        "ip_address": "115.187.40.82",
+        "past_bids_count": 24,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Aravalli Infrastructure Works",
+        "owner_name": "Mahendra Singh",
+        "experience_years": 13.0,
+        "registration_number": "U45201RJ2011PTC035821",
+        "ip_address": "49.44.112.67",
+        "past_bids_count": 19,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Godavari Engineering Solutions",
+        "owner_name": "Lakshmi Narayanan",
+        "experience_years": 9.0,
+        "registration_number": "U74999AP2015PTC097234",
+        "ip_address": "183.82.104.19",
+        "past_bids_count": 11,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Himalaya Civic Systems Pvt Ltd",
+        "owner_name": "Devendra Negi",
+        "experience_years": 8.0,
+        "registration_number": "U45203UK2016PTC007120",
+        "ip_address": "103.85.12.90",
+        "past_bids_count": 9,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Pragati LED & Mast Mfg Co",
+        "owner_name": "Shalini Gupta",
+        "experience_years": 17.0,
+        "registration_number": "U31501GJ2007PLC050912",
+        "ip_address": "122.170.55.140",
+        "past_bids_count": 26,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Shatabdi Urban Utilities Ltd",
+        "owner_name": "Harish Chandra",
+        "experience_years": 20.0,
+        "registration_number": "U45100HR2004PLC035421",
+        "ip_address": "182.68.31.115",
+        "past_bids_count": 31,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Zenith Optic & Pole Tech",
+        "owner_name": "Kavita Sharma",
+        "experience_years": 7.0,
+        "registration_number": "U31900PB2017PTC046781",
+        "ip_address": "117.240.18.29",
+        "past_bids_count": 8,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Chambal Transmission Works",
+        "owner_name": "Gopal Krishan",
+        "experience_years": 14.0,
+        "registration_number": "U40109MP2010PTC023456",
+        "ip_address": "14.98.66.173",
+        "past_bids_count": 20,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Brahmaputra Civic Infra",
+        "owner_name": "Ananya Baruah",
+        "experience_years": 10.0,
+        "registration_number": "U45200AS2014PTC011890",
+        "ip_address": "103.55.72.41",
+        "past_bids_count": 12,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Konkan Marine & Highway Tech",
+        "owner_name": "Siddharth Naik",
+        "experience_years": 12.0,
+        "registration_number": "U45209GA2012PTC006912",
+        "ip_address": "45.115.88.23",
+        "past_bids_count": 16,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Mahanadi Power & Lighting",
+        "owner_name": "Bikram Das",
+        "experience_years": 11.0,
+        "registration_number": "U31200OR2013PTC016789",
+        "ip_address": "117.202.93.54",
+        "past_bids_count": 14,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Satpura Engineering Syndicate",
+        "owner_name": "Vivek Chaturvedi",
+        "experience_years": 9.0,
+        "registration_number": "U45200CG2015PTC008345",
+        "ip_address": "59.95.120.77",
+        "past_bids_count": 10,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Nilgiri Green Energy Systems",
+        "owner_name": "Karthik Subramanian",
+        "experience_years": 13.0,
+        "registration_number": "U40100TN2011PTC080412",
+        "ip_address": "106.193.44.88",
+        "past_bids_count": 18,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Kalinga Smart Highways Pvt Ltd",
+        "owner_name": "Smita Patnaik",
+        "experience_years": 8.0,
+        "registration_number": "U45309OR2016PTC025901",
+        "ip_address": "103.225.19.63",
+        "past_bids_count": 9,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Triveni Public Infrastructure",
+        "owner_name": "Ashok Agarwal",
+        "experience_years": 18.0,
+        "registration_number": "U45201UP2006PLC031888",
+        "ip_address": "122.164.81.25",
+        "past_bids_count": 28,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Vellore Precision Electricals",
+        "owner_name": "Senthil Nathan",
+        "experience_years": 15.0,
+        "registration_number": "U31101TN2009PTC072345",
+        "ip_address": "49.37.211.98",
+        "past_bids_count": 23,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      },
+      {
+        "company_name": "Panchsheel Road & Light Corp",
+        "owner_name": "Nitin Gadkari Jr",
+        "experience_years": 11.0,
+        "registration_number": "U45200MH2013PTC245678",
+        "ip_address": "103.92.14.51",
+        "past_bids_count": 13,
+        "legitimacy_status": "verified",
+        "legitimacy_note": "Passed structural registration & public domain checks.",
+        "historical_ml_summary": null,
+        "historical_graph_degree": 0,
+        "historical_rotation_partners": 0
+      }
+    ],
+    "shared_ip_clusters": [
+      {
+        "ip_address": "103.42.88.14",
+        "cluster_type": "exact_ip",
+        "companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works",
+          "Horizon Grid Systems"
+        ],
+        "proof": "Identical submission IP address 103.42.88.14 declared by Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems."
+      },
+      {
+        "ip_address": "182.74.19.205",
+        "cluster_type": "exact_ip",
+        "companies": [
+          "Deccan Pole & Cable Co",
+          "Sahyadri Electricals Pvt Ltd",
+          "Western Powerline Infra"
+        ],
+        "proof": "Identical submission IP address 182.74.19.205 declared by Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra."
+      },
+      {
+        "ip_address": "49.205.61.88",
+        "cluster_type": "exact_ip",
+        "companies": [
+          "Kaveri Luminaires Ltd",
+          "Cauvery Urban Tech",
+          "Southern Mast & Grid"
+        ],
+        "proof": "Identical submission IP address 49.205.61.88 declared by Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid."
+      },
+      {
+        "ip_address": "117.211.45.0/24",
+        "cluster_type": "subnet_24",
+        "companies": [
+          "Narmada Subnet Builders",
+          "Malwa Highway Contractors",
+          "Indore Smart Poles Pvt Ltd",
+          "Vindhya Grid Engineering"
+        ],
+        "proof": "Co-bidding entities Narmada Subnet Builders, Malwa Highway Contractors, Indore Smart Poles Pvt Ltd, Vindhya Grid Engineering share the same /24 network block (117.211.45.0/24)."
+      },
+      {
+        "ip_address": "192.168.1.0/24",
+        "cluster_type": "subnet_24",
+        "companies": [
+          "Fake Shell Corp",
+          "Dummy Infra Ventures",
+          "Shell Bid Associates",
+          "Forged Traders India",
+          "Ghost Supply Syndicate",
+          "Test_Fraud Enterprises"
+        ],
+        "proof": "Co-bidding entities Fake Shell Corp, Dummy Infra Ventures, Shell Bid Associates, Forged Traders India, Ghost Supply Syndicate, Test_Fraud Enterprises share the same /24 network block (192.168.1.0/24)."
+      }
+    ],
+    "filtered_fake_companies": [
+      {
+        "company_name": "Fake Shell Corp",
+        "reason": "Removed during pre-bid legitimacy filtration",
+        "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (FAKE)."
+      },
+      {
+        "company_name": "Dummy Infra Ventures",
+        "reason": "Removed during pre-bid legitimacy filtration",
+        "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (NA)."
+      },
+      {
+        "company_name": "Shell Bid Associates",
+        "reason": "Removed during pre-bid legitimacy filtration",
+        "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (0000)."
+      },
+      {
+        "company_name": "Forged Traders India",
+        "reason": "Removed during pre-bid legitimacy filtration",
+        "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (INVALID)."
+      },
+      {
+        "company_name": "Ghost Supply Syndicate",
+        "reason": "Removed during pre-bid legitimacy filtration",
+        "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (NONE)."
+      },
+      {
+        "company_name": "Test_Fraud Enterprises",
+        "reason": "Removed during pre-bid legitimacy filtration",
+        "proof": "Failed pre-bid legitimacy check: Unverified shell/fake entity indicators and missing valid registration."
+      }
+    ],
+    "awareness_notices": [
+      {
+        "company_name": "Unregistered Metro Works",
+        "category": "legitimacy_notice",
+        "severity": "awareness",
+        "title": "Registry verification needed: Unregistered Metro Works",
+        "proof": "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award."
+      },
+      {
+        "company_name": "Coastal Tech Unlisted",
+        "category": "legitimacy_notice",
+        "severity": "awareness",
+        "title": "Registry verification needed: Coastal Tech Unlisted",
+        "proof": "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award."
+      },
+      {
+        "company_name": "Rapid Pole Assemblers",
+        "category": "legitimacy_notice",
+        "severity": "awareness",
+        "title": "Registry verification needed: Rapid Pole Assemblers",
+        "proof": "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award."
+      },
+      {
+        "company_name": "Apex Infra Solutions",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (103.42.88.14): Apex Infra Solutions",
+        "proof": "Identical submission IP address 103.42.88.14 declared by Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems."
+      },
+      {
+        "company_name": "Vertex Civil Works",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (103.42.88.14): Vertex Civil Works",
+        "proof": "Identical submission IP address 103.42.88.14 declared by Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems."
+      },
+      {
+        "company_name": "Horizon Grid Systems",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (103.42.88.14): Horizon Grid Systems",
+        "proof": "Identical submission IP address 103.42.88.14 declared by Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems."
+      },
+      {
+        "company_name": "Deccan Pole & Cable Co",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (182.74.19.205): Deccan Pole & Cable Co",
+        "proof": "Identical submission IP address 182.74.19.205 declared by Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra."
+      },
+      {
+        "company_name": "Sahyadri Electricals Pvt Ltd",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (182.74.19.205): Sahyadri Electricals Pvt Ltd",
+        "proof": "Identical submission IP address 182.74.19.205 declared by Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra."
+      },
+      {
+        "company_name": "Western Powerline Infra",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (182.74.19.205): Western Powerline Infra",
+        "proof": "Identical submission IP address 182.74.19.205 declared by Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra."
+      },
+      {
+        "company_name": "Kaveri Luminaires Ltd",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (49.205.61.88): Kaveri Luminaires Ltd",
+        "proof": "Identical submission IP address 49.205.61.88 declared by Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid."
+      },
+      {
+        "company_name": "Cauvery Urban Tech",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (49.205.61.88): Cauvery Urban Tech",
+        "proof": "Identical submission IP address 49.205.61.88 declared by Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid."
+      },
+      {
+        "company_name": "Southern Mast & Grid",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (49.205.61.88): Southern Mast & Grid",
+        "proof": "Identical submission IP address 49.205.61.88 declared by Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid."
+      },
+      {
+        "company_name": "Narmada Subnet Builders",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (117.211.45.0/24): Narmada Subnet Builders",
+        "proof": "Co-bidding entities Narmada Subnet Builders, Malwa Highway Contractors, Indore Smart Poles Pvt Ltd, Vindhya Grid Engineering share the same /24 network block (117.211.45.0/24)."
+      },
+      {
+        "company_name": "Malwa Highway Contractors",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (117.211.45.0/24): Malwa Highway Contractors",
+        "proof": "Co-bidding entities Narmada Subnet Builders, Malwa Highway Contractors, Indore Smart Poles Pvt Ltd, Vindhya Grid Engineering share the same /24 network block (117.211.45.0/24)."
+      },
+      {
+        "company_name": "Indore Smart Poles Pvt Ltd",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (117.211.45.0/24): Indore Smart Poles Pvt Ltd",
+        "proof": "Co-bidding entities Narmada Subnet Builders, Malwa Highway Contractors, Indore Smart Poles Pvt Ltd, Vindhya Grid Engineering share the same /24 network block (117.211.45.0/24)."
+      },
+      {
+        "company_name": "Vindhya Grid Engineering",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (117.211.45.0/24): Vindhya Grid Engineering",
+        "proof": "Co-bidding entities Narmada Subnet Builders, Malwa Highway Contractors, Indore Smart Poles Pvt Ltd, Vindhya Grid Engineering share the same /24 network block (117.211.45.0/24)."
+      },
+      {
+        "company_name": "Fake Shell Corp",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (192.168.1.0/24): Fake Shell Corp",
+        "proof": "Co-bidding entities Fake Shell Corp, Dummy Infra Ventures, Shell Bid Associates, Forged Traders India, Ghost Supply Syndicate, Test_Fraud Enterprises share the same /24 network block (192.168.1.0/24)."
+      },
+      {
+        "company_name": "Dummy Infra Ventures",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (192.168.1.0/24): Dummy Infra Ventures",
+        "proof": "Co-bidding entities Fake Shell Corp, Dummy Infra Ventures, Shell Bid Associates, Forged Traders India, Ghost Supply Syndicate, Test_Fraud Enterprises share the same /24 network block (192.168.1.0/24)."
+      },
+      {
+        "company_name": "Shell Bid Associates",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (192.168.1.0/24): Shell Bid Associates",
+        "proof": "Co-bidding entities Fake Shell Corp, Dummy Infra Ventures, Shell Bid Associates, Forged Traders India, Ghost Supply Syndicate, Test_Fraud Enterprises share the same /24 network block (192.168.1.0/24)."
+      },
+      {
+        "company_name": "Forged Traders India",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (192.168.1.0/24): Forged Traders India",
+        "proof": "Co-bidding entities Fake Shell Corp, Dummy Infra Ventures, Shell Bid Associates, Forged Traders India, Ghost Supply Syndicate, Test_Fraud Enterprises share the same /24 network block (192.168.1.0/24)."
+      },
+      {
+        "company_name": "Ghost Supply Syndicate",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (192.168.1.0/24): Ghost Supply Syndicate",
+        "proof": "Co-bidding entities Fake Shell Corp, Dummy Infra Ventures, Shell Bid Associates, Forged Traders India, Ghost Supply Syndicate, Test_Fraud Enterprises share the same /24 network block (192.168.1.0/24)."
+      },
+      {
+        "company_name": "Test_Fraud Enterprises",
+        "category": "shared_ip",
+        "severity": "elevated",
+        "title": "Shared IP address (192.168.1.0/24): Test_Fraud Enterprises",
+        "proof": "Co-bidding entities Fake Shell Corp, Dummy Infra Ventures, Shell Bid Associates, Forged Traders India, Ghost Supply Syndicate, Test_Fraud Enterprises share the same /24 network block (192.168.1.0/24)."
+      },
+      {
+        "company_name": "Apex Infra Solutions",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Rajesh Kumar): Apex Infra Solutions",
+        "proof": "Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "company_name": "Vertex Civil Works",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Rajesh Kumar): Vertex Civil Works",
+        "proof": "Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "company_name": "Horizon Grid Systems",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Rajesh Kumar): Horizon Grid Systems",
+        "proof": "Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "company_name": "Deccan Pole & Cable Co",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Vikram Deshmukh): Deccan Pole & Cable Co",
+        "proof": "Co-bidding entities Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra declare the same owner/director."
+      },
+      {
+        "company_name": "Sahyadri Electricals Pvt Ltd",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Vikram Deshmukh): Sahyadri Electricals Pvt Ltd",
+        "proof": "Co-bidding entities Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra declare the same owner/director."
+      },
+      {
+        "company_name": "Western Powerline Infra",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Vikram Deshmukh): Western Powerline Infra",
+        "proof": "Co-bidding entities Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra declare the same owner/director."
+      },
+      {
+        "company_name": "Kaveri Luminaires Ltd",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Suresh Iyer): Kaveri Luminaires Ltd",
+        "proof": "Co-bidding entities Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid declare the same owner/director."
+      },
+      {
+        "company_name": "Cauvery Urban Tech",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Suresh Iyer): Cauvery Urban Tech",
+        "proof": "Co-bidding entities Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid declare the same owner/director."
+      },
+      {
+        "company_name": "Southern Mast & Grid",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Suresh Iyer): Southern Mast & Grid",
+        "proof": "Co-bidding entities Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid declare the same owner/director."
+      },
+      {
+        "company_name": "Bansal Infra Ring Pvt Ltd",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Mahesh Bansal): Bansal Infra Ring Pvt Ltd",
+        "proof": "Co-bidding entities Bansal Infra Ring Pvt Ltd, Bansal Civic Projects, Bansal Urban Lighting declare the same owner/director."
+      },
+      {
+        "company_name": "Bansal Civic Projects",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Mahesh Bansal): Bansal Civic Projects",
+        "proof": "Co-bidding entities Bansal Infra Ring Pvt Ltd, Bansal Civic Projects, Bansal Urban Lighting declare the same owner/director."
+      },
+      {
+        "company_name": "Bansal Urban Lighting",
+        "category": "shared_ownership",
+        "severity": "elevated",
+        "title": "Shared owner/director (Mahesh Bansal): Bansal Urban Lighting",
+        "proof": "Co-bidding entities Bansal Infra Ring Pvt Ltd, Bansal Civic Projects, Bansal Urban Lighting declare the same owner/director."
+      }
+    ]
+  },
+  "live_bidding": {
+    "status": "ended",
+    "estimated_budget": 15000000.0,
+    "bids": [
+      {
+        "sequence_order": 1,
+        "round_number": 1,
+        "company_name": "Apex Infra Solutions",
+        "bid_amount": 14250000.0,
+        "pct_vs_estimate": -5.0,
+        "timestamp": "2026-12-12T01:09:32.837998+00:00"
+      },
+      {
+        "sequence_order": 2,
+        "round_number": 1,
+        "company_name": "Vertex Civil Works",
+        "bid_amount": 14242500.0,
+        "pct_vs_estimate": -5.05,
+        "timestamp": "2026-12-12T01:09:32.848236+00:00"
+      },
+      {
+        "sequence_order": 3,
+        "round_number": 1,
+        "company_name": "Horizon Grid Systems",
+        "bid_amount": 14182500.0,
+        "pct_vs_estimate": -5.45,
+        "timestamp": "2026-12-12T01:09:32.859200+00:00"
+      },
+      {
+        "sequence_order": 4,
+        "round_number": 1,
+        "company_name": "Deccan Pole & Cable Co",
+        "bid_amount": 14497500.0,
+        "pct_vs_estimate": -3.35,
+        "timestamp": "2026-12-12T01:09:32.869199+00:00"
+      },
+      {
+        "sequence_order": 5,
+        "round_number": 1,
+        "company_name": "Sahyadri Electricals Pvt Ltd",
+        "bid_amount": 14347500.0,
+        "pct_vs_estimate": -4.35,
+        "timestamp": "2026-12-12T01:09:32.879847+00:00"
+      },
+      {
+        "sequence_order": 6,
+        "round_number": 1,
+        "company_name": "Western Powerline Infra",
+        "bid_amount": 14280000.0,
+        "pct_vs_estimate": -4.8,
+        "timestamp": "2026-12-12T01:09:32.889856+00:00"
+      },
+      {
+        "sequence_order": 7,
+        "round_number": 1,
+        "company_name": "Kaveri Luminaires Ltd",
+        "bid_amount": 14557500.0,
+        "pct_vs_estimate": -2.95,
+        "timestamp": "2026-12-12T01:09:32.898913+00:00"
+      },
+      {
+        "sequence_order": 8,
+        "round_number": 1,
+        "company_name": "Cauvery Urban Tech",
+        "bid_amount": 14722500.0,
+        "pct_vs_estimate": -1.85,
+        "timestamp": "2026-12-12T01:09:32.908915+00:00"
+      },
+      {
+        "sequence_order": 9,
+        "round_number": 1,
+        "company_name": "Southern Mast & Grid",
+        "bid_amount": 14662500.0,
+        "pct_vs_estimate": -2.25,
+        "timestamp": "2026-12-12T01:09:32.919491+00:00"
+      },
+      {
+        "sequence_order": 10,
+        "round_number": 1,
+        "company_name": "Narmada Subnet Builders",
+        "bid_amount": 14250000.0,
+        "pct_vs_estimate": -5.0,
+        "timestamp": "2026-12-12T01:09:32.929154+00:00"
+      }
+    ],
+    "anomaly_series": [
+      {
+        "tick": 1,
+        "time_label": "T+5s",
+        "leader_company": "Apex Infra Solutions",
+        "leader_bid": 14250000.0,
+        "integrity_index": 60.0,
+        "lower_bound": 50.0,
+        "status": "positive",
+        "coordinating_companies": [],
+        "reason": "Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "tick": 2,
+        "time_label": "T+10s",
+        "leader_company": "Vertex Civil Works",
+        "leader_bid": 14242500.0,
+        "integrity_index": 28.0,
+        "lower_bound": 50.0,
+        "status": "alert",
+        "coordinating_companies": [
+          "Apex Infra Solutions"
+        ],
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "tick": 3,
+        "time_label": "T+15s",
+        "leader_company": "Horizon Grid Systems",
+        "leader_bid": 14182500.0,
+        "integrity_index": 28.0,
+        "lower_bound": 50.0,
+        "status": "alert",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "tick": 4,
+        "time_label": "T+20s",
+        "leader_company": "Horizon Grid Systems",
+        "leader_bid": 14182500.0,
+        "integrity_index": 28.0,
+        "lower_bound": 50.0,
+        "status": "alert",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "tick": 5,
+        "time_label": "T+25s",
+        "leader_company": "Horizon Grid Systems",
+        "leader_bid": 14182500.0,
+        "integrity_index": 28.0,
+        "lower_bound": 50.0,
+        "status": "alert",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "tick": 6,
+        "time_label": "T+30s",
+        "leader_company": "Horizon Grid Systems",
+        "leader_bid": 14182500.0,
+        "integrity_index": 28.0,
+        "lower_bound": 50.0,
+        "status": "alert",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "tick": 7,
+        "time_label": "T+35s",
+        "leader_company": "Horizon Grid Systems",
+        "leader_bid": 14182500.0,
+        "integrity_index": 28.0,
+        "lower_bound": 50.0,
+        "status": "alert",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "tick": 8,
+        "time_label": "T+40s",
+        "leader_company": "Horizon Grid Systems",
+        "leader_bid": 14182500.0,
+        "integrity_index": 28.0,
+        "lower_bound": 50.0,
+        "status": "alert",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "tick": 9,
+        "time_label": "T+45s",
+        "leader_company": "Horizon Grid Systems",
+        "leader_bid": 14182500.0,
+        "integrity_index": 28.0,
+        "lower_bound": 50.0,
+        "status": "alert",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      },
+      {
+        "tick": 10,
+        "time_label": "T+50s",
+        "leader_company": "Horizon Grid Systems",
+        "leader_bid": 14182500.0,
+        "integrity_index": 28.0,
+        "lower_bound": 50.0,
+        "status": "alert",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+      }
+    ],
+    "suspicious_events": [
+      {
+        "tick": 2,
+        "company_name": "Vertex Civil Works",
+        "coordinating_companies": [
+          "Apex Infra Solutions"
+        ],
+        "integrity_index": 28.0,
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+        "timestamp": "2026-12-12T01:09:32.848236+00:00"
+      },
+      {
+        "tick": 3,
+        "company_name": "Horizon Grid Systems",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "integrity_index": 28.0,
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+        "timestamp": "2026-12-12T01:09:32.859200+00:00"
+      },
+      {
+        "tick": 4,
+        "company_name": "Horizon Grid Systems",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "integrity_index": 28.0,
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+        "timestamp": "2026-12-12T01:09:32.869199+00:00"
+      },
+      {
+        "tick": 5,
+        "company_name": "Horizon Grid Systems",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "integrity_index": 28.0,
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+        "timestamp": "2026-12-12T01:09:32.879847+00:00"
+      },
+      {
+        "tick": 6,
+        "company_name": "Horizon Grid Systems",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "integrity_index": 28.0,
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+        "timestamp": "2026-12-12T01:09:32.889856+00:00"
+      },
+      {
+        "tick": 7,
+        "company_name": "Horizon Grid Systems",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "integrity_index": 28.0,
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+        "timestamp": "2026-12-12T01:09:32.898913+00:00"
+      },
+      {
+        "tick": 8,
+        "company_name": "Horizon Grid Systems",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "integrity_index": 28.0,
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+        "timestamp": "2026-12-12T01:09:32.908915+00:00"
+      },
+      {
+        "tick": 9,
+        "company_name": "Horizon Grid Systems",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "integrity_index": 28.0,
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+        "timestamp": "2026-12-12T01:09:32.919491+00:00"
+      },
+      {
+        "tick": 10,
+        "company_name": "Horizon Grid Systems",
+        "coordinating_companies": [
+          "Apex Infra Solutions",
+          "Vertex Civil Works"
+        ],
+        "integrity_index": 28.0,
+        "reason": "Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+        "timestamp": "2026-12-12T01:09:32.929154+00:00"
+      }
+    ],
+    "final_report": {
+      "finalized_at": "2026-12-12T01:09:32.939715+00:00",
+      "winner_status": "flagged_winner",
+      "winner": {
+        "rank": "L1",
+        "company_name": "Horizon Grid Systems",
+        "latest_bid": 14182500.0,
+        "pct_vs_estimate": -5.45,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.859200+00:00",
+        "past_ml_proof": [
+          "Identical submission IP address 103.42.88.14 declared by Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems.",
+          "Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+        ],
+        "live_bidding_proof": [
+          "Tick #3: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+          "Tick #4: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+          "Tick #5: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+          "Tick #6: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+          "Tick #7: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+          "Tick #8: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+          "Tick #9: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+          "Tick #10: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+        ]
+      },
+      "next_legit_candidate": null,
+      "future_recommendation": null,
+      "all_suspicious_companies": [
+        {
+          "company_name": "Apex Infra Solutions",
+          "ip_address": "103.42.88.14",
+          "owner_name": "Rajesh Kumar",
+          "experience_years": 8.0,
+          "registration_number": "U45200KA2018PTC112001",
+          "latest_bid": 14250000.0,
+          "pct_vs_estimate": -5.0,
+          "rank": "L3",
+          "past_ml_proof": [
+            "Identical submission IP address 103.42.88.14 declared by Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems.",
+            "Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+          ],
+          "live_bidding_proof": [
+            "Tick #2: Coordinated with Vertex Civil Works (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #3: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #4: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #5: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #6: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #7: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #8: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #9: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #10: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Final audit score 12.0/100 (<50.0): Shares IP 103.42.88.14 with active co-bidder(s): Vertex Civil Works, Horizon Grid Systems; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.; Near-identical synchronized bid (<=0.01% spread) with Narmada Subnet Builders"
+          ],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Vertex Civil Works",
+          "ip_address": "103.42.88.14",
+          "owner_name": "Rajesh Kumar",
+          "experience_years": 5.0,
+          "registration_number": "U45200KA2020PTC112002",
+          "latest_bid": 14242500.0,
+          "pct_vs_estimate": -5.05,
+          "rank": "L2",
+          "past_ml_proof": [
+            "Identical submission IP address 103.42.88.14 declared by Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems.",
+            "Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+          ],
+          "live_bidding_proof": [
+            "Tick #2: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+            "Tick #3: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #4: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #5: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #6: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #7: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #8: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #9: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Tick #10: Coordinated with Horizon Grid Systems (Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.)",
+            "Final audit score 28.0/100 (<50.0): Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Horizon Grid Systems; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+          ],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Horizon Grid Systems",
+          "ip_address": "103.42.88.14",
+          "owner_name": "Rajesh Kumar",
+          "experience_years": 6.0,
+          "registration_number": "U31909KA2019PTC112003",
+          "latest_bid": 14182500.0,
+          "pct_vs_estimate": -5.45,
+          "rank": "L1",
+          "past_ml_proof": [
+            "Identical submission IP address 103.42.88.14 declared by Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems.",
+            "Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+          ],
+          "live_bidding_proof": [
+            "Tick #3: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+            "Tick #4: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+            "Tick #5: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+            "Tick #6: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+            "Tick #7: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+            "Tick #8: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+            "Tick #9: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director.",
+            "Tick #10: Integrity dropped to 28.0 (<50.0) \u2014 Shares IP 103.42.88.14 with active co-bidder(s): Apex Infra Solutions, Vertex Civil Works; Co-bidding entities Apex Infra Solutions, Vertex Civil Works, Horizon Grid Systems declare the same owner/director."
+          ],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Deccan Pole & Cable Co",
+          "ip_address": "182.74.19.205",
+          "owner_name": "Vikram Deshmukh",
+          "experience_years": 9.0,
+          "registration_number": "U31300MH2016PTC224001",
+          "latest_bid": 14497500.0,
+          "pct_vs_estimate": -3.35,
+          "rank": "L7",
+          "past_ml_proof": [
+            "Identical submission IP address 182.74.19.205 declared by Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra.",
+            "Co-bidding entities Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra declare the same owner/director."
+          ],
+          "live_bidding_proof": [
+            "Final audit score 28.0/100 (<50.0): Shares IP 182.74.19.205 with active co-bidder(s): Sahyadri Electricals Pvt Ltd, Western Powerline Infra; Co-bidding entities Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra declare the same owner/director."
+          ],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Sahyadri Electricals Pvt Ltd",
+          "ip_address": "182.74.19.205",
+          "owner_name": "Vikram Deshmukh",
+          "experience_years": 7.0,
+          "registration_number": "U31100MH2017PTC224002",
+          "latest_bid": 14347500.0,
+          "pct_vs_estimate": -4.35,
+          "rank": "L6",
+          "past_ml_proof": [
+            "Identical submission IP address 182.74.19.205 declared by Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra.",
+            "Co-bidding entities Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra declare the same owner/director."
+          ],
+          "live_bidding_proof": [
+            "Final audit score 28.0/100 (<50.0): Shares IP 182.74.19.205 with active co-bidder(s): Deccan Pole & Cable Co, Western Powerline Infra; Co-bidding entities Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra declare the same owner/director."
+          ],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Western Powerline Infra",
+          "ip_address": "182.74.19.205",
+          "owner_name": "Vikram Deshmukh",
+          "experience_years": 4.0,
+          "registration_number": "U45309MH2021PTC224003",
+          "latest_bid": 14280000.0,
+          "pct_vs_estimate": -4.8,
+          "rank": "L5",
+          "past_ml_proof": [
+            "Identical submission IP address 182.74.19.205 declared by Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra.",
+            "Co-bidding entities Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra declare the same owner/director."
+          ],
+          "live_bidding_proof": [
+            "Final audit score 28.0/100 (<50.0): Shares IP 182.74.19.205 with active co-bidder(s): Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd; Co-bidding entities Deccan Pole & Cable Co, Sahyadri Electricals Pvt Ltd, Western Powerline Infra declare the same owner/director."
+          ],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Kaveri Luminaires Ltd",
+          "ip_address": "49.205.61.88",
+          "owner_name": "Suresh Iyer",
+          "experience_years": 11.0,
+          "registration_number": "U31500TN2015PTC331001",
+          "latest_bid": 14557500.0,
+          "pct_vs_estimate": -2.95,
+          "rank": "L8",
+          "past_ml_proof": [
+            "Identical submission IP address 49.205.61.88 declared by Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid.",
+            "Co-bidding entities Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid declare the same owner/director."
+          ],
+          "live_bidding_proof": [
+            "Final audit score 28.0/100 (<50.0): Shares IP 49.205.61.88 with active co-bidder(s): Cauvery Urban Tech, Southern Mast & Grid; Co-bidding entities Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid declare the same owner/director."
+          ],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Cauvery Urban Tech",
+          "ip_address": "49.205.61.88",
+          "owner_name": "Suresh Iyer",
+          "experience_years": 6.0,
+          "registration_number": "U31900TN2019PTC331002",
+          "latest_bid": 14722500.0,
+          "pct_vs_estimate": -1.85,
+          "rank": "L10",
+          "past_ml_proof": [
+            "Identical submission IP address 49.205.61.88 declared by Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid.",
+            "Co-bidding entities Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid declare the same owner/director."
+          ],
+          "live_bidding_proof": [
+            "Final audit score 28.0/100 (<50.0): Shares IP 49.205.61.88 with active co-bidder(s): Kaveri Luminaires Ltd, Southern Mast & Grid; Co-bidding entities Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid declare the same owner/director."
+          ],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Southern Mast & Grid",
+          "ip_address": "49.205.61.88",
+          "owner_name": "Suresh Iyer",
+          "experience_years": 7.0,
+          "registration_number": "U31909TN2020PTC331003",
+          "latest_bid": 14662500.0,
+          "pct_vs_estimate": -2.25,
+          "rank": "L9",
+          "past_ml_proof": [
+            "Identical submission IP address 49.205.61.88 declared by Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid.",
+            "Co-bidding entities Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid declare the same owner/director."
+          ],
+          "live_bidding_proof": [
+            "Final audit score 28.0/100 (<50.0): Shares IP 49.205.61.88 with active co-bidder(s): Kaveri Luminaires Ltd, Cauvery Urban Tech; Co-bidding entities Kaveri Luminaires Ltd, Cauvery Urban Tech, Southern Mast & Grid declare the same owner/director."
+          ],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Narmada Subnet Builders",
+          "ip_address": "117.211.45.10",
+          "owner_name": "Anil Patidar",
+          "experience_years": 7.0,
+          "registration_number": "U45201MP2017PTC441001",
+          "latest_bid": 14250000.0,
+          "pct_vs_estimate": -5.0,
+          "rank": "L4",
+          "past_ml_proof": [
+            "Co-bidding entities Narmada Subnet Builders, Malwa Highway Contractors, Indore Smart Poles Pvt Ltd, Vindhya Grid Engineering share the same /24 network block (117.211.45.0/24)."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Malwa Highway Contractors",
+          "ip_address": "117.211.45.11",
+          "owner_name": "Rohan Patidar",
+          "experience_years": 5.0,
+          "registration_number": "U45201MP2019PTC441002",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [
+            "Co-bidding entities Narmada Subnet Builders, Malwa Highway Contractors, Indore Smart Poles Pvt Ltd, Vindhya Grid Engineering share the same /24 network block (117.211.45.0/24)."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Indore Smart Poles Pvt Ltd",
+          "ip_address": "117.211.45.12",
+          "owner_name": "Deepak Joshi",
+          "experience_years": 8.0,
+          "registration_number": "U31909MP2018PTC441003",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [
+            "Co-bidding entities Narmada Subnet Builders, Malwa Highway Contractors, Indore Smart Poles Pvt Ltd, Vindhya Grid Engineering share the same /24 network block (117.211.45.0/24)."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Vindhya Grid Engineering",
+          "ip_address": "117.211.45.13",
+          "owner_name": "Manish Tiwari",
+          "experience_years": 6.0,
+          "registration_number": "U45300MP2020PTC441004",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [
+            "Co-bidding entities Narmada Subnet Builders, Malwa Highway Contractors, Indore Smart Poles Pvt Ltd, Vindhya Grid Engineering share the same /24 network block (117.211.45.0/24)."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Bansal Infra Ring Pvt Ltd",
+          "ip_address": "14.139.101.20",
+          "owner_name": "Mahesh Bansal",
+          "experience_years": 9.0,
+          "registration_number": "U45200DL2016PTC551001",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [
+            "Co-bidding entities Bansal Infra Ring Pvt Ltd, Bansal Civic Projects, Bansal Urban Lighting declare the same owner/director."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Bansal Civic Projects",
+          "ip_address": "106.51.102.21",
+          "owner_name": "Mahesh Bansal",
+          "experience_years": 6.0,
+          "registration_number": "U45200DL2018PTC551002",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [
+            "Co-bidding entities Bansal Infra Ring Pvt Ltd, Bansal Civic Projects, Bansal Urban Lighting declare the same owner/director."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Bansal Urban Lighting",
+          "ip_address": "59.144.103.22",
+          "owner_name": "Mahesh Bansal",
+          "experience_years": 4.0,
+          "registration_number": "U31900DL2020PTC551003",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [
+            "Co-bidding entities Bansal Infra Ring Pvt Ltd, Bansal Civic Projects, Bansal Urban Lighting declare the same owner/director."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Unregistered Metro Works",
+          "ip_address": "14.139.82.19",
+          "owner_name": "Kiran Rao",
+          "experience_years": 4.0,
+          "registration_number": null,
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [
+            "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Coastal Tech Unlisted",
+          "ip_address": "106.51.74.22",
+          "owner_name": "Prakash Shetty",
+          "experience_years": 3.0,
+          "registration_number": null,
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [
+            "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        },
+        {
+          "company_name": "Rapid Pole Assemblers",
+          "ip_address": "59.144.28.61",
+          "owner_name": "Nikhil Verma",
+          "experience_years": 5.0,
+          "registration_number": null,
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [
+            "Missing CIN/GSTIN/Registration number in uploaded dossier; verify before award."
+          ],
+          "live_bidding_proof": [],
+          "is_suspicious": true
+        }
+      ],
+      "genuine_companies": [
+        {
+          "company_name": "PYROTECH ELECTRONICS PRIVATE LIMITED",
+          "ip_address": "115.96.44.12",
+          "owner_name": "R.K. Singhal",
+          "experience_years": 22.0,
+          "registration_number": "U31909RJ1995PTC010200",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "BHARAT HEAVY ELECTRICALS LIMITED",
+          "ip_address": "164.100.52.10",
+          "owner_name": "K.S. Murthy",
+          "experience_years": 30.0,
+          "registration_number": "L74899DL1964GOI004281",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Surya Engineering Ltd",
+          "ip_address": "49.36.120.55",
+          "owner_name": "Meera Nair",
+          "experience_years": 14.0,
+          "registration_number": "U31100KL2010PLC025401",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Bharat Luminaires Corp",
+          "ip_address": "203.192.210.14",
+          "owner_name": "Arvind Kulkarni",
+          "experience_years": 16.0,
+          "registration_number": "U31500MH2008PLC182301",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Vanguard Civic Infra Pvt Ltd",
+          "ip_address": "157.48.91.33",
+          "owner_name": "Sanjay Menon",
+          "experience_years": 12.0,
+          "registration_number": "U45200KA2012PTC065412",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Indus Solar & Poles Ltd",
+          "ip_address": "103.21.124.71",
+          "owner_name": "Neha Kapoor",
+          "experience_years": 10.0,
+          "registration_number": "U40106DL2014PLC268901",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Ganga Highway Electrification",
+          "ip_address": "59.177.84.202",
+          "owner_name": "Rameshwar Prasad",
+          "experience_years": 19.0,
+          "registration_number": "U45300UP2005PLC030112",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Navaratna Smart Grid Pvt Ltd",
+          "ip_address": "106.208.133.49",
+          "owner_name": "Priya Venkatesh",
+          "experience_years": 11.0,
+          "registration_number": "U31909TN2013PTC091455",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Eastern Corridor Power Ltd",
+          "ip_address": "115.187.40.82",
+          "owner_name": "Subhashish Roy",
+          "experience_years": 15.0,
+          "registration_number": "U40101WB2009PLC135790",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Aravalli Infrastructure Works",
+          "ip_address": "49.44.112.67",
+          "owner_name": "Mahendra Singh",
+          "experience_years": 13.0,
+          "registration_number": "U45201RJ2011PTC035821",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Godavari Engineering Solutions",
+          "ip_address": "183.82.104.19",
+          "owner_name": "Lakshmi Narayanan",
+          "experience_years": 9.0,
+          "registration_number": "U74999AP2015PTC097234",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Himalaya Civic Systems Pvt Ltd",
+          "ip_address": "103.85.12.90",
+          "owner_name": "Devendra Negi",
+          "experience_years": 8.0,
+          "registration_number": "U45203UK2016PTC007120",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Pragati LED & Mast Mfg Co",
+          "ip_address": "122.170.55.140",
+          "owner_name": "Shalini Gupta",
+          "experience_years": 17.0,
+          "registration_number": "U31501GJ2007PLC050912",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Shatabdi Urban Utilities Ltd",
+          "ip_address": "182.68.31.115",
+          "owner_name": "Harish Chandra",
+          "experience_years": 20.0,
+          "registration_number": "U45100HR2004PLC035421",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Zenith Optic & Pole Tech",
+          "ip_address": "117.240.18.29",
+          "owner_name": "Kavita Sharma",
+          "experience_years": 7.0,
+          "registration_number": "U31900PB2017PTC046781",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Chambal Transmission Works",
+          "ip_address": "14.98.66.173",
+          "owner_name": "Gopal Krishan",
+          "experience_years": 14.0,
+          "registration_number": "U40109MP2010PTC023456",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Brahmaputra Civic Infra",
+          "ip_address": "103.55.72.41",
+          "owner_name": "Ananya Baruah",
+          "experience_years": 10.0,
+          "registration_number": "U45200AS2014PTC011890",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Konkan Marine & Highway Tech",
+          "ip_address": "45.115.88.23",
+          "owner_name": "Siddharth Naik",
+          "experience_years": 12.0,
+          "registration_number": "U45209GA2012PTC006912",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Mahanadi Power & Lighting",
+          "ip_address": "117.202.93.54",
+          "owner_name": "Bikram Das",
+          "experience_years": 11.0,
+          "registration_number": "U31200OR2013PTC016789",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Satpura Engineering Syndicate",
+          "ip_address": "59.95.120.77",
+          "owner_name": "Vivek Chaturvedi",
+          "experience_years": 9.0,
+          "registration_number": "U45200CG2015PTC008345",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Nilgiri Green Energy Systems",
+          "ip_address": "106.193.44.88",
+          "owner_name": "Karthik Subramanian",
+          "experience_years": 13.0,
+          "registration_number": "U40100TN2011PTC080412",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Kalinga Smart Highways Pvt Ltd",
+          "ip_address": "103.225.19.63",
+          "owner_name": "Smita Patnaik",
+          "experience_years": 8.0,
+          "registration_number": "U45309OR2016PTC025901",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Triveni Public Infrastructure",
+          "ip_address": "122.164.81.25",
+          "owner_name": "Ashok Agarwal",
+          "experience_years": 18.0,
+          "registration_number": "U45201UP2006PLC031888",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Vellore Precision Electricals",
+          "ip_address": "49.37.211.98",
+          "owner_name": "Senthil Nathan",
+          "experience_years": 15.0,
+          "registration_number": "U31101TN2009PTC072345",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        },
+        {
+          "company_name": "Panchsheel Road & Light Corp",
+          "ip_address": "103.92.14.51",
+          "owner_name": "Nitin Gadkari Jr",
+          "experience_years": 11.0,
+          "registration_number": "U45200MH2013PTC245678",
+          "latest_bid": null,
+          "pct_vs_estimate": null,
+          "rank": null,
+          "past_ml_proof": [],
+          "live_bidding_proof": [],
+          "is_suspicious": false,
+          "verification_proof": "Verified CIN/registration, unique submission IP, and clean live bidding sequence with zero coordination anomalies."
+        }
+      ],
+      "filtered_fake_companies": [
+        {
+          "company_name": "Fake Shell Corp",
+          "reason": "Removed during pre-bid legitimacy filtration",
+          "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (FAKE)."
+        },
+        {
+          "company_name": "Dummy Infra Ventures",
+          "reason": "Removed during pre-bid legitimacy filtration",
+          "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (NA)."
+        },
+        {
+          "company_name": "Shell Bid Associates",
+          "reason": "Removed during pre-bid legitimacy filtration",
+          "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (0000)."
+        },
+        {
+          "company_name": "Forged Traders India",
+          "reason": "Removed during pre-bid legitimacy filtration",
+          "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (INVALID)."
+        },
+        {
+          "company_name": "Ghost Supply Syndicate",
+          "reason": "Removed during pre-bid legitimacy filtration",
+          "proof": "Failed pre-bid legitimacy check: Invalid/forged registration (NONE)."
+        },
+        {
+          "company_name": "Test_Fraud Enterprises",
+          "reason": "Removed during pre-bid legitimacy filtration",
+          "proof": "Failed pre-bid legitimacy check: Unverified shell/fake entity indicators and missing valid registration."
+        }
+      ],
+      "total_bids_recorded": 10,
+      "leaderboard": [
+        {
+          "rank": "L1",
+          "company_name": "Horizon Grid Systems",
+          "latest_bid": 14182500.0,
+          "pct_vs_estimate": -5.45,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.859200+00:00"
+        },
+        {
+          "rank": "L2",
+          "company_name": "Vertex Civil Works",
+          "latest_bid": 14242500.0,
+          "pct_vs_estimate": -5.05,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.848236+00:00"
+        },
+        {
+          "rank": "L3",
+          "company_name": "Apex Infra Solutions",
+          "latest_bid": 14250000.0,
+          "pct_vs_estimate": -5.0,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.837998+00:00"
+        },
+        {
+          "rank": "L4",
+          "company_name": "Narmada Subnet Builders",
+          "latest_bid": 14250000.0,
+          "pct_vs_estimate": -5.0,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.929154+00:00"
+        },
+        {
+          "rank": "L5",
+          "company_name": "Western Powerline Infra",
+          "latest_bid": 14280000.0,
+          "pct_vs_estimate": -4.8,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.889856+00:00"
+        },
+        {
+          "rank": "L6",
+          "company_name": "Sahyadri Electricals Pvt Ltd",
+          "latest_bid": 14347500.0,
+          "pct_vs_estimate": -4.35,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.879847+00:00"
+        },
+        {
+          "rank": "L7",
+          "company_name": "Deccan Pole & Cable Co",
+          "latest_bid": 14497500.0,
+          "pct_vs_estimate": -3.35,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.869199+00:00"
+        },
+        {
+          "rank": "L8",
+          "company_name": "Kaveri Luminaires Ltd",
+          "latest_bid": 14557500.0,
+          "pct_vs_estimate": -2.95,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.898913+00:00"
+        },
+        {
+          "rank": "L9",
+          "company_name": "Southern Mast & Grid",
+          "latest_bid": 14662500.0,
+          "pct_vs_estimate": -2.25,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.919491+00:00"
+        },
+        {
+          "rank": "L10",
+          "company_name": "Cauvery Urban Tech",
+          "latest_bid": 14722500.0,
+          "pct_vs_estimate": -1.85,
+          "round_number": 1,
+          "last_bid_at": "2026-12-12T01:09:32.908915+00:00"
+        }
+      ]
+    },
+    "prebid_summary": {
+      "bidding_start_at": "2026-12-12T01:11:26.895277+00:00",
+      "bidding_duration_minutes": 5,
+      "eligible_count": 44
+    },
+    "leaderboard": [
+      {
+        "rank": "L1",
+        "company_name": "Horizon Grid Systems",
+        "latest_bid": 14182500.0,
+        "pct_vs_estimate": -5.45,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.859200+00:00"
+      },
+      {
+        "rank": "L2",
+        "company_name": "Vertex Civil Works",
+        "latest_bid": 14242500.0,
+        "pct_vs_estimate": -5.05,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.848236+00:00"
+      },
+      {
+        "rank": "L3",
+        "company_name": "Apex Infra Solutions",
+        "latest_bid": 14250000.0,
+        "pct_vs_estimate": -5.0,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.837998+00:00"
+      },
+      {
+        "rank": "L4",
+        "company_name": "Narmada Subnet Builders",
+        "latest_bid": 14250000.0,
+        "pct_vs_estimate": -5.0,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.929154+00:00"
+      },
+      {
+        "rank": "L5",
+        "company_name": "Western Powerline Infra",
+        "latest_bid": 14280000.0,
+        "pct_vs_estimate": -4.8,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.889856+00:00"
+      },
+      {
+        "rank": "L6",
+        "company_name": "Sahyadri Electricals Pvt Ltd",
+        "latest_bid": 14347500.0,
+        "pct_vs_estimate": -4.35,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.879847+00:00"
+      },
+      {
+        "rank": "L7",
+        "company_name": "Deccan Pole & Cable Co",
+        "latest_bid": 14497500.0,
+        "pct_vs_estimate": -3.35,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.869199+00:00"
+      },
+      {
+        "rank": "L8",
+        "company_name": "Kaveri Luminaires Ltd",
+        "latest_bid": 14557500.0,
+        "pct_vs_estimate": -2.95,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.898913+00:00"
+      },
+      {
+        "rank": "L9",
+        "company_name": "Southern Mast & Grid",
+        "latest_bid": 14662500.0,
+        "pct_vs_estimate": -2.25,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.919491+00:00"
+      },
+      {
+        "rank": "L10",
+        "company_name": "Cauvery Urban Tech",
+        "latest_bid": 14722500.0,
+        "pct_vs_estimate": -1.85,
+        "round_number": 1,
+        "last_bid_at": "2026-12-12T01:09:32.908915+00:00"
+      }
+    ]
+  }
+}

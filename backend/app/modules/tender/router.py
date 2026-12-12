@@ -2,7 +2,8 @@
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Body, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File, Form, Query, UploadFile, status
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import PaginationParams, get_db, get_pagination
@@ -15,6 +16,8 @@ from app.core.dependencies import (
     require_roles,
 )
 from app.modules.tender.schemas import (
+    LiveBidTickRequest,
+    LiveBiddingStateResponse,
     TenderAnalysisResponse,
     TenderAnalyzeRequest,
     TenderCreateRequest,
@@ -39,25 +42,82 @@ router = APIRouter()
 )
 async def ingest_tender_workflow(
     tender_file: UploadFile = File(...),
-    bidding_file: Optional[UploadFile] = File(default=None),
     reference_code: Optional[str] = Form(default=None),
     title: Optional[str] = Form(default=None),
     department: Optional[str] = Form(default=None),
     estimated_value: Optional[str] = Form(default=None),
     description: Optional[str] = Form(default=None),
+    bidding_start_at: Optional[str] = Form(default=None),
+    bidding_duration_minutes: Optional[int] = Form(default=None),
     db: Session = Depends(get_db),
 ) -> APIResponse[TenderWorkflowIngestResponse]:
-    """Ingest 1st (tender+bidder) & optional 2nd (post-bidding round) PDF/DOCX/CSV files end-to-end."""
+    """Ingest 1 PDF/DOCX/CSV with tender + bidder + IP details, run pre-bid filtration & awareness, and schedule bidding."""
     result = await TenderService(db).ingest_workflow(
         tender_file=tender_file,
-        bidding_file=bidding_file,
         reference_code=reference_code,
         title=title,
         department=department,
         estimated_value=estimated_value,
         description=description,
+        bidding_start_at=bidding_start_at,
+        bidding_duration_minutes=bidding_duration_minutes,
     )
-    return APIResponse.ok(data=result, message="Dual-file procurement intelligence workflow completed")
+    return APIResponse.ok(data=result, message="Pre-bid filtration & awareness workflow completed")
+
+
+@router.get("/{tender_id}/live-bidding", response_model=APIResponse[LiveBiddingStateResponse])
+def get_live_bidding_state(
+    tender_id: UUID,
+    db: Session = Depends(get_db),
+) -> APIResponse[LiveBiddingStateResponse]:
+    """Retrieve pre-bid filtration, time-lock status, live GeM bidding sequence, and leader anomaly graph."""
+    state = TenderService(db).get_live_bidding_state(tender_id)
+    return APIResponse.ok(data=state, message="Live bidding state retrieved")
+
+
+@router.post("/{tender_id}/live-bidding/tick", response_model=APIResponse[LiveBiddingStateResponse])
+def record_live_bidding_tick(
+    tender_id: UUID,
+    payload: Optional[LiveBidTickRequest] = Body(default=None),
+    db: Session = Depends(get_db),
+) -> APIResponse[LiveBiddingStateResponse]:
+    """Advance one live GeM-style bid tick and update the leading-company anomaly graph."""
+    state = TenderService(db).record_live_bidding_tick(
+        tender_id,
+        company_name=payload.company_name if payload else None,
+        bid_amount=payload.bid_amount if payload else None,
+    )
+    return APIResponse.ok(data=state, message="Live bid recorded")
+
+
+@router.post("/{tender_id}/live-bidding/finalize", response_model=APIResponse[LiveBiddingStateResponse])
+def finalize_live_bidding(
+    tender_id: UUID,
+    db: Session = Depends(get_db),
+) -> APIResponse[LiveBiddingStateResponse]:
+    """Finalize live bidding, produce post-bidding vigilance report, and persist flagged alerts."""
+    state = TenderService(db).finalize_live_bidding(tender_id)
+    return APIResponse.ok(data=state, message="Post-bidding vigilance report finalized")
+
+
+@router.get("/{tender_id}/report/pdf")
+def get_consolidated_tender_pdf_report(
+    tender_id: UUID,
+    disposition: str = Query(default="inline", pattern="^(inline|attachment)$"),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Generate and stream the official A4 TenderGuard procurement vigilance PDF report."""
+    from app.modules.tender.pdf_report import build_consolidated_tender_pdf
+
+    pdf_bytes, filename = build_consolidated_tender_pdf(db, tender_id)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'{disposition}; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.post(
