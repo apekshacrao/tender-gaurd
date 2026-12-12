@@ -7,7 +7,7 @@ import { ContractMonitorPage } from "../modules/contracts";
 import { InvestigationDashboardPage } from "../modules/investigation";
 import { OverviewPage } from "../modules/overview";
 import { ReportsPage } from "../modules/reports";
-import { TenderListPage } from "../modules/tender";
+import { LiveBiddingPage, PreBidFiltrationPage, TenderListPage } from "../modules/tender";
 import { DashboardLayout } from "../shared/layouts/DashboardLayout";
 
 export const AppRoutes: React.FC = () => {
@@ -17,6 +17,8 @@ export const AppRoutes: React.FC = () => {
         <Route path="/" element={<OverviewPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/tenders" element={<TenderListPage />} />
+        <Route path="/tenders/:tenderId/prebid" element={<PreBidFiltrationPage />} />
+        <Route path="/tenders/:tenderId/live" element={<LiveBiddingPage />} />
         <Route path="/bidders" element={<BidderAnalysisPage />} />
         <Route path="/network" element={<Navigate to="/bidders" replace />} />
         <Route path="/cases" element={<InvestigationDashboardPage />} />

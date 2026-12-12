@@ -1,4 +1,5 @@
 # Owner: Sushanth | Module: Investigation
+import json
 from pathlib import Path
 from typing import Any, Optional
 from uuid import UUID
@@ -33,7 +34,7 @@ from app.modules.investigation.schemas import (
     LogCreateRequest,
     StatusUpdateRequest,
 )
-from app.modules.tender.models import Tender
+from app.modules.tender.models import Tender, TenderAnalysis, TenderDocument
 from app.shared.audit import record_audit_event
 from app.shared.enums import InvestigationStatus
 from app.shared.exceptions import BadRequestException, ConflictException, NotFoundException
@@ -63,6 +64,106 @@ class InvestigationService:
     def __init__(self, db: Session) -> None:
         self.repo = InvestigationRepository(db)
         self.evidence_manager = EvidenceManager(self.repo)
+
+    def _collect_tender_evidence(self, tender_id: UUID) -> list[Evidence]:
+        """Auto-fetch uploaded tender dossiers and live/post-bidding vigilance reports for a tender."""
+        items: list[Evidence] = []
+
+        docs = (
+            self.repo.db.query(TenderDocument)
+            .filter(TenderDocument.tender_id == tender_id)
+            .order_by(TenderDocument.version_number.asc())
+            .all()
+        )
+        for doc in docs:
+            items.append(
+                Evidence(
+                    evidence_type="tender_dossier",
+                    description=f"Auto-fetched uploaded tender & bidder dossier ({doc.file_name}, {doc.file_size_bytes} bytes).",
+                    source_reference=f"Tender Document v{doc.version_number}",
+                    file_name=doc.file_name,
+                    file_path=doc.file_path,
+                    mime_type=doc.mime_type,
+                    file_size_bytes=doc.file_size_bytes,
+                )
+            )
+
+        analysis = (
+            self.repo.db.query(TenderAnalysis)
+            .filter(TenderAnalysis.tender_id == tender_id)
+            .order_by(TenderAnalysis.analyzed_at.desc())
+            .first()
+        )
+        if analysis and isinstance(analysis.report_snapshot, dict):
+            snap = analysis.report_snapshot
+            prebid = snap.get("prebid_workflow") or {}
+            live = snap.get("live_bidding") or {}
+            final_report = live.get("final_report")
+
+            if live.get("bids") or final_report or prebid.get("shared_ip_clusters"):
+                bundle = {
+                    "tender_id": str(tender_id),
+                    "prebid_workflow": prebid,
+                    "live_bidding": live,
+                }
+                report_bytes = json.dumps(bundle, indent=2, default=str).encode("utf-8")
+                storage_dir = ensure_storage_subdir("investigations", str(tender_id))
+                report_path = storage_dir / "live_bidding_vigilance_report.json"
+                report_path.write_bytes(report_bytes)
+
+                items.append(
+                    Evidence(
+                        evidence_type="live_bidding_report",
+                        description=(
+                            f"Auto-fetched Live Bidding & Post-Bidding Vigilance Report "
+                            f"({len(live.get('bids', []))} live bids, "
+                            f"{len((final_report or {}).get('all_suspicious_companies', []))} suspicious companies)."
+                        ),
+                        source_reference="GeM Live Bidding Engine",
+                        file_name="live_bidding_vigilance_report.json",
+                        file_path=str(report_path),
+                        mime_type="application/json",
+                        file_size_bytes=len(report_bytes),
+                    )
+                )
+
+            if final_report:
+                winner = final_report.get("winner") or {}
+                w_status = final_report.get("winner_status", "")
+                susp_list = final_report.get("all_suspicious_companies", [])
+                if w_status == "flagged_winner" and winner:
+                    alt = final_report.get("next_legit_candidate") or {}
+                    items.append(
+                        Evidence(
+                            evidence_type="flagged_winner_proof",
+                            description=(
+                                f"FLAGGED WINNER: {winner.get('company_name')} (INR {winner.get('latest_bid')}). "
+                                f"Proof: {'; '.join((winner.get('past_ml_proof') or []) + (winner.get('live_bidding_proof') or []))[:400]}. "
+                                + (f"Next legit alternative: {alt.get('company_name')}." if alt.get("company_name") else "")
+                            ),
+                            source_reference="Post-Bidding Final Verdict",
+                        )
+                    )
+                elif susp_list:
+                    names = ", ".join(s.get("company_name", "") for s in susp_list[:5])
+                    items.append(
+                        Evidence(
+                            evidence_type="live_bidding_anomaly",
+                            description=f"Suspicious bidding activity detected for {len(susp_list)} company(s): {names}.",
+                            source_reference="Live Bidding Integrity Monitor",
+                        )
+                    )
+            elif prebid.get("shared_ip_clusters"):
+                clusters = prebid["shared_ip_clusters"]
+                items.append(
+                    Evidence(
+                        evidence_type="shared_ip_cluster",
+                        description=f"Pre-bid shared IP clusters detected ({len(clusters)}): " + "; ".join(c.get("proof", "") for c in clusters[:3]),
+                        source_reference="Pre-Bid IP Filtration",
+                    )
+                )
+
+        return items
 
     def create_case(self, payload: CaseCreateRequest) -> InvestigationCase:
         if self.repo.db.get(Tender, payload.tender_id) is None:
@@ -96,6 +197,7 @@ class InvestigationService:
             )
             for evidence in payload.initial_evidence
         ]
+        evidence_list.extend(self._collect_tender_evidence(payload.tender_id))
         saved = self.repo.create_case(case, evidence_list)
         record_audit_event(
             self.repo.db,
@@ -146,6 +248,14 @@ class InvestigationService:
         case = self.repo.get_by_id(case_id)
         if case is None:
             raise NotFoundException("Investigation case not found")
+        if len(case.evidence_items) == 0:
+            auto_items = self._collect_tender_evidence(case.tender_id)
+            if auto_items:
+                for ev in auto_items:
+                    ev.case_id = case.id
+                    self.repo.db.add(ev)
+                self.repo.db.commit()
+                case = self.repo.get_by_id(case_id) or case
         return case
 
     def assign_officer(

@@ -252,40 +252,68 @@ class ExtractedBidderItem(BaseModel):
     owner_name: Optional[str] = None
     experience_years: Optional[float] = None
     registration_number: Optional[str] = None
+    ip_address: Optional[str] = None
     past_bids_count: Optional[int] = None
     legitimacy_status: str = "verified"
     legitimacy_note: str = ""
+    historical_ml_summary: Optional[str] = None
+    historical_graph_degree: int = 0
+    historical_rotation_partners: int = 0
 
 
-class ExtractedBidRoundItem(BaseModel):
+class SharedIPClusterItem(BaseModel):
+    ip_address: str
+    cluster_type: str
+    companies: list[str] = Field(default_factory=list)
+    proof: str
+
+
+class AwarenessNoticeItem(BaseModel):
     company_name: str
-    round_number: int
-    sequence_order: int
-    bid_amount: float
-
-
-class FlaggedCompanyItem(BaseModel):
-    company_name: str
+    category: str
     severity: str
-    pattern_type: str
-    reason: str
-    evidence: str
+    title: str
+    proof: str
 
 
-class CandidateRecommendationItem(BaseModel):
+class FilteredFakeCompanyItem(BaseModel):
     company_name: str
-    final_bid_amount: Optional[float] = None
-    confidence: str
-    rationale: str
+    reason: str
+    proof: str
 
 
 class TenderWorkflowIngestResponse(BaseModel):
-    """Unified dual-file ingestion, bidder legitimacy, collusion flagging, and candidate suggestion response."""
+    """Unified single-file pre-bid extraction, shared-IP, Ollama/ML legitimacy, and awareness response."""
 
     tender: TenderResponse
     analysis: TenderAnalysisResponse
     legitimacy_engine: str
+    bidding_start_at: datetime
+    bidding_duration_minutes: int
+    upload_frozen: bool = False
     extracted_bidders: list[ExtractedBidderItem] = Field(default_factory=list)
-    bidding_rounds: list[ExtractedBidRoundItem] = Field(default_factory=list)
-    flagged_companies: list[FlaggedCompanyItem] = Field(default_factory=list)
-    candidate_recommendation: Optional[CandidateRecommendationItem] = None
+    eligible_bidders: list[ExtractedBidderItem] = Field(default_factory=list)
+    shared_ip_clusters: list[SharedIPClusterItem] = Field(default_factory=list)
+    filtered_fake_companies: list[FilteredFakeCompanyItem] = Field(default_factory=list)
+    awareness_notices: list[AwarenessNoticeItem] = Field(default_factory=list)
+
+
+class LiveBidTickRequest(BaseModel):
+    """Optional explicit live bid payload; omit for deterministic GeM-style simulation tick."""
+
+    company_name: Optional[str] = None
+    bid_amount: Optional[float] = Field(default=None, gt=0)
+
+
+class LiveBiddingStateResponse(BaseModel):
+    """Complete pre-bid filtration, time-lock, live GeM bidding sequence, leader anomaly graph, and final report."""
+
+    tender: TenderResponse
+    status: str  # scheduled | live | ended
+    upload_frozen: bool
+    bidding_start_at: str
+    bidding_duration_minutes: int
+    seconds_until_start: int
+    seconds_remaining: int
+    prebid: dict[str, Any] = Field(default_factory=dict)
+    live: dict[str, Any] = Field(default_factory=dict)

@@ -1,7 +1,7 @@
 // Owner: Chinmay | Module: Tender
 import React, { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Gavel, Loader2, Lock, Network, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { DataState } from "../../../shared/components/DataState";
 import { DataTable, type DataTableColumn } from "../../../shared/components/DataTable";
 import { SeverityDot } from "../../../shared/components/SeverityDot";
@@ -49,6 +49,13 @@ export const TenderListPage: React.FC = () => {
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   // Create & upload tender form state
+  const defaultLocalStart = () => {
+    const d = new Date(Date.now() + 90 * 1000);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [showCreate, setShowCreate] = useState(() => searchParams.get("upload") === "1");
   const [creating, setCreating] = useState(false);
@@ -58,9 +65,31 @@ export const TenderListPage: React.FC = () => {
   const [department, setDepartment] = useState("");
   const [budget, setBudget] = useState("");
   const [description, setDescription] = useState("");
+  const [biddingStartAt, setBiddingStartAt] = useState<string>(defaultLocalStart);
+  const [biddingDurationMinutes, setBiddingDurationMinutes] = useState<string>("5");
   const [initialFile, setInitialFile] = useState<File | null>(null);
-  const [biddingFile, setBiddingFile] = useState<File | null>(null);
   const [workflowResult, setWorkflowResult] = useState<TenderWorkflowIngestDTO | null>(null);
+  const [secondsUntilBidding, setSecondsUntilBidding] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!workflowResult || !selectedTender) {
+      setSecondsUntilBidding(null);
+      return;
+    }
+    const targetMs = new Date(workflowResult.bidding_start_at).getTime();
+    const tick = () => {
+      const diff = Math.ceil((targetMs - Date.now()) / 1000);
+      if (diff <= 0) {
+        setSecondsUntilBidding(0);
+        navigate(`/tenders/${selectedTender.id}/live`);
+      } else {
+        setSecondsUntilBidding(diff);
+      }
+    };
+    tick();
+    const iv = window.setInterval(tick, 1000);
+    return () => window.clearInterval(iv);
+  }, [workflowResult, selectedTender, navigate]);
 
   useEffect(() => {
     if (searchParams.get("upload") === "1") {
@@ -180,22 +209,67 @@ export const TenderListPage: React.FC = () => {
     }
   };
 
-  const handleSelectInitialFile = (file: File | null) => {
+  const handleSelectInitialFile = async (file: File | null) => {
     setInitialFile(file);
     if (!file) return;
-    const stem = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
-    const cleanTitle = stem.length >= 3 ? stem.slice(0, 200) : "Uploaded tender document";
-    if (!refCode.trim()) {
-      setRefCode(`TND-${Date.now().toString().slice(-6)}`);
-    }
-    if (!title.trim()) {
-      setTitle(cleanTitle);
-    }
-    if (!department.trim()) {
-      setDepartment("General Procurement");
-    }
-    if (!budget.trim()) {
-      setBudget("1000000");
+    if (file.name.toLowerCase().endsWith(".csv")) {
+      try {
+        const text = await file.slice(0, 8192).text();
+        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length >= 2) {
+          const splitCsv = (row: string): string[] => {
+            const out: string[] = [];
+            let cur = "";
+            let inQuotes = false;
+            for (const ch of row) {
+              if (ch === '"') {
+                inQuotes = !inQuotes;
+              } else if (ch === "," && !inQuotes) {
+                out.push(cur.trim());
+                cur = "";
+              } else {
+                cur += ch;
+              }
+            }
+            out.push(cur.trim());
+            return out;
+          };
+          const headers = splitCsv(lines[0]).map((h) => h.toLowerCase());
+          const vals = splitCsv(lines[1]);
+          const getCol = (...names: string[]) => {
+            for (const n of names) {
+              const idx = headers.indexOf(n);
+              if (idx >= 0 && vals[idx]) return vals[idx];
+            }
+            return "";
+          };
+          const rCode = getCol("reference_code", "tender_id");
+          const rTitle = getCol("title", "tender_title");
+          const rDept = getCol("department", "organisation");
+          const rBudget = getCol("estimated_value", "estimated_budget", "budget");
+          const rDesc = getCol("description", "requirements");
+          const rStart = getCol("bidding_start_at", "bidding_date", "start_time");
+          const rDur = getCol("bidding_duration_minutes", "duration_minutes");
+          if (rCode) setRefCode(rCode);
+          if (rTitle) setTitle(rTitle);
+          if (rDept) setDepartment(rDept);
+          if (rBudget) setBudget(rBudget.replace(/[^\d.]/g, ""));
+          if (rDesc) setDescription(rDesc);
+          if (rStart) {
+            const parsed = new Date(rStart);
+            if (!Number.isNaN(parsed.getTime())) {
+              const pad = (n: number) => String(n).padStart(2, "0");
+              setBiddingStartAt(
+                `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}T${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`
+              );
+            }
+          }
+          if (rDur && /^\d+$/.test(rDur)) setBiddingDurationMinutes(rDur);
+          return;
+        }
+      } catch {
+        // Fallback to backend auto-extraction on submit
+      }
     }
   };
 
@@ -208,23 +282,32 @@ export const TenderListPage: React.FC = () => {
       if (initialFile) {
         const formData = new FormData();
         formData.append("tender_file", initialFile);
-        if (biddingFile) {
-          formData.append("bidding_file", biddingFile);
-        }
         if (refCode.trim()) formData.append("reference_code", refCode.trim());
         if (title.trim()) formData.append("title", title.trim());
         if (department.trim()) formData.append("department", department.trim());
         if (budget.trim()) formData.append("estimated_value", budget.trim());
         if (description.trim()) formData.append("description", description.trim());
+        if (biddingStartAt) {
+          formData.append("bidding_start_at", new Date(biddingStartAt).toISOString());
+        }
+        if (biddingDurationMinutes) {
+          formData.append("bidding_duration_minutes", biddingDurationMinutes);
+        }
 
         const ingested = await tenderService.ingestWorkflow(formData);
-        openedTender = ingested.tender;
-        setWorkflowResult(ingested);
-        setSelectedTender(ingested.tender);
-        setAnalysis(ingested.analysis);
-        setActionNotice(
-          `Auto-extracted ${ingested.extracted_bidders.length} bidder(s) and ${ingested.bidding_rounds.length} bidding round(s) (${ingested.legitimacy_engine}).`
-        );
+        setRefCode("");
+        setTitle("");
+        setDepartment("");
+        setBudget("");
+        setDescription("");
+        setInitialFile(null);
+        setShowCreate(false);
+        if (searchParams.get("upload")) {
+          setSearchParams({}, { replace: true });
+        }
+        reload();
+        navigate(`/tenders/${ingested.tender.id}/prebid`);
+        return;
       } else {
         const effectiveRef = refCode.trim() || `TND-${Date.now().toString().slice(-6)}`;
         const effectiveTitle = title.trim();
@@ -250,7 +333,6 @@ export const TenderListPage: React.FC = () => {
       setBudget("");
       setDescription("");
       setInitialFile(null);
-      setBiddingFile(null);
       setShowCreate(false);
       if (searchParams.get("upload")) {
         setSearchParams({}, { replace: true });
@@ -374,9 +456,9 @@ export const TenderListPage: React.FC = () => {
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Upload tender documents for clause & price review</DialogTitle>
+            <DialogTitle>Upload Tender & Bidder Dossier (Pre-Bid Screening)</DialogTitle>
             <DialogDescription>
-              Attach a PDF or DOCX to auto-fill metadata and run clause screening immediately, or enter details manually.
+              Upload 1 PDF, DOCX, or CSV containing tender requirements, bidder profiles, experience, and IP addresses. Metadata and bidding schedule auto-fill when detected.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreateTender} className="mt-4 space-y-4">
@@ -385,30 +467,44 @@ export const TenderListPage: React.FC = () => {
                 {createError}
               </p>
             )}
+            <label className="block text-sm font-medium text-ink">
+              Tender & Bidder Details File (PDF / DOCX / CSV)
+              <input
+                type="file"
+                accept=".pdf,.docx,.csv"
+                onChange={(e) => handleSelectInitialFile(e.target.files?.[0] ?? null)}
+                className="mt-1 block w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+              />
+              <span className="mt-1 block text-[11px] font-normal text-slate">
+                Extracts tender specs, bidder experience, registration, and submission IP addresses for pre-bid filtration & awareness.
+              </span>
+            </label>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium text-ink">
-                1st File — Tender & Bidder Details (PDF / DOCX / CSV)
+                Bidding Start Date & Time
                 <input
-                  type="file"
-                  accept=".pdf,.docx,.csv"
-                  onChange={(e) => handleSelectInitialFile(e.target.files?.[0] ?? null)}
-                  className="mt-1 block w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+                  required
+                  type="datetime-local"
+                  value={biddingStartAt}
+                  onChange={(e) => setBiddingStartAt(e.target.value)}
+                  className="mt-1 w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
                 />
                 <span className="mt-1 block text-[11px] font-normal text-slate">
-                  Auto-fetches tender details, clauses & bidder profiles.
+                  Uploads freeze at start time & auto-redirect to Live Bidding.
                 </span>
               </label>
               <label className="block text-sm font-medium text-ink">
-                2nd File — Post-Bidding Round Details (PDF / CSV, optional)
+                Bidding Duration (minutes)
                 <input
-                  type="file"
-                  accept=".pdf,.docx,.csv"
-                  onChange={(e) => setBiddingFile(e.target.files?.[0] ?? null)}
-                  className="mt-1 block w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+                  required
+                  type="number"
+                  min={1}
+                  max={240}
+                  value={biddingDurationMinutes}
+                  onChange={(e) => setBiddingDurationMinutes(e.target.value)}
+                  placeholder="e.g. 5"
+                  className="mt-1 w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tabular-nums tg-focus-ring"
                 />
-                <span className="mt-1 block text-[11px] font-normal text-slate">
-                  Extracts bidding sequence, amounts, collusion & winner suggestion.
-                </span>
               </label>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -559,21 +655,60 @@ export const TenderListPage: React.FC = () => {
 
               {/* Prominent Action Command Area */}
               <div className="rounded-[6px] border border-line bg-[#FFFFFF] p-3.5 shadow-sm space-y-2.5">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-slate">
-                  Officer actions
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-slate">
+                    Officer actions
+                  </span>
+                  {secondsUntilBidding !== null && secondsUntilBidding > 0 && (
+                    <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB] tabular-nums">
+                      Live bidding starts in {Math.floor(secondsUntilBidding / 60)}m {secondsUntilBidding % 60}s (auto-redirects)
+                    </span>
+                  )}
+                  {workflowResult?.upload_frozen && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-review">
+                      <Lock className="h-3 w-3" aria-hidden="true" />
+                      Upload frozen
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-2.5">
-                  <Button variant="primary" loading={runningAnalyze} onClick={handleRunAnalysis}>
+                  <Button asChild variant="primary">
+                    <Link to={`/tenders/${selectedTender.id}/prebid`}>
+                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                      Open Pre-Bid Filtration
+                    </Link>
+                  </Button>
+
+                  <Button asChild variant="secondary">
+                    <Link to={`/tenders/${selectedTender.id}/live`}>
+                      <Gavel className="h-4 w-4" aria-hidden="true" />
+                      Open Live Bidding Room
+                    </Link>
+                  </Button>
+
+                  <Button variant="secondary" loading={runningAnalyze} onClick={handleRunAnalysis}>
                     Run clause analysis
                   </Button>
 
-                  <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-ink bg-[#FFFFFF] px-[18px] py-[10px] text-sm font-medium text-ink shadow-sm transition-all duration-150 hover:-translate-y-[1px] hover:bg-ink hover:text-[#FFFFFF] hover:shadow active:scale-[0.95] whitespace-nowrap">
+                  <label
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[6px] border border-ink bg-[#FFFFFF] px-[18px] py-[10px] text-sm font-medium text-ink shadow-sm transition-all duration-150 whitespace-nowrap ${
+                      workflowResult?.upload_frozen
+                        ? "opacity-50 cursor-not-allowed"
+                        : "cursor-pointer hover:-translate-y-[1px] hover:bg-ink hover:text-[#FFFFFF] hover:shadow active:scale-[0.95]"
+                    }`}
+                  >
                     {uploadingDoc && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                    <span>{uploadingDoc ? "Uploading..." : "Upload revised PDF / DOCX"}</span>
+                    <span>
+                      {workflowResult?.upload_frozen
+                        ? "Uploads Frozen"
+                        : uploadingDoc
+                          ? "Uploading..."
+                          : "Upload revised PDF / DOCX"}
+                    </span>
                     <input
                       type="file"
                       accept=".pdf,.docx"
-                      disabled={uploadingDoc}
+                      disabled={uploadingDoc || Boolean(workflowResult?.upload_frozen)}
                       onChange={handleUploadDocument}
                       className="sr-only"
                     />
@@ -610,84 +745,90 @@ export const TenderListPage: React.FC = () => {
 
                 <TabsContent value="screening" className="space-y-4">
                   {workflowResult && (
-                    <div className="space-y-3">
-                      {workflowResult.candidate_recommendation && (
-                        <div className="tg-surface tg-border-teal border-l-4 border-l-teal p-4 space-y-1.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-teal">
-                              Recommended Candidate Winner
+                    <div className="space-y-4">
+                      {/* Pre-Bid Filtration: Removed Fake Companies */}
+                      {workflowResult.filtered_fake_companies.length > 0 && (
+                        <div className="tg-surface tg-border-alert border-l-4 border-l-alert p-4 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-alert">
+                              <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                              Pre-Bid Filtration — Excluded Fake Entities ({workflowResult.filtered_fake_companies.length})
                             </span>
-                            <span className="rounded-full bg-[#CCFBF1] px-2.5 py-0.5 text-[11px] font-medium text-teal">
-                              Confidence: {workflowResult.candidate_recommendation.confidence}
-                            </span>
-                          </div>
-                          <div className="font-serif text-lg font-medium text-ink">
-                            {workflowResult.candidate_recommendation.company_name}
-                            {workflowResult.candidate_recommendation.final_bid_amount != null && (
-                              <span className="ml-2 text-sm font-normal text-slate tabular-nums">
-                                ({formatINR(workflowResult.candidate_recommendation.final_bid_amount)})
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-slate">
-                            {workflowResult.candidate_recommendation.rationale}
-                          </p>
-                          <div className="pt-1">
-                            <Link
-                              to={`/bidders?q=${encodeURIComponent(
-                                workflowResult.candidate_recommendation.company_name
-                              )}`}
-                              className="text-xs font-medium text-teal hover:underline"
-                            >
-                              Inspect candidate in Bidder network →
-                            </Link>
-                          </div>
-                        </div>
-                      )}
-
-                      {workflowResult.flagged_companies.length > 0 && (
-                        <div className="tg-surface tg-border-alert border-l-4 border-l-alert p-4 space-y-2.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-alert">
-                              Flagged Companies & Hidden Collaboration Alerts ({workflowResult.flagged_companies.length})
-                            </span>
-                            <span className="text-[11px] text-slate">
-                              Engine: {workflowResult.legitimacy_engine}
-                            </span>
+                            <span className="text-[11px] text-slate">Engine: {workflowResult.legitimacy_engine}</span>
                           </div>
                           <ul className="space-y-2">
-                            {workflowResult.flagged_companies.map((flag, i) => (
-                              <li key={i} className="rounded-[6px] border border-alert/25 bg-[#FFFFFF] p-3 text-xs space-y-1">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="font-semibold text-ink">{flag.company_name}</span>
-                                  <span className="uppercase text-[10px] font-semibold text-alert">
-                                    {flag.severity} · {flag.pattern_type.replace(/_/g, " ")}
-                                  </span>
-                                </div>
-                                <p className="text-ink">{flag.reason}</p>
-                                <p className="text-slate">Evidence: {flag.evidence}</p>
+                            {workflowResult.filtered_fake_companies.map((fk, idx) => (
+                              <li key={idx} className="rounded-[6px] border border-alert/25 bg-[#FFFFFF] p-3 text-sm space-y-1">
+                                <div className="font-semibold text-ink">{fk.company_name}</div>
+                                <p className="text-xs text-alert">{fk.reason}</p>
+                                <p className="text-xs text-slate">Proof: {fk.proof}</p>
                               </li>
                             ))}
                           </ul>
                         </div>
                       )}
 
-                      {workflowResult.extracted_bidders.length > 0 && (
-                        <div className="rounded-[6px] border border-line bg-[#FFFFFF] p-3.5 text-xs space-y-1.5">
-                          <div className="font-semibold text-ink">
-                            Extracted Bidders ({workflowResult.extracted_bidders.length}) · Legitimacy check:{" "}
-                            <span className="text-teal">{workflowResult.legitimacy_engine}</span>
+                      {/* Shared IP Clusters */}
+                      {workflowResult.shared_ip_clusters.length > 0 && (
+                        <div className="tg-surface tg-border-review border-l-4 border-l-review p-4 space-y-2">
+                          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-review">
+                            <Network className="h-4 w-4" aria-hidden="true" />
+                            Shared IP Address Detection ({workflowResult.shared_ip_clusters.length})
                           </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {workflowResult.extracted_bidders.map((b, idx) => (
-                              <span
-                                key={idx}
-                                className="rounded-[4px] border border-line bg-panel px-2 py-0.5 text-[11px] text-ink"
-                              >
-                                {b.company_name}
-                                {b.owner_name ? ` (Owner: ${b.owner_name})` : ""}
-                                {b.experience_years != null ? ` · ${b.experience_years}y` : ""}
-                              </span>
+                          <ul className="space-y-2">
+                            {workflowResult.shared_ip_clusters.map((cl, idx) => (
+                              <li key={idx} className="rounded-[6px] border border-review/25 bg-[#FFFFFF] p-3 text-sm space-y-1">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-mono font-semibold text-ink">{cl.ip_address}</span>
+                                  <span className="text-[11px] uppercase font-medium text-review">{cl.cluster_type.replace(/_/g, " ")}</span>
+                                </div>
+                                <p className="text-xs text-ink">{cl.proof}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Pre-Bid Awareness Notices (NOT flagged yet!) */}
+                      {workflowResult.awareness_notices.length > 0 && (
+                        <div className="tg-surface tg-border-ink border-l-4 border-l-[#2563EB] p-4 space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+                              Pre-Bid Awareness Notices ({workflowResult.awareness_notices.length})
+                            </span>
+                            <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-medium text-[#2563EB]">
+                              Awareness only — not flagged prior to auction
+                            </span>
+                          </div>
+                          <ul className="space-y-2">
+                            {workflowResult.awareness_notices.map((n, idx) => (
+                              <li key={idx} className="rounded-[6px] border border-line bg-[#FFFFFF] p-3 text-sm space-y-1">
+                                <div className="font-semibold text-ink">{n.title}</div>
+                                <p className="text-xs text-slate">Proof: {n.proof}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Cleared / Eligible Bidders */}
+                      {workflowResult.eligible_bidders.length > 0 && (
+                        <div className="tg-surface tg-border-teal border-l-4 border-l-teal p-4 space-y-2">
+                          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal">
+                            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                            Cleared Bidders Entering Live Auction ({workflowResult.eligible_bidders.length})
+                          </div>
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {workflowResult.eligible_bidders.map((b, idx) => (
+                              <div key={idx} className="rounded-[6px] border border-line bg-[#FFFFFF] p-2.5 text-xs space-y-0.5">
+                                <div className="font-semibold text-ink">{b.company_name}</div>
+                                <div className="text-slate">
+                                  Owner: {b.owner_name || "N/A"} · Exp: {b.experience_years ?? 0}y
+                                </div>
+                                <div className="font-mono text-[11px] text-slate">
+                                  IP: {b.ip_address || "Not declared"}
+                                </div>
+                              </div>
                             ))}
                           </div>
                         </div>

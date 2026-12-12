@@ -460,39 +460,151 @@ export interface ExtractedBidderDTO {
   owner_name?: string | null;
   experience_years?: number | null;
   registration_number?: string | null;
+  ip_address?: string | null;
   past_bids_count?: number | null;
   legitimacy_status: string;
   legitimacy_note: string;
+  historical_ml_summary?: string | null;
+  historical_graph_degree?: number;
+  historical_rotation_partners?: number;
 }
 
-export interface ExtractedBidRoundDTO {
-  company_name: string;
-  round_number: number;
-  sequence_order: number;
-  bid_amount: number;
+export interface SharedIPClusterDTO {
+  ip_address: string;
+  cluster_type: string;
+  companies: string[];
+  proof: string;
 }
 
-export interface FlaggedCompanyDTO {
+export interface AwarenessNoticeDTO {
   company_name: string;
+  category: string;
   severity: string;
-  pattern_type: string;
-  reason: string;
-  evidence: string;
+  title: string;
+  proof: string;
 }
 
-export interface CandidateRecommendationDTO {
+export interface FilteredFakeCompanyDTO {
   company_name: string;
-  final_bid_amount?: number | null;
-  confidence: string;
-  rationale: string;
+  reason: string;
+  proof: string;
 }
 
 export interface TenderWorkflowIngestDTO {
   tender: TenderDTO;
   analysis: TenderAnalysisDTO;
   legitimacy_engine: string;
+  bidding_start_at: string;
+  bidding_duration_minutes: number;
+  upload_frozen: boolean;
   extracted_bidders: ExtractedBidderDTO[];
-  bidding_rounds: ExtractedBidRoundDTO[];
-  flagged_companies: FlaggedCompanyDTO[];
-  candidate_recommendation?: CandidateRecommendationDTO | null;
+  eligible_bidders: ExtractedBidderDTO[];
+  shared_ip_clusters: SharedIPClusterDTO[];
+  filtered_fake_companies: FilteredFakeCompanyDTO[];
+  awareness_notices: AwarenessNoticeDTO[];
+}
+
+export interface LiveBidEntryDTO {
+  sequence_order: number;
+  round_number: number;
+  company_name: string;
+  bid_amount: number;
+  pct_vs_estimate: number;
+  timestamp: string;
+}
+
+export interface LiveLeaderboardRowDTO {
+  rank: string;
+  company_name: string;
+  latest_bid: number;
+  pct_vs_estimate: number;
+  round_number: number;
+  last_bid_at: string;
+}
+
+export interface AnomalySeriesPointDTO {
+  tick: number;
+  time_label: string;
+  leader_company: string;
+  leader_bid: number;
+  integrity_index: number;
+  lower_bound: number;
+  status: "positive" | "alert";
+  coordinating_companies: string[];
+  reason: string;
+}
+
+export interface FinalSuspiciousCompanyDTO {
+  company_name: string;
+  ip_address?: string | null;
+  owner_name?: string | null;
+  experience_years?: number | null;
+  registration_number?: string | null;
+  latest_bid?: number | null;
+  pct_vs_estimate?: number | null;
+  rank?: string | null;
+  past_ml_proof: string[];
+  live_bidding_proof: string[];
+  is_suspicious: boolean;
+}
+
+export interface FinalGenuineCompanyDTO {
+  company_name: string;
+  ip_address?: string | null;
+  owner_name?: string | null;
+  experience_years?: number | null;
+  registration_number?: string | null;
+  latest_bid?: number | null;
+  pct_vs_estimate?: number | null;
+  rank?: string | null;
+  verification_proof: string;
+}
+
+export interface FinalBiddingReportDTO {
+  finalized_at: string;
+  winner_status: "flagged_winner" | "genuine_winner" | "no_bids";
+  winner?: (LiveLeaderboardRowDTO & { past_ml_proof: string[]; live_bidding_proof: string[] }) | null;
+  next_legit_candidate?: (LiveLeaderboardRowDTO & { justification: string }) | null;
+  future_recommendation?: string | null;
+  all_suspicious_companies: FinalSuspiciousCompanyDTO[];
+  genuine_companies?: FinalGenuineCompanyDTO[];
+  filtered_fake_companies: FilteredFakeCompanyDTO[];
+  total_bids_recorded: number;
+  leaderboard: LiveLeaderboardRowDTO[];
+}
+
+export interface LiveBiddingStateDTO {
+  tender: TenderDTO;
+  status: "scheduled" | "live" | "ended";
+  upload_frozen: boolean;
+  bidding_start_at: string;
+  bidding_duration_minutes: number;
+  seconds_until_start: number;
+  seconds_remaining: number;
+  prebid: {
+    legitimacy_engine?: string;
+    bidding_start_at?: string;
+    bidding_duration_minutes?: number;
+    extracted_bidders?: ExtractedBidderDTO[];
+    eligible_bidders?: ExtractedBidderDTO[];
+    shared_ip_clusters?: SharedIPClusterDTO[];
+    filtered_fake_companies?: FilteredFakeCompanyDTO[];
+    awareness_notices?: AwarenessNoticeDTO[];
+  };
+  live: {
+    status: string;
+    estimated_budget: number;
+    bids: LiveBidEntryDTO[];
+    leaderboard?: LiveLeaderboardRowDTO[];
+    anomaly_series: AnomalySeriesPointDTO[];
+    suspicious_events: Array<{
+      tick: number;
+      company_name: string;
+      coordinating_companies: string[];
+      integrity_index: number;
+      reason: string;
+      timestamp: string;
+    }>;
+    final_report?: FinalBiddingReportDTO | null;
+  };
 }
