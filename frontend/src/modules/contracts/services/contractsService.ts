@@ -32,7 +32,9 @@ export const contractsService = {
       description: string;
       cost_delta: number;
       new_end_date?: string;
+      requested_by?: string;
       approved_by?: string;
+      supporting_doc_name?: string;
     }
   ) => apiClient.post<ContractChangeDTO>(`/contracts/${contractId}/changes`, payload),
   analyze: (contractId: string) =>

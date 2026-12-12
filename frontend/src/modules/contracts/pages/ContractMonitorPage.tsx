@@ -49,6 +49,7 @@ export const ContractMonitorPage: React.FC = () => {
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
   const [selected, setSelected] = useState<ContractRow | null>(null);
+  const [activeTab, setActiveTab] = useState<"oversight" | "changes" | "submit">("oversight");
   const [history, setHistory] = useState<ContractChangeDTO[]>([]);
   const [perfReport, setPerfReport] = useState<ContractPerformanceReportDTO | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -149,7 +150,7 @@ export const ContractMonitorPage: React.FC = () => {
     setCreatingContract(true);
     setCreateContractError(null);
     try {
-      await contractsService.create({
+      const created = await contractsService.create({
         contract_number: contractNumber.trim(),
         tender_id: contractTenderId.trim(),
         company_id: contractCompanyId.trim(),
@@ -167,6 +168,7 @@ export const ContractMonitorPage: React.FC = () => {
         setSearchParams({}, { replace: true });
       }
       reload();
+      await openContractLog({ ...created, pctChange: 0 });
     } catch (err) {
       setCreateContractError(err instanceof Error ? err.message : "Failed to register contract");
     } finally {
@@ -174,11 +176,13 @@ export const ContractMonitorPage: React.FC = () => {
     }
   };
 
-  // Record amendment form
+  // Record post-award event / amendment form
   const [changeType, setChangeType] = useState("financial_variation");
   const [changeDesc, setChangeDesc] = useState("");
   const [costDelta, setCostDelta] = useState("");
   const [newEndDate, setNewEndDate] = useState("");
+  const [requestedBy, setRequestedBy] = useState("");
+  const [supportingDocName, setSupportingDocName] = useState("");
   const [approvedBy, setApprovedBy] = useState("");
   const [submittingChange, setSubmittingChange] = useState(false);
   const [changeError, setChangeError] = useState<string | null>(null);
@@ -211,20 +215,26 @@ export const ContractMonitorPage: React.FC = () => {
 
   const openContractLog = async (row: ContractRow) => {
     setSelected(row);
+    setActiveTab("oversight");
     setHistory([]);
     setPerfReport(null);
     setAnalysis(null);
     setChangeError(null);
     setHistoryLoading(true);
     try {
-      const [items, report] = await Promise.all([
+      const [items, report, analyzed] = await Promise.all([
         contractsService.getHistory(row.id),
         contractsService.getPerformanceReport(row.id),
+        contractsService.analyze(row.id),
       ]);
       setHistory(items);
       setPerfReport(report);
+      setAnalysis(analyzed);
+      setSelected((prev) =>
+        prev && prev.id === row.id ? { ...prev, health_score: analyzed.health_score } : prev
+      );
     } catch (err) {
-      setChangeError(err instanceof Error ? err.message : "Failed to load amendment history");
+      setChangeError(err instanceof Error ? err.message : "Failed to load post-award monitoring data");
     } finally {
       setHistoryLoading(false);
     }
@@ -242,16 +252,25 @@ export const ContractMonitorPage: React.FC = () => {
         decision,
         reason: `Reviewer marked ${decision}`,
       });
-      const [items, report] = await Promise.all([
+      const [items, report, analyzed] = await Promise.all([
         contractsService.getHistory(selected.id),
         contractsService.getPerformanceReport(selected.id),
+        contractsService.analyze(selected.id),
       ]);
       setHistory(items);
       setPerfReport(report);
+      setAnalysis(analyzed);
       const orig = Number(selected.original_value);
       const curr = Number(report.current_approved_value);
       const nextPct = orig > 0 ? ((curr - orig) / orig) * 100 : 0;
-      setSelected({ ...selected, current_value: report.current_approved_value, pctChange: nextPct });
+      setSelected({
+        ...selected,
+        current_value: report.current_approved_value,
+        expected_end_date: report.contract.expected_end_date,
+        health_score: analyzed.health_score,
+        pctChange: nextPct,
+      });
+      setActiveTab("oversight");
       reload();
     } catch (err) {
       setChangeError(err instanceof Error ? err.message : "Failed to record decision");
@@ -285,23 +304,64 @@ export const ContractMonitorPage: React.FC = () => {
         description: changeDesc,
         cost_delta: Number(costDelta || 0),
         new_end_date: newEndDate ? `${newEndDate}T00:00:00Z` : undefined,
-        approved_by: approvedBy || undefined,
+        requested_by: requestedBy.trim() || undefined,
+        approved_by: approvedBy.trim() || undefined,
+        supporting_doc_name: supportingDocName.trim() || undefined,
       });
       setChangeDesc("");
       setCostDelta("");
       setNewEndDate("");
+      setRequestedBy("");
+      setSupportingDocName("");
       setApprovedBy("");
-      const [updated, report] = await Promise.all([
+      const [updated, report, analyzed] = await Promise.all([
         contractsService.getHistory(selected.id),
         contractsService.getPerformanceReport(selected.id),
+        contractsService.analyze(selected.id),
       ]);
       setHistory(updated);
       setPerfReport(report);
+      setAnalysis(analyzed);
+      setSelected((prev) =>
+        prev ? { ...prev, health_score: analyzed.health_score } : prev
+      );
+      setActiveTab("changes");
       reload();
     } catch (err) {
-      setChangeError(err instanceof Error ? err.message : "Failed to record amendment");
+      setChangeError(err instanceof Error ? err.message : "Failed to record post-award event");
     } finally {
       setSubmittingChange(false);
+    }
+  };
+
+  const applyMonitoringPreset = (preset: "budget" | "deadline" | "scope") => {
+    if (!selected) return;
+    const orig = Number(selected.original_value) || 1000000;
+    const baseEnd = selected.expected_end_date
+      ? new Date(selected.expected_end_date)
+      : new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+    if (preset === "budget") {
+      setChangeType("financial_variation");
+      setCostDelta(String(Math.round(orig * 0.18)));
+      setNewEndDate("");
+      setRequestedBy("Awarded Contractor Billing Desk");
+      setSupportingDocName("RA-Bill-Variation-02.pdf");
+      setChangeDesc("Post-award material & BOQ price escalation claim (+18% above awarded contract value)");
+    } else if (preset === "deadline") {
+      const extended = new Date(baseEnd.getTime() + 60 * 24 * 60 * 60 * 1000);
+      setChangeType("deadline_extension");
+      setCostDelta("0");
+      setNewEndDate(extended.toISOString().slice(0, 10));
+      setRequestedBy("Site Project Manager");
+      setSupportingDocName("EOT-Request-Note.pdf");
+      setChangeDesc("60-day completion deadline extension requested citing site clearance & supply delay");
+    } else {
+      setChangeType("scope_variation");
+      setCostDelta(String(Math.round(orig * 0.12)));
+      setNewEndDate("");
+      setRequestedBy("Contractor Representative");
+      setSupportingDocName("");
+      setChangeDesc("Unscheduled auxiliary civil/electrical scope addition submitted without engineer annexure");
     }
   };
 
@@ -364,6 +424,23 @@ export const ContractMonitorPage: React.FC = () => {
       key: "status",
       header: "Status",
       render: (row) => <StatusBadge status={row.status} />,
+    },
+    {
+      key: "actions",
+      header: "Monitoring",
+      align: "right",
+      render: (row) => (
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={(e) => {
+            e.stopPropagation();
+            void openContractLog(row);
+          }}
+        >
+          Monitor post-award
+        </Button>
+      ),
     },
   ];
 
@@ -596,6 +673,13 @@ export const ContractMonitorPage: React.FC = () => {
                   <Button variant="primary" loading={analyzing} onClick={handleAnalyze}>
                     Run anomaly check
                   </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setActiveTab("submit")}
+                  >
+                    + Log post-award event
+                  </Button>
                   <Button asChild variant="secondary">
                     <Link
                       to={`/cases?create=1&source=contracts&tender_id=${encodeURIComponent(
@@ -608,20 +692,70 @@ export const ContractMonitorPage: React.FC = () => {
                 </div>
               </div>
 
-              <Tabs defaultValue="oversight" className="w-full">
+              <Tabs
+                value={activeTab}
+                onValueChange={(v) => setActiveTab(v as "oversight" | "changes" | "submit")}
+                className="w-full"
+              >
                 <TabsList className="w-full justify-start">
-                  <TabsTrigger value="oversight">Financial Oversight</TabsTrigger>
+                  <TabsTrigger value="oversight">Post-Award Monitor</TabsTrigger>
                   <TabsTrigger value="changes">
                     Change Requests ({history.length})
                   </TabsTrigger>
-                  <TabsTrigger value="submit">Submit Amendment</TabsTrigger>
+                  <TabsTrigger value="submit">Log Event</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="oversight" className="mt-4 space-y-4">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="rounded-[6px] border border-line bg-[#FFFFFF] p-3">
+                      <div className="text-[11px] font-medium text-slate">Budget inflation</div>
+                      <div
+                        className={`mt-0.5 font-serif text-lg font-semibold tabular-nums ${
+                          selected.pctChange > 15
+                            ? "text-alert"
+                            : selected.pctChange > 5
+                              ? "text-review"
+                              : "text-teal"
+                        }`}
+                      >
+                        {formatPercent(selected.pctChange, true)}
+                      </div>
+                      <div className="text-[10px] text-slate">Threshold: 15%</div>
+                    </div>
+                    <div className="rounded-[6px] border border-line bg-[#FFFFFF] p-3">
+                      <div className="text-[11px] font-medium text-slate">Deadline adherence</div>
+                      <div
+                        className={`mt-0.5 font-serif text-lg font-semibold tabular-nums ${
+                          (perfReport?.deadline_extensions_count ?? 0) >= 2
+                            ? "text-alert"
+                            : (perfReport?.deadline_extensions_count ?? 0) > 0
+                              ? "text-review"
+                              : "text-teal"
+                        }`}
+                      >
+                        {perfReport?.deadline_extensions_count ?? 0} ext.
+                      </div>
+                      <div className="text-[10px] text-slate">
+                        Due {selected.expected_end_date ? formatDate(selected.expected_end_date) : "Unset"}
+                      </div>
+                    </div>
+                    <div className="rounded-[6px] border border-line bg-[#FFFFFF] p-3">
+                      <div className="text-[11px] font-medium text-slate">Modifications</div>
+                      <div
+                        className={`mt-0.5 font-serif text-lg font-semibold tabular-nums ${
+                          history.length >= 3 ? "text-alert" : "text-ink"
+                        }`}
+                      >
+                        {history.length} / 3
+                      </div>
+                      <div className="text-[10px] text-slate">Flagged at ≥3</div>
+                    </div>
+                  </div>
+
                   {((analysis && (analysis.findings.length > 0 || analysis.cost_overrun_pct > 15)) ||
                     (perfReport && (perfReport.oversight_alerts.length > 0 || perfReport.deadline_extensions_count > 0)) ||
                     selected.pctChange > 15) && (
-                    <div className="rounded-[8px] border-2 border-alert bg-[#FEF2F2] p-4 space-y-2">
+                    <div className="rounded-[8px] border-2 border-alert bg-[#FEF2F2] p-4 space-y-2.5">
                       <div className="flex items-center gap-2 text-sm font-semibold text-alert">
                         <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                         Post-Award Authority Alert — Budget / Deadline Risk Detected
@@ -630,15 +764,22 @@ export const ContractMonitorPage: React.FC = () => {
                         Post-award monitoring detected budget escalation ({formatPercent(selected.pctChange, true)}) or{" "}
                         {perfReport?.deadline_extensions_count ?? 0} deadline extension(s). Escalate with all collected proofs.
                       </p>
-                      <Button asChild variant="destructive">
-                        <Link
-                          to={`/cases?create=1&source=contracts&tender_id=${encodeURIComponent(
-                            selected.tender_id
-                          )}&title=${encodeURIComponent(`Post-award escalation: ${selected.title}`)}`}
-                        >
-                          Alert Authorities (Create Case)
-                        </Link>
-                      </Button>
+                      <div className="flex flex-wrap gap-2">
+                        <Button asChild variant="destructive">
+                          <Link
+                            to={`/cases?create=1&source=contracts&tender_id=${encodeURIComponent(
+                              selected.tender_id
+                            )}&title=${encodeURIComponent(`Post-award escalation: ${selected.title}`)}`}
+                          >
+                            Alert Authorities (Create Case)
+                          </Link>
+                        </Button>
+                        <Button asChild variant="secondary">
+                          <Link to={`/reports?tender_id=${encodeURIComponent(selected.tender_id)}`}>
+                            Open Official A4 Report
+                          </Link>
+                        </Button>
+                      </div>
                     </div>
                   )}
 
@@ -756,16 +897,48 @@ export const ContractMonitorPage: React.FC = () => {
 
                 <TabsContent value="submit" className="mt-4">
                   <form onSubmit={handleAddAmendment} className="rounded-[6px] border border-line bg-[#FFFFFF] p-4 space-y-3">
-                    <h3 className="font-serif text-base font-medium text-ink">Submit change request</h3>
+                    <div className="space-y-1">
+                      <h3 className="font-serif text-base font-medium text-ink">
+                        Log post-award behaviour or variation
+                      </h3>
+                      <p className="text-xs text-slate">
+                        Record billing variations, deadline slippage, or scope additions to feed the post-award AI monitor.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => applyMonitoringPreset("budget")}
+                        className="cursor-pointer rounded-[4px] border border-alert/50 bg-[#FFF5F5] px-2.5 py-1 text-[11px] font-medium text-alert hover:bg-[#FEE2E2]"
+                      >
+                        Preset: Budget Inflation (+18%)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => applyMonitoringPreset("deadline")}
+                        className="cursor-pointer rounded-[4px] border border-review/60 bg-[#FFFBEB] px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-[#FEF3C7]"
+                      >
+                        Preset: Deadline Slippage (+60d)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => applyMonitoringPreset("scope")}
+                        className="cursor-pointer rounded-[4px] border border-teal/50 bg-[#F0FDFA] px-2.5 py-1 text-[11px] font-medium text-teal hover:bg-[#CCFBF1]"
+                      >
+                        Preset: Undocumented Scope Creep
+                      </button>
+                    </div>
+
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <select
                         value={changeType}
                         onChange={(e) => setChangeType(e.target.value)}
                         className="rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
                       >
-                        <option value="financial_variation">Financial variation</option>
+                        <option value="financial_variation">Financial variation (Budget inflation)</option>
+                        <option value="deadline_extension">Deadline extension (Slippage)</option>
                         <option value="scope_variation">Scope variation</option>
-                        <option value="deadline_extension">Deadline extension</option>
                         <option value="other_amendment">Other amendment</option>
                       </select>
                       <input
@@ -773,25 +946,44 @@ export const ContractMonitorPage: React.FC = () => {
                         step="0.01"
                         value={costDelta}
                         onChange={(e) => setCostDelta(e.target.value)}
-                        placeholder="e.g. 350000 (+increase / -decrease)"
+                        placeholder="Cost delta INR (e.g. 350000)"
                         className="rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tabular-nums tg-focus-ring"
                       />
                     </div>
-                    <label className="block text-xs text-slate">
-                      Revised completion date (optional)
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <label className="block text-xs text-slate">
+                        Revised completion date (optional)
+                        <input
+                          type="date"
+                          value={newEndDate}
+                          onChange={(e) => setNewEndDate(e.target.value)}
+                          className="mt-1 w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+                        />
+                      </label>
+                      <label className="block text-xs text-slate">
+                        Supporting doc reference (optional)
+                        <input
+                          value={supportingDocName}
+                          onChange={(e) => setSupportingDocName(e.target.value)}
+                          placeholder="e.g. RA-Bill-03.pdf or EOT-Letter.pdf"
+                          className="mt-1 w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+                        />
+                      </label>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <input
-                        type="date"
-                        value={newEndDate}
-                        onChange={(e) => setNewEndDate(e.target.value)}
-                        className="mt-1 w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+                        value={requestedBy}
+                        onChange={(e) => setRequestedBy(e.target.value)}
+                        placeholder="Requested by (e.g. Contractor Billing Desk)"
+                        className="w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
                       />
-                    </label>
-                    <input
-                      value={approvedBy}
-                      onChange={(e) => setApprovedBy(e.target.value)}
-                      placeholder="e.g. Chief Engineer (Procurement), PWD"
-                      className="w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
-                    />
+                      <input
+                        value={approvedBy}
+                        onChange={(e) => setApprovedBy(e.target.value)}
+                        placeholder="Reviewing authority (e.g. Chief Engineer, PWD)"
+                        className="w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
+                      />
+                    </div>
                     <textarea
                       required
                       rows={3}
@@ -801,7 +993,7 @@ export const ContractMonitorPage: React.FC = () => {
                       className="w-full rounded-[4px] border border-ink bg-paper px-3 py-2 text-sm text-ink tg-focus-ring"
                     />
                     <Button type="submit" variant="primary" loading={submittingChange}>
-                      Save amendment
+                      Record event &amp; run oversight check
                     </Button>
                   </form>
                 </TabsContent>

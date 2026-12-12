@@ -134,8 +134,12 @@ def build_consolidated_tender_pdf(db: Session, tender_id: UUID) -> tuple[bytes, 
             bid_date_by_company[cname] = _fmt_dt(b.get("timestamp"))
 
     contacts = _extract_gov_contacts(docs)
-    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    generated_dt = datetime.now(timezone.utc)
+    generated_at = generated_dt.strftime("%Y-%m-%d %H:%M UTC")
+    generated_date_str = generated_dt.strftime("%d %B, %Y")
     pub_status = getattr(tender.publication_status, "value", str(tender.publication_status))
+    assigned_officers = sorted({str(cs.assigned_to) for cs in cases if cs.assigned_to})
+    assigned_officer_summary = ", ".join(assigned_officers) if assigned_officers else "Pending Assignment"
 
     # Build Sections HTML
     genuine_rows = "".join(
@@ -283,32 +287,55 @@ def build_consolidated_tender_pdf(db: Session, tender_id: UUID) -> tuple[bytes, 
 <head>
 <meta charset="utf-8" />
 <style>
-  body {{ font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #0F172A; line-height: 1.45; }}
-  .banner {{ border-bottom: 2px solid #0D9488; padding-bottom: 8px; margin-bottom: 12px; }}
-  .brand {{ font-size: 10pt; font-weight: bold; color: #0D9488; text-transform: uppercase; letter-spacing: 0.5px; }}
-  h1 {{ font-size: 16pt; margin: 4px 0 4px 0; color: #0F172A; }}
-  .meta {{ font-size: 8.5pt; color: #475569; }}
-  h2 {{ font-size: 11.5pt; color: #0F172A; border-bottom: 1px solid #CBD5E1; padding-bottom: 3px; margin-top: 14px; margin-bottom: 6px; }}
-  h3 {{ font-size: 10pt; color: #0D9488; margin-top: 10px; margin-bottom: 4px; }}
-  h4 {{ font-size: 9.5pt; color: #0F172A; margin-top: 8px; margin-bottom: 4px; }}
-  table {{ width: 100%; border-collapse: collapse; margin-top: 4px; margin-bottom: 8px; font-size: 8.5pt; }}
-  th, td {{ border: 1px solid #CBD5E1; padding: 5px 6px; text-align: left; vertical-align: top; }}
-  th {{ background-color: #F1F5F9; font-weight: bold; color: #0F172A; }}
+  body {{ font-family: "Times New Roman", Times, Georgia, serif; font-size: 10pt; color: #000000; line-height: 1.42; }}
+  .om-header {{ text-align: center; font-weight: bold; font-size: 10.5pt; line-height: 1.35; margin-bottom: 10px; }}
+  .om-subbrand {{ font-size: 9.5pt; font-weight: bold; }}
+  .om-meta-table {{ width: 100%; border-collapse: collapse; margin: 6px 0 10px 0; font-size: 9.5pt; }}
+  .om-meta-table td {{ border: none; padding: 2px 0; }}
+  .om-title {{ text-align: center; font-weight: bold; font-size: 11pt; text-decoration: underline; letter-spacing: 0.6px; margin: 8px 0 10px 0; }}
+  .om-subject {{ margin: 0 0 10px 0; font-size: 10pt; }}
+  .om-para {{ text-indent: 24px; text-align: justify; margin: 6px 0 8px 0; }}
+  h2 {{ font-size: 10.5pt; font-weight: bold; color: #000000; margin-top: 12px; margin-bottom: 5px; }}
+  h3 {{ font-size: 10pt; font-weight: bold; color: #000000; margin-top: 9px; margin-bottom: 4px; }}
+  h4 {{ font-size: 9.5pt; font-weight: bold; color: #000000; margin-top: 8px; margin-bottom: 4px; }}
+  table.data-table, table {{ width: 100%; border-collapse: collapse; margin-top: 4px; margin-bottom: 8px; font-size: 8.5pt; }}
+  th, td {{ border: 1px solid #222222; padding: 4px 6px; text-align: left; vertical-align: top; }}
+  th {{ background-color: #F2F2F2; font-weight: bold; color: #000000; }}
+  .om-meta-table th, .om-meta-table td, .om-sign-table th, .om-sign-table td {{ border: none; background-color: transparent; }}
+  .om-sign-table {{ width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 9.5pt; }}
+  .om-sign-cell {{ text-align: center; width: 45%; line-height: 1.35; }}
+  .om-copy {{ margin-top: 12px; font-size: 9.5pt; line-height: 1.35; }}
   p {{ margin: 4px 0 6px 0; }}
 </style>
 </head>
 <body>
-  <div class="banner">
-    <div class="brand">TenderGuard-Generated Official Procurement Vigilance Report</div>
-    <h1>{_esc(tender.title)}</h1>
-    <div class="meta">
-      Reference: <strong>{_esc(tender.reference_code)}</strong> |
-      Department: <strong>{_esc(tender.department)}</strong> |
-      Generated: {generated_at}
-    </div>
+  <div class="om-header">
+    <div>{_esc(tender.department)}</div>
+    <div>TenderGuard-Generated Official Procurement Vigilance Report</div>
+    <div class="om-subbrand">(Automated Pre-Bid, Live Bidding &amp; Post-Award Audit Record)</div>
   </div>
 
-  <h2>1. Tender &amp; Government Department Information</h2>
+  <table class="om-meta-table">
+    <tr>
+      <td style="text-align:left;">No. {_esc(tender.reference_code)}/TG-VIG</td>
+      <td style="text-align:right;">Dated: {_esc(generated_date_str)}</td>
+    </tr>
+  </table>
+
+  <div class="om-title">OFFICE MEMORANDUM</div>
+
+  <p class="om-subject">
+    <strong>Sub: - </strong><u>Procurement Vigilance, Bidding Integrity &amp; Post-Award Audit Findings for {_esc(tender.title)} (Ref: {_esc(tender.reference_code)}).</u>
+  </p>
+
+  <p class="om-para">
+    1. The undersigned places on record the consolidated TenderGuard-generated procurement vigilance findings for Tender
+    &ldquo;{_esc(tender.title)}&rdquo; (Reference Code: {_esc(tender.reference_code)}) under {_esc(tender.department)},
+    having an estimated allotted budget of {_fmt_inr(tender.estimated_budget)} ({_esc(tender.currency)}) and
+    submission deadline {_fmt_dt(tender.submission_deadline)}. A total of {len(extracted_bidders)} participating
+    bidders and {len(docs)} uploaded procurement document(s) have been examined.
+  </p>
+
   <table>
     <tr><th>Tender Reference Code</th><td>{_esc(tender.reference_code)}</td><th>Government Department</th><td>{_esc(tender.department)}</td></tr>
     <tr><th>Tender Title</th><td>{_esc(tender.title)}</td><th>Publication Status</th><td>{_esc(pub_status)}</td></tr>
@@ -316,7 +343,12 @@ def build_consolidated_tender_pdf(db: Session, tender_id: UUID) -> tuple[bytes, 
     <tr><th>Participating Bidders Extracted</th><td>{len(extracted_bidders)}</td><th>Uploaded Documents</th><td>{len(docs)}</td></tr>
   </table>
 
-  <h2>2. Participating Companies, Genuine List, Malpractice &amp; Winner</h2>
+  <p class="om-para">
+    2. During pre-bid screening and live bidding monitoring, {len(genuine_list)} participating entities were verified as
+    genuine bidders, while {len(suspicious_list) + len(filtered_fake)} entities were flagged for malpractice indicators
+    or excluded during pre-bid verification. The tabular breakdown of verified genuine companies and flagged/excluded
+    companies is recorded below.
+  </p>
   {winner_html}
   <h3>2.1 Verified Genuine Companies ({len(genuine_list)})</h3>
   <table>
@@ -329,17 +361,46 @@ def build_consolidated_tender_pdf(db: Session, tender_id: UUID) -> tuple[bytes, 
     {malpractice_rows}
   </table>
 
-  <h2>3. Current Contract Holder, Budget, Duration &amp; Deadlines &amp; 4. Modifications / Escalation</h2>
+  <p class="om-para">
+    3. Post-award contract allocation, allotted budget, revised contract value, execution deadlines, health scores, and
+    recorded contract modifications/escalations are detailed below.
+  </p>
   {contracts_html}
 
-  <h2>5. Investigation Details &amp; Consolidated Risk Assessment</h2>
-  <h3>5.1 Investigation Cases</h3>
+  <p class="om-para">
+    4. Investigation cases registered under this tender, assigned officer records, and the consolidated pre-bid risk
+    assessment are summarized below for vigilance review.
+  </p>
+  <h3>4.1 Investigation Cases</h3>
   {inv_html}
-  <h3>5.2 Consolidated Risk Assessment</h3>
+  <h3>4.2 Consolidated Risk Assessment</h3>
   {risk_html}
 
-  <h2>6. Official Government Contact Details (Extracted from Documents)</h2>
+  <p class="om-para">
+    5. Official government contact details extracted from the uploaded procurement documents, together with their source
+    document references, are tabulated below.
+  </p>
   {contacts_html}
+
+  <table class="om-sign-table">
+    <tr>
+      <td style="width:55%;"></td>
+      <td class="om-sign-cell">
+        <div>Sd/-</div>
+        <div><strong>( TenderGuard Vigilance System )</strong></div>
+        <div>Automated Procurement Vigilance &amp; Audit Report</div>
+        <div>Generated: {_esc(generated_at)}</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="om-copy">
+    <div>No. {_esc(tender.reference_code)}/TG-VIG</div>
+    <div><strong>Copy to:-</strong></div>
+    <div>1. Concerned Department Authority, {_esc(tender.department)}.</div>
+    <div>2. Assigned Investigation Officer ({_esc(assigned_officer_summary)}).</div>
+    <div>3. Office copy / TenderGuard Audit Record.</div>
+  </div>
 </body>
 </html>"""
 
